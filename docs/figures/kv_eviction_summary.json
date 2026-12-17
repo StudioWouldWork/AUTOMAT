@@ -1,0 +1,1540 @@
+{
+ "per_doc": [
+  {
+   "doc": "austen-emma",
+   "budget": 128,
+   "policy": "recent",
+   "bits": 5.535464646181858,
+   "full_bits": 5.236085743996196,
+   "rep_bits": 7.144535341169272,
+   "rep_full": 6.0258460777418295,
+   "n_rep": 259
+  },
+  {
+   "doc": "austen-emma",
+   "budget": 128,
+   "policy": "random",
+   "bits": 5.506821282317522,
+   "full_bits": 5.236085743996196,
+   "rep_bits": 7.035213115614071,
+   "rep_full": 6.0258460777418295,
+   "n_rep": 259
+  },
+  {
+   "doc": "austen-emma",
+   "budget": 128,
+   "policy": "h2o",
+   "bits": 5.3987083654157795,
+   "full_bits": 5.236085743996196,
+   "rep_bits": 6.592214555491273,
+   "rep_full": 6.0258460777418295,
+   "n_rep": 259
+  },
+  {
+   "doc": "austen-emma",
+   "budget": 128,
+   "policy": "surprise",
+   "bits": 5.432060638200486,
+   "full_bits": 5.236085743996196,
+   "rep_bits": 6.7364567861947116,
+   "rep_full": 6.0258460777418295,
+   "n_rep": 259
+  },
+  {
+   "doc": "austen-emma",
+   "budget": 128,
+   "policy": "ledger",
+   "bits": 5.3367776299234215,
+   "full_bits": 5.236085743996196,
+   "rep_bits": 6.411292733703686,
+   "rep_full": 6.0258460777418295,
+   "n_rep": 259
+  },
+  {
+   "doc": "baseball",
+   "budget": 128,
+   "policy": "recent",
+   "bits": 4.797288390945843,
+   "full_bits": 4.37868930120998,
+   "rep_bits": 6.400119779901414,
+   "rep_full": 5.177702460345454,
+   "n_rep": 226
+  },
+  {
+   "doc": "baseball",
+   "budget": 128,
+   "policy": "random",
+   "bits": 4.7670150205347905,
+   "full_bits": 4.37868930120998,
+   "rep_bits": 6.270055380895058,
+   "rep_full": 5.177702460345454,
+   "n_rep": 226
+  },
+  {
+   "doc": "baseball",
+   "budget": 128,
+   "policy": "h2o",
+   "bits": 4.667663539056571,
+   "full_bits": 4.37868930120998,
+   "rep_bits": 5.839038412552327,
+   "rep_full": 5.177702460345454,
+   "n_rep": 226
+  },
+  {
+   "doc": "baseball",
+   "budget": 128,
+   "policy": "surprise",
+   "bits": 4.667761630515211,
+   "full_bits": 4.37868930120998,
+   "rep_bits": 5.881610033679259,
+   "rep_full": 5.177702460345454,
+   "n_rep": 226
+  },
+  {
+   "doc": "baseball",
+   "budget": 128,
+   "policy": "ledger",
+   "bits": 4.560613893318547,
+   "full_bits": 4.37868930120998,
+   "rep_bits": 5.5167676250870645,
+   "rep_full": 5.177702460345454,
+   "n_rep": 226
+  },
+  {
+   "doc": "carroll-alice",
+   "budget": 128,
+   "policy": "recent",
+   "bits": 4.97499136694214,
+   "full_bits": 4.705772127995852,
+   "rep_bits": 6.402917482570378,
+   "rep_full": 5.352592008532177,
+   "n_rep": 217
+  },
+  {
+   "doc": "carroll-alice",
+   "budget": 128,
+   "policy": "random",
+   "bits": 4.962940178570265,
+   "full_bits": 4.705772127995852,
+   "rep_bits": 6.278157002315935,
+   "rep_full": 5.352592008532177,
+   "n_rep": 217
+  },
+  {
+   "doc": "carroll-alice",
+   "budget": 128,
+   "policy": "h2o",
+   "bits": 5.039459746571541,
+   "full_bits": 4.705772127995852,
+   "rep_bits": 6.013915998588794,
+   "rep_full": 5.352592008532177,
+   "n_rep": 217
+  },
+  {
+   "doc": "carroll-alice",
+   "budget": 128,
+   "policy": "surprise",
+   "bits": 4.922146941798475,
+   "full_bits": 4.705772127995852,
+   "rep_bits": 5.938917963549139,
+   "rep_full": 5.352592008532177,
+   "n_rep": 217
+  },
+  {
+   "doc": "carroll-alice",
+   "budget": 128,
+   "policy": "ledger",
+   "bits": 4.840773766654804,
+   "full_bits": 4.705772127995852,
+   "rep_bits": 5.737743030346092,
+   "rep_full": 5.352592008532177,
+   "n_rep": 217
+  },
+  {
+   "doc": "chesterton-thursday",
+   "budget": 128,
+   "policy": "recent",
+   "bits": 5.241625690745598,
+   "full_bits": 5.05697479416121,
+   "rep_bits": 6.629060885028286,
+   "rep_full": 5.71126231626348,
+   "n_rep": 201
+  },
+  {
+   "doc": "chesterton-thursday",
+   "budget": 128,
+   "policy": "random",
+   "bits": 5.223152016714008,
+   "full_bits": 5.05697479416121,
+   "rep_bits": 6.377752180974027,
+   "rep_full": 5.71126231626348,
+   "n_rep": 201
+  },
+  {
+   "doc": "chesterton-thursday",
+   "budget": 128,
+   "policy": "h2o",
+   "bits": 5.190075277096251,
+   "full_bits": 5.05697479416121,
+   "rep_bits": 6.213929539216527,
+   "rep_full": 5.71126231626348,
+   "n_rep": 201
+  },
+  {
+   "doc": "chesterton-thursday",
+   "budget": 128,
+   "policy": "surprise",
+   "bits": 5.177969538965422,
+   "full_bits": 5.05697479416121,
+   "rep_bits": 6.405404919781606,
+   "rep_full": 5.71126231626348,
+   "n_rep": 201
+  },
+  {
+   "doc": "chesterton-thursday",
+   "budget": 128,
+   "policy": "ledger",
+   "bits": 5.123302508309071,
+   "full_bits": 5.05697479416121,
+   "rep_bits": 6.038594696460528,
+   "rep_full": 5.71126231626348,
+   "n_rep": 201
+  },
+  {
+   "doc": "eyespy",
+   "budget": 128,
+   "policy": "recent",
+   "bits": 5.459914460914082,
+   "full_bits": 5.253746141505812,
+   "rep_bits": 6.710543096089457,
+   "rep_full": 5.951762343044228,
+   "n_rep": 183
+  },
+  {
+   "doc": "eyespy",
+   "budget": 128,
+   "policy": "random",
+   "bits": 5.431614801688415,
+   "full_bits": 5.253746141505812,
+   "rep_bits": 6.544080505351144,
+   "rep_full": 5.951762343044228,
+   "n_rep": 183
+  },
+  {
+   "doc": "eyespy",
+   "budget": 128,
+   "policy": "h2o",
+   "bits": 5.519296749398155,
+   "full_bits": 5.253746141505812,
+   "rep_bits": 6.527221104073452,
+   "rep_full": 5.951762343044228,
+   "n_rep": 183
+  },
+  {
+   "doc": "eyespy",
+   "budget": 128,
+   "policy": "surprise",
+   "bits": 5.430079963064091,
+   "full_bits": 5.253746141505812,
+   "rep_bits": 6.471183783817486,
+   "rep_full": 5.951762343044228,
+   "n_rep": 183
+  },
+  {
+   "doc": "eyespy",
+   "budget": 128,
+   "policy": "ledger",
+   "bits": 5.3751977318515545,
+   "full_bits": 5.253746141505812,
+   "rep_bits": 6.221595266660869,
+   "rep_full": 5.951762343044228,
+   "n_rep": 183
+  },
+  {
+   "doc": "melville-moby_dick",
+   "budget": 128,
+   "policy": "recent",
+   "bits": 5.739435530218896,
+   "full_bits": 5.573393779861784,
+   "rep_bits": 6.333004542738407,
+   "rep_full": 5.882049988408497,
+   "n_rep": 157
+  },
+  {
+   "doc": "melville-moby_dick",
+   "budget": 128,
+   "policy": "random",
+   "bits": 5.728204400305154,
+   "full_bits": 5.573393779861784,
+   "rep_bits": 6.208629915439954,
+   "rep_full": 5.882049988408497,
+   "n_rep": 157
+  },
+  {
+   "doc": "melville-moby_dick",
+   "budget": 128,
+   "policy": "h2o",
+   "bits": 5.726797674823695,
+   "full_bits": 5.573393779861784,
+   "rep_bits": 6.077421323981865,
+   "rep_full": 5.882049988408497,
+   "n_rep": 157
+  },
+  {
+   "doc": "melville-moby_dick",
+   "budget": 128,
+   "policy": "surprise",
+   "bits": 5.713208110835215,
+   "full_bits": 5.573393779861784,
+   "rep_bits": 6.089180138155263,
+   "rep_full": 5.882049988408497,
+   "n_rep": 157
+  },
+  {
+   "doc": "melville-moby_dick",
+   "budget": 128,
+   "policy": "ledger",
+   "bits": 5.609535181762806,
+   "full_bits": 5.573393779861784,
+   "rep_bits": 5.999603747656594,
+   "rep_full": 5.882049988408497,
+   "n_rep": 157
+  },
+  {
+   "doc": "oregon",
+   "budget": 128,
+   "policy": "recent",
+   "bits": 5.00182609334587,
+   "full_bits": 4.659540833816922,
+   "rep_bits": 7.0403029352110105,
+   "rep_full": 5.419559821086648,
+   "n_rep": 227
+  },
+  {
+   "doc": "oregon",
+   "budget": 128,
+   "policy": "random",
+   "bits": 4.9639834924664905,
+   "full_bits": 4.659540833816922,
+   "rep_bits": 6.8591102705657185,
+   "rep_full": 5.419559821086648,
+   "n_rep": 227
+  },
+  {
+   "doc": "oregon",
+   "budget": 128,
+   "policy": "h2o",
+   "bits": 4.975600912639468,
+   "full_bits": 4.659540833816922,
+   "rep_bits": 6.491124113310667,
+   "rep_full": 5.419559821086648,
+   "n_rep": 227
+  },
+  {
+   "doc": "oregon",
+   "budget": 128,
+   "policy": "surprise",
+   "bits": 4.896162419878762,
+   "full_bits": 4.659540833816922,
+   "rep_bits": 6.5600594666263135,
+   "rep_full": 5.419559821086648,
+   "n_rep": 227
+  },
+  {
+   "doc": "oregon",
+   "budget": 128,
+   "policy": "ledger",
+   "bits": 4.836686594232262,
+   "full_bits": 4.659540833816922,
+   "rep_bits": 6.159777372110411,
+   "rep_full": 5.419559821086648,
+   "n_rep": 227
+  },
+  {
+   "doc": "pieman",
+   "budget": 128,
+   "policy": "recent",
+   "bits": 5.011096566272101,
+   "full_bits": 4.678885081174096,
+   "rep_bits": 7.2794449834180055,
+   "rep_full": 6.252711459751362,
+   "n_rep": 69
+  },
+  {
+   "doc": "pieman",
+   "budget": 128,
+   "policy": "random",
+   "bits": 4.962193717235664,
+   "full_bits": 4.678885081174096,
+   "rep_bits": 7.073126453717333,
+   "rep_full": 6.252711459751362,
+   "n_rep": 69
+  },
+  {
+   "doc": "pieman",
+   "budget": 128,
+   "policy": "h2o",
+   "bits": 4.916117559185523,
+   "full_bits": 4.678885081174096,
+   "rep_bits": 6.810504649509339,
+   "rep_full": 6.252711459751362,
+   "n_rep": 69
+  },
+  {
+   "doc": "pieman",
+   "budget": 128,
+   "policy": "surprise",
+   "bits": 4.878253313572259,
+   "full_bits": 4.678885081174096,
+   "rep_bits": 6.7539666663801325,
+   "rep_full": 6.252711459751362,
+   "n_rep": 69
+  },
+  {
+   "doc": "pieman",
+   "budget": 128,
+   "policy": "ledger",
+   "bits": 4.836727774705082,
+   "full_bits": 4.678885081174096,
+   "rep_bits": 6.700683072668271,
+   "rep_full": 6.252711459751362,
+   "n_rep": 69
+  },
+  {
+   "doc": "austen-emma",
+   "budget": 256,
+   "policy": "recent",
+   "bits": 5.345146444942921,
+   "full_bits": 5.186750884681111,
+   "rep_bits": 7.382525900008132,
+   "rep_full": 6.470597715621674,
+   "n_rep": 171
+  },
+  {
+   "doc": "austen-emma",
+   "budget": 256,
+   "policy": "random",
+   "bits": 5.345267599382764,
+   "full_bits": 5.186750884681111,
+   "rep_bits": 7.327460461151813,
+   "rep_full": 6.470597715621674,
+   "n_rep": 171
+  },
+  {
+   "doc": "austen-emma",
+   "budget": 256,
+   "policy": "h2o",
+   "bits": 5.252574344612185,
+   "full_bits": 5.186750884681111,
+   "rep_bits": 6.6221548380348585,
+   "rep_full": 6.470597715621674,
+   "n_rep": 171
+  },
+  {
+   "doc": "austen-emma",
+   "budget": 256,
+   "policy": "surprise",
+   "bits": 5.243507686506696,
+   "full_bits": 5.186750884681111,
+   "rep_bits": 6.759145738181184,
+   "rep_full": 6.470597715621674,
+   "n_rep": 171
+  },
+  {
+   "doc": "austen-emma",
+   "budget": 256,
+   "policy": "ledger",
+   "bits": 5.225402910647732,
+   "full_bits": 5.186750884681111,
+   "rep_bits": 6.7321345966856665,
+   "rep_full": 6.470597715621674,
+   "n_rep": 171
+  },
+  {
+   "doc": "baseball",
+   "budget": 256,
+   "policy": "recent",
+   "bits": 4.586070703202832,
+   "full_bits": 4.318082281828352,
+   "rep_bits": 6.5863466757118365,
+   "rep_full": 5.437671736552337,
+   "n_rep": 153
+  },
+  {
+   "doc": "baseball",
+   "budget": 256,
+   "policy": "random",
+   "bits": 4.538993533738416,
+   "full_bits": 4.318082281828352,
+   "rep_bits": 6.350412121992193,
+   "rep_full": 5.437671736552337,
+   "n_rep": 153
+  },
+  {
+   "doc": "baseball",
+   "budget": 256,
+   "policy": "h2o",
+   "bits": 4.460509534137768,
+   "full_bits": 4.318082281828352,
+   "rep_bits": 5.8672089245310355,
+   "rep_full": 5.437671736552337,
+   "n_rep": 153
+  },
+  {
+   "doc": "baseball",
+   "budget": 256,
+   "policy": "surprise",
+   "bits": 4.43795911915389,
+   "full_bits": 4.318082281828352,
+   "rep_bits": 5.717093404364206,
+   "rep_full": 5.437671736552337,
+   "n_rep": 153
+  },
+  {
+   "doc": "baseball",
+   "budget": 256,
+   "policy": "ledger",
+   "bits": 4.392965949439771,
+   "full_bits": 4.318082281828352,
+   "rep_bits": 5.751438820953755,
+   "rep_full": 5.437671736552337,
+   "n_rep": 153
+  },
+  {
+   "doc": "carroll-alice",
+   "budget": 256,
+   "policy": "recent",
+   "bits": 4.833656428159549,
+   "full_bits": 4.676091826953703,
+   "rep_bits": 6.550948894627889,
+   "rep_full": 5.594204631247848,
+   "n_rep": 139
+  },
+  {
+   "doc": "carroll-alice",
+   "budget": 256,
+   "policy": "random",
+   "bits": 4.828561788695625,
+   "full_bits": 4.676091826953703,
+   "rep_bits": 6.36888325085629,
+   "rep_full": 5.594204631247848,
+   "n_rep": 139
+  },
+  {
+   "doc": "carroll-alice",
+   "budget": 256,
+   "policy": "h2o",
+   "bits": 4.80945259499335,
+   "full_bits": 4.676091826953703,
+   "rep_bits": 6.017575041075099,
+   "rep_full": 5.594204631247848,
+   "n_rep": 139
+  },
+  {
+   "doc": "carroll-alice",
+   "budget": 256,
+   "policy": "surprise",
+   "bits": 4.756909623306849,
+   "full_bits": 4.676091826953703,
+   "rep_bits": 6.004910401206453,
+   "rep_full": 5.594204631247848,
+   "n_rep": 139
+  },
+  {
+   "doc": "carroll-alice",
+   "budget": 256,
+   "policy": "ledger",
+   "bits": 4.722503288166715,
+   "full_bits": 4.676091826953703,
+   "rep_bits": 5.95714191686275,
+   "rep_full": 5.594204631247848,
+   "n_rep": 139
+  },
+  {
+   "doc": "chesterton-thursday",
+   "budget": 256,
+   "policy": "recent",
+   "bits": 5.178696806801829,
+   "full_bits": 5.090109795195462,
+   "rep_bits": 6.25884879341927,
+   "rep_full": 5.7564820081027674,
+   "n_rep": 145
+  },
+  {
+   "doc": "chesterton-thursday",
+   "budget": 256,
+   "policy": "random",
+   "bits": 5.14410618818661,
+   "full_bits": 5.090109795195462,
+   "rep_bits": 6.15315901656346,
+   "rep_full": 5.7564820081027674,
+   "n_rep": 145
+  },
+  {
+   "doc": "chesterton-thursday",
+   "budget": 256,
+   "policy": "h2o",
+   "bits": 5.129059574920971,
+   "full_bits": 5.090109795195462,
+   "rep_bits": 5.917939594882572,
+   "rep_full": 5.7564820081027674,
+   "n_rep": 145
+  },
+  {
+   "doc": "chesterton-thursday",
+   "budget": 256,
+   "policy": "surprise",
+   "bits": 5.116766630288493,
+   "full_bits": 5.090109795195462,
+   "rep_bits": 6.039918437420294,
+   "rep_full": 5.7564820081027674,
+   "n_rep": 145
+  },
+  {
+   "doc": "chesterton-thursday",
+   "budget": 256,
+   "policy": "ledger",
+   "bits": 5.075674414450379,
+   "full_bits": 5.090109795195462,
+   "rep_bits": 5.896689141683024,
+   "rep_full": 5.7564820081027674,
+   "n_rep": 145
+  },
+  {
+   "doc": "eyespy",
+   "budget": 256,
+   "policy": "recent",
+   "bits": 5.357971435924074,
+   "full_bits": 5.2477297760256345,
+   "rep_bits": 7.195584294835812,
+   "rep_full": 6.694417343905241,
+   "n_rep": 116
+  },
+  {
+   "doc": "eyespy",
+   "budget": 256,
+   "policy": "random",
+   "bits": 5.328697247815886,
+   "full_bits": 5.2477297760256345,
+   "rep_bits": 7.0842207052327435,
+   "rep_full": 6.694417343905241,
+   "n_rep": 116
+  },
+  {
+   "doc": "eyespy",
+   "budget": 256,
+   "policy": "h2o",
+   "bits": 5.325744478813315,
+   "full_bits": 5.2477297760256345,
+   "rep_bits": 6.92755467521106,
+   "rep_full": 6.694417343905241,
+   "n_rep": 116
+  },
+  {
+   "doc": "eyespy",
+   "budget": 256,
+   "policy": "surprise",
+   "bits": 5.2883676402839646,
+   "full_bits": 5.2477297760256345,
+   "rep_bits": 6.831992282082552,
+   "rep_full": 6.694417343905241,
+   "n_rep": 116
+  },
+  {
+   "doc": "eyespy",
+   "budget": 256,
+   "policy": "ledger",
+   "bits": 5.2655488490605915,
+   "full_bits": 5.2477297760256345,
+   "rep_bits": 6.78397535645114,
+   "rep_full": 6.694417343905241,
+   "n_rep": 116
+  },
+  {
+   "doc": "melville-moby_dick",
+   "budget": 256,
+   "policy": "recent",
+   "bits": 5.741182913583743,
+   "full_bits": 5.660763884348082,
+   "rep_bits": 6.052379514223923,
+   "rep_full": 5.770373802532049,
+   "n_rep": 104
+  },
+  {
+   "doc": "melville-moby_dick",
+   "budget": 256,
+   "policy": "random",
+   "bits": 5.7215520983194725,
+   "full_bits": 5.660763884348082,
+   "rep_bits": 5.944320898848673,
+   "rep_full": 5.770373802532049,
+   "n_rep": 104
+  },
+  {
+   "doc": "melville-moby_dick",
+   "budget": 256,
+   "policy": "h2o",
+   "bits": 5.690296496842998,
+   "full_bits": 5.660763884348082,
+   "rep_bits": 5.852499967449358,
+   "rep_full": 5.770373802532049,
+   "n_rep": 104
+  },
+  {
+   "doc": "melville-moby_dick",
+   "budget": 256,
+   "policy": "surprise",
+   "bits": 5.680947829960177,
+   "full_bits": 5.660763884348082,
+   "rep_bits": 5.823205304707069,
+   "rep_full": 5.770373802532049,
+   "n_rep": 104
+  },
+  {
+   "doc": "melville-moby_dick",
+   "budget": 256,
+   "policy": "ledger",
+   "bits": 5.649319553864897,
+   "full_bits": 5.660763884348082,
+   "rep_bits": 5.860475249052028,
+   "rep_full": 5.770373802532049,
+   "n_rep": 104
+  },
+  {
+   "doc": "oregon",
+   "budget": 256,
+   "policy": "recent",
+   "bits": 4.857369000642843,
+   "full_bits": 4.605691195536913,
+   "rep_bits": 7.418759697303176,
+   "rep_full": 5.896839797454547,
+   "n_rep": 150
+  },
+  {
+   "doc": "oregon",
+   "budget": 256,
+   "policy": "random",
+   "bits": 4.8088165042137945,
+   "full_bits": 4.605691195536913,
+   "rep_bits": 7.188535257404049,
+   "rep_full": 5.896839797454547,
+   "n_rep": 150
+  },
+  {
+   "doc": "oregon",
+   "budget": 256,
+   "policy": "h2o",
+   "bits": 4.759988441120777,
+   "full_bits": 4.605691195536913,
+   "rep_bits": 6.641643955787585,
+   "rep_full": 5.896839797454547,
+   "n_rep": 150
+  },
+  {
+   "doc": "oregon",
+   "budget": 256,
+   "policy": "surprise",
+   "bits": 4.699574603895765,
+   "full_bits": 4.605691195536913,
+   "rep_bits": 6.779519195184111,
+   "rep_full": 5.896839797454547,
+   "n_rep": 150
+  },
+  {
+   "doc": "oregon",
+   "budget": 256,
+   "policy": "ledger",
+   "bits": 4.70480961441848,
+   "full_bits": 4.605691195536913,
+   "rep_bits": 6.39494354310135,
+   "rep_full": 5.896839797454547,
+   "n_rep": 150
+  },
+  {
+   "doc": "pieman",
+   "budget": 256,
+   "policy": "recent",
+   "bits": 4.857538524416964,
+   "full_bits": 4.685275029178563,
+   "rep_bits": 6.595809140583364,
+   "rep_full": 5.714538119619758,
+   "n_rep": 41
+  },
+  {
+   "doc": "pieman",
+   "budget": 256,
+   "policy": "random",
+   "bits": 4.804835955166335,
+   "full_bits": 4.685275029178563,
+   "rep_bits": 6.262845071714099,
+   "rep_full": 5.714538119619758,
+   "n_rep": 41
+  },
+  {
+   "doc": "pieman",
+   "budget": 256,
+   "policy": "h2o",
+   "bits": 4.821968563092794,
+   "full_bits": 4.685275029178563,
+   "rep_bits": 6.235963836675737,
+   "rep_full": 5.714538119619758,
+   "n_rep": 41
+  },
+  {
+   "doc": "pieman",
+   "budget": 256,
+   "policy": "surprise",
+   "bits": 4.803549314705606,
+   "full_bits": 4.685275029178563,
+   "rep_bits": 5.950656404582466,
+   "rep_full": 5.714538119619758,
+   "n_rep": 41
+  },
+  {
+   "doc": "pieman",
+   "budget": 256,
+   "policy": "ledger",
+   "bits": 4.7709524660926865,
+   "full_bits": 4.685275029178563,
+   "rep_bits": 5.860484667667529,
+   "rep_full": 5.714538119619758,
+   "n_rep": 41
+  },
+  {
+   "doc": "austen-emma",
+   "budget": 512,
+   "policy": "recent",
+   "bits": 5.281333164002581,
+   "full_bits": 5.198764121511489,
+   "rep_bits": 7.163258037857384,
+   "rep_full": 6.381082556589448,
+   "n_rep": 91
+  },
+  {
+   "doc": "austen-emma",
+   "budget": 512,
+   "policy": "random",
+   "bits": 5.26919659565118,
+   "full_bits": 5.198764121511489,
+   "rep_bits": 7.084061414075013,
+   "rep_full": 6.381082556589448,
+   "n_rep": 91
+  },
+  {
+   "doc": "austen-emma",
+   "budget": 512,
+   "policy": "h2o",
+   "bits": 5.207087397239862,
+   "full_bits": 5.198764121511489,
+   "rep_bits": 6.38073490235739,
+   "rep_full": 6.381082556589448,
+   "n_rep": 91
+  },
+  {
+   "doc": "austen-emma",
+   "budget": 512,
+   "policy": "surprise",
+   "bits": 5.1563599862530145,
+   "full_bits": 5.198764121511489,
+   "rep_bits": 6.470612894753915,
+   "rep_full": 6.381082556589448,
+   "n_rep": 91
+  },
+  {
+   "doc": "austen-emma",
+   "budget": 512,
+   "policy": "ledger",
+   "bits": 5.171823354514575,
+   "full_bits": 5.198764121511489,
+   "rep_bits": 6.463898934732352,
+   "rep_full": 6.381082556589448,
+   "n_rep": 91
+  },
+  {
+   "doc": "baseball",
+   "budget": 512,
+   "policy": "recent",
+   "bits": 4.487808196666729,
+   "full_bits": 4.316061380702635,
+   "rep_bits": 6.934408814239519,
+   "rep_full": 5.7319497902310275,
+   "n_rep": 87
+  },
+  {
+   "doc": "baseball",
+   "budget": 512,
+   "policy": "random",
+   "bits": 4.436043038091463,
+   "full_bits": 4.316061380702635,
+   "rep_bits": 6.51980500910217,
+   "rep_full": 5.7319497902310275,
+   "n_rep": 87
+  },
+  {
+   "doc": "baseball",
+   "budget": 512,
+   "policy": "h2o",
+   "bits": 4.400606928574783,
+   "full_bits": 4.316061380702635,
+   "rep_bits": 5.943509606912133,
+   "rep_full": 5.7319497902310275,
+   "n_rep": 87
+  },
+  {
+   "doc": "baseball",
+   "budget": 512,
+   "policy": "surprise",
+   "bits": 4.3399129691881715,
+   "full_bits": 4.316061380702635,
+   "rep_bits": 5.803697280575061,
+   "rep_full": 5.7319497902310275,
+   "n_rep": 87
+  },
+  {
+   "doc": "baseball",
+   "budget": 512,
+   "policy": "ledger",
+   "bits": 4.338720816321687,
+   "full_bits": 4.316061380702635,
+   "rep_bits": 5.912919989476602,
+   "rep_full": 5.7319497902310275,
+   "n_rep": 87
+  },
+  {
+   "doc": "carroll-alice",
+   "budget": 512,
+   "policy": "recent",
+   "bits": 4.705920909937377,
+   "full_bits": 4.624419867147417,
+   "rep_bits": 6.947347877021794,
+   "rep_full": 6.178932638562787,
+   "n_rep": 73
+  },
+  {
+   "doc": "carroll-alice",
+   "budget": 512,
+   "policy": "random",
+   "bits": 4.7138354739481985,
+   "full_bits": 4.624419867147417,
+   "rep_bits": 6.841811148652321,
+   "rep_full": 6.178932638562787,
+   "n_rep": 73
+  },
+  {
+   "doc": "carroll-alice",
+   "budget": 512,
+   "policy": "h2o",
+   "bits": 4.7080644162154,
+   "full_bits": 4.624419867147417,
+   "rep_bits": 6.408580594031227,
+   "rep_full": 6.178932638562787,
+   "n_rep": 73
+  },
+  {
+   "doc": "carroll-alice",
+   "budget": 512,
+   "policy": "surprise",
+   "bits": 4.616774741143808,
+   "full_bits": 4.624419867147417,
+   "rep_bits": 6.469865893338764,
+   "rep_full": 6.178932638562787,
+   "n_rep": 73
+  },
+  {
+   "doc": "carroll-alice",
+   "budget": 512,
+   "policy": "ledger",
+   "bits": 4.629827066609739,
+   "full_bits": 4.624419867147417,
+   "rep_bits": 6.453513045996434,
+   "rep_full": 6.178932638562787,
+   "n_rep": 73
+  },
+  {
+   "doc": "chesterton-thursday",
+   "budget": 512,
+   "policy": "recent",
+   "bits": 5.135034566027381,
+   "full_bits": 5.133199904773593,
+   "rep_bits": 6.381095462258121,
+   "rep_full": 6.0325146521392625,
+   "n_rep": 76
+  },
+  {
+   "doc": "chesterton-thursday",
+   "budget": 512,
+   "policy": "random",
+   "bits": 5.1254783294119735,
+   "full_bits": 5.133199904773593,
+   "rep_bits": 6.223831279668957,
+   "rep_full": 6.0325146521392625,
+   "n_rep": 76
+  },
+  {
+   "doc": "chesterton-thursday",
+   "budget": 512,
+   "policy": "h2o",
+   "bits": 5.118985888178774,
+   "full_bits": 5.133199904773593,
+   "rep_bits": 6.0282740730449165,
+   "rep_full": 6.0325146521392625,
+   "n_rep": 76
+  },
+  {
+   "doc": "chesterton-thursday",
+   "budget": 512,
+   "policy": "surprise",
+   "bits": 5.111600585604819,
+   "full_bits": 5.133199904773593,
+   "rep_bits": 6.087221636338846,
+   "rep_full": 6.0325146521392625,
+   "n_rep": 76
+  },
+  {
+   "doc": "chesterton-thursday",
+   "budget": 512,
+   "policy": "ledger",
+   "bits": 5.104646063527362,
+   "full_bits": 5.133199904773593,
+   "rep_bits": 6.0108926114993855,
+   "rep_full": 6.0325146521392625,
+   "n_rep": 76
+  },
+  {
+   "doc": "eyespy",
+   "budget": 512,
+   "policy": "recent",
+   "bits": 5.257097748443901,
+   "full_bits": 5.2147972507882345,
+   "rep_bits": 6.728289435767839,
+   "rep_full": 6.492089326974125,
+   "n_rep": 62
+  },
+  {
+   "doc": "eyespy",
+   "budget": 512,
+   "policy": "random",
+   "bits": 5.233559629709306,
+   "full_bits": 5.2147972507882345,
+   "rep_bits": 6.536689714889132,
+   "rep_full": 6.492089326974125,
+   "n_rep": 62
+  },
+  {
+   "doc": "eyespy",
+   "budget": 512,
+   "policy": "h2o",
+   "bits": 5.263867213111968,
+   "full_bits": 5.2147972507882345,
+   "rep_bits": 6.4053201528205985,
+   "rep_full": 6.492089326974125,
+   "n_rep": 62
+  },
+  {
+   "doc": "eyespy",
+   "budget": 512,
+   "policy": "surprise",
+   "bits": 5.178240259524307,
+   "full_bits": 5.2147972507882345,
+   "rep_bits": 6.2180535283780864,
+   "rep_full": 6.492089326974125,
+   "n_rep": 62
+  },
+  {
+   "doc": "eyespy",
+   "budget": 512,
+   "policy": "ledger",
+   "bits": 5.178906265949041,
+   "full_bits": 5.2147972507882345,
+   "rep_bits": 6.321777957401449,
+   "rep_full": 6.492089326974125,
+   "n_rep": 62
+  },
+  {
+   "doc": "melville-moby_dick",
+   "budget": 512,
+   "policy": "recent",
+   "bits": 5.703851303465926,
+   "full_bits": 5.675937051736938,
+   "rep_bits": 5.9913397818346015,
+   "rep_full": 5.876911868531922,
+   "n_rep": 59
+  },
+  {
+   "doc": "melville-moby_dick",
+   "budget": 512,
+   "policy": "random",
+   "bits": 5.702728519838545,
+   "full_bits": 5.675937051736938,
+   "rep_bits": 5.960957356103128,
+   "rep_full": 5.876911868531922,
+   "n_rep": 59
+  },
+  {
+   "doc": "melville-moby_dick",
+   "budget": 512,
+   "policy": "h2o",
+   "bits": 5.681634532513879,
+   "full_bits": 5.675937051736938,
+   "rep_bits": 5.882179564530014,
+   "rep_full": 5.876911868531922,
+   "n_rep": 59
+  },
+  {
+   "doc": "melville-moby_dick",
+   "budget": 512,
+   "policy": "surprise",
+   "bits": 5.631726249734071,
+   "full_bits": 5.675937051736938,
+   "rep_bits": 5.80385566011892,
+   "rep_full": 5.876911868531922,
+   "n_rep": 59
+  },
+  {
+   "doc": "melville-moby_dick",
+   "budget": 512,
+   "policy": "ledger",
+   "bits": 5.649273044415385,
+   "full_bits": 5.675937051736938,
+   "rep_bits": 5.9794564849334,
+   "rep_full": 5.876911868531922,
+   "n_rep": 59
+  },
+  {
+   "doc": "oregon",
+   "budget": 512,
+   "policy": "recent",
+   "bits": 4.737769218210945,
+   "full_bits": 4.5934218387902535,
+   "rep_bits": 7.51668138509687,
+   "rep_full": 5.863843136313784,
+   "n_rep": 79
+  },
+  {
+   "doc": "oregon",
+   "budget": 512,
+   "policy": "random",
+   "bits": 4.678119904218661,
+   "full_bits": 4.5934218387902535,
+   "rep_bits": 6.886395163409695,
+   "rep_full": 5.863843136313784,
+   "n_rep": 79
+  },
+  {
+   "doc": "oregon",
+   "budget": 512,
+   "policy": "h2o",
+   "bits": 4.678982945892904,
+   "full_bits": 4.5934218387902535,
+   "rep_bits": 6.517005829447055,
+   "rep_full": 5.863843136313784,
+   "n_rep": 79
+  },
+  {
+   "doc": "oregon",
+   "budget": 512,
+   "policy": "surprise",
+   "bits": 4.620493497409402,
+   "full_bits": 4.5934218387902535,
+   "rep_bits": 6.340178701932294,
+   "rep_full": 5.863843136313784,
+   "n_rep": 79
+  },
+  {
+   "doc": "oregon",
+   "budget": 512,
+   "policy": "ledger",
+   "bits": 4.617938788691091,
+   "full_bits": 4.5934218387902535,
+   "rep_bits": 6.201049308658024,
+   "rep_full": 5.863843136313784,
+   "n_rep": 79
+  },
+  {
+   "doc": "pieman",
+   "budget": 512,
+   "policy": "recent",
+   "bits": 4.744296319062791,
+   "full_bits": 4.639263338775502,
+   "rep_bits": 6.92284198767609,
+   "rep_full": 5.99473712593317,
+   "n_rep": 18
+  },
+  {
+   "doc": "pieman",
+   "budget": 512,
+   "policy": "random",
+   "bits": 4.662801569265065,
+   "full_bits": 4.639263338775502,
+   "rep_bits": 6.536303641895453,
+   "rep_full": 5.99473712593317,
+   "n_rep": 18
+  },
+  {
+   "doc": "pieman",
+   "budget": 512,
+   "policy": "h2o",
+   "bits": 4.684485740564794,
+   "full_bits": 4.639263338775502,
+   "rep_bits": 6.062340331574281,
+   "rep_full": 5.99473712593317,
+   "n_rep": 18
+  },
+  {
+   "doc": "pieman",
+   "budget": 512,
+   "policy": "surprise",
+   "bits": 4.666309003879905,
+   "full_bits": 4.639263338775502,
+   "rep_bits": 6.115487722059091,
+   "rep_full": 5.99473712593317,
+   "n_rep": 18
+  },
+  {
+   "doc": "pieman",
+   "budget": 512,
+   "policy": "ledger",
+   "bits": 4.65141843775973,
+   "full_bits": 4.639263338775502,
+   "rep_bits": 6.129439341525237,
+   "rep_full": 5.99473712593317,
+   "n_rep": 18
+  }
+ ],
+ "ppl_table": [
+  {
+   "budget": 128,
+   "policy": "recent",
+   "bits": 5.220205343195799,
+   "rep_bits": 6.742491130765779,
+   "d_vs_recent": 0.0
+  },
+  {
+   "budget": 128,
+   "policy": "random",
+   "bits": 5.193240613729039,
+   "rep_bits": 6.580765603109155,
+   "d_vs_recent": -0.026964729466759985
+  },
+  {
+   "budget": 128,
+   "policy": "h2o",
+   "bits": 5.1792149780233725,
+   "rep_bits": 6.320671212090531,
+   "d_vs_recent": -0.0409903651724256
+  },
+  {
+   "budget": 128,
+   "policy": "surprise",
+   "bits": 5.13970531960374,
+   "rep_bits": 6.354597469772989,
+   "d_vs_recent": -0.08050002359205843
+  },
+  {
+   "budget": 128,
+   "policy": "ledger",
+   "bits": 5.064951885094693,
+   "rep_bits": 6.098257193086689,
+   "d_vs_recent": -0.15525345810110502
+  },
+  {
+   "budget": 256,
+   "policy": "recent",
+   "bits": 5.094704032209345,
+   "rep_bits": 6.755150363839175,
+   "d_vs_recent": 0.0
+  },
+  {
+   "budget": 256,
+   "policy": "random",
+   "bits": 5.0651038644398625,
+   "rep_bits": 6.584979597970415,
+   "d_vs_recent": -0.02960016776948171
+  },
+  {
+   "budget": 256,
+   "policy": "h2o",
+   "bits": 5.03119925356677,
+   "rep_bits": 6.2603176042059125,
+   "d_vs_recent": -0.06350477864257487
+  },
+  {
+   "budget": 256,
+   "policy": "surprise",
+   "bits": 5.00344780601268,
+   "rep_bits": 6.2383051459660415,
+   "d_vs_recent": -0.09125622619666462
+  },
+  {
+   "budget": 256,
+   "policy": "ledger",
+   "bits": 4.975897130767656,
+   "rep_bits": 6.154660411557155,
+   "d_vs_recent": -0.11880690144168804
+  },
+  {
+   "budget": 512,
+   "policy": "recent",
+   "bits": 5.006638928227204,
+   "rep_bits": 6.823157847719028,
+   "d_vs_recent": 0.0
+  },
+  {
+   "budget": 512,
+   "policy": "random",
+   "bits": 4.977720382516798,
+   "rep_bits": 6.573731840974484,
+   "d_vs_recent": -0.028918545710404975
+  },
+  {
+   "budget": 512,
+   "policy": "h2o",
+   "bits": 4.967964382786546,
+   "rep_bits": 6.203493131839702,
+   "d_vs_recent": -0.0386745454406584
+  },
+  {
+   "budget": 512,
+   "policy": "surprise",
+   "bits": 4.915177161592187,
+   "rep_bits": 6.163621664686872,
+   "d_vs_recent": -0.0914617666350167
+  },
+  {
+   "budget": 512,
+   "policy": "ledger",
+   "bits": 4.917819229723577,
+   "rep_bits": 6.18411845927786,
+   "d_vs_recent": -0.08881969850362781
+  }
+ ],
+ "passkey": [
+  {
+   "budget": null,
+   "policy": "full",
+   "all": 1.0,
+   "digits": 1.0,
+   "bits": 0.1192547512667564,
+   "n": 12
+  },
+  {
+   "budget": 128,
+   "policy": "recent",
+   "all": 0.0,
+   "digits": 0.08333333333333333,
+   "bits": 14.740579962730408,
+   "n": 12
+  },
+  {
+   "budget": 128,
+   "policy": "random",
+   "all": 0.0,
+   "digits": 0.08333333333333333,
+   "bits": 14.779036541779837,
+   "n": 12
+  },
+  {
+   "budget": 128,
+   "policy": "h2o",
+   "all": 0.0,
+   "digits": 0.10416666666666667,
+   "bits": 14.571693658828735,
+   "n": 12
+  },
+  {
+   "budget": 128,
+   "policy": "surprise",
+   "all": 0.0,
+   "digits": 0.10416666666666667,
+   "bits": 14.622940758864084,
+   "n": 12
+  },
+  {
+   "budget": 128,
+   "policy": "ledger",
+   "all": 0.0,
+   "digits": 0.125,
+   "bits": 14.523681879043579,
+   "n": 12
+  },
+  {
+   "budget": 256,
+   "policy": "recent",
+   "all": 0.0,
+   "digits": 0.10416666666666667,
+   "bits": 14.763685872157415,
+   "n": 12
+  },
+  {
+   "budget": 256,
+   "policy": "random",
+   "all": 0.0,
+   "digits": 0.125,
+   "bits": 14.651361614465714,
+   "n": 12
+  },
+  {
+   "budget": 256,
+   "policy": "h2o",
+   "all": 0.0,
+   "digits": 0.125,
+   "bits": 14.378484020630518,
+   "n": 12
+  },
+  {
+   "budget": 256,
+   "policy": "surprise",
+   "all": 0.0,
+   "digits": 0.10416666666666667,
+   "bits": 14.696040709813436,
+   "n": 12
+  },
+  {
+   "budget": 256,
+   "policy": "ledger",
+   "all": 0.0,
+   "digits": 0.10416666666666667,
+   "bits": 14.579430878162384,
+   "n": 12
+  },
+  {
+   "budget": 512,
+   "policy": "recent",
+   "all": 0.0,
+   "digits": 0.10416666666666667,
+   "bits": 14.806794246037802,
+   "n": 12
+  },
+  {
+   "budget": 512,
+   "policy": "random",
+   "all": 0.0,
+   "digits": 0.1875,
+   "bits": 13.06061464175582,
+   "n": 12
+  },
+  {
+   "budget": 512,
+   "policy": "h2o",
+   "all": 0.0,
+   "digits": 0.14583333333333334,
+   "bits": 13.572581805288792,
+   "n": 12
+  },
+  {
+   "budget": 512,
+   "policy": "surprise",
+   "all": 0.0,
+   "digits": 0.08333333333333333,
+   "bits": 14.65699777007103,
+   "n": 12
+  },
+  {
+   "budget": 512,
+   "policy": "ledger",
+   "all": 0.0,
+   "digits": 0.10416666666666667,
+   "bits": 14.628096421559652,
+   "n": 12
+  }
+ ],
+ "pieman_boundaries": [
+  {
+   "measure": "surprise",
+   "budget": null,
+   "effect": -0.7096274686343165,
+   "p": 0.978
+  },
+  {
+   "measure": "recent",
+   "budget": 128,
+   "effect": -0.02012993966351545,
+   "p": 0.7335
+  },
+  {
+   "measure": "random",
+   "budget": 128,
+   "effect": -0.013837566458555106,
+   "p": 0.677
+  },
+  {
+   "measure": "h2o",
+   "budget": 128,
+   "effect": -0.010133258271002116,
+   "p": 0.6155
+  },
+  {
+   "measure": "surprise",
+   "budget": 128,
+   "effect": -0.029688130339476648,
+   "p": 0.8795
+  },
+  {
+   "measure": "ledger",
+   "budget": 128,
+   "effect": -0.031099077454926988,
+   "p": 0.919
+  },
+  {
+   "measure": "recent",
+   "budget": 256,
+   "effect": 0.048508766736985176,
+   "p": 0.103
+  },
+  {
+   "measure": "random",
+   "budget": 256,
+   "effect": 0.038030430992160136,
+   "p": 0.061
+  },
+  {
+   "measure": "h2o",
+   "budget": 256,
+   "effect": 0.019627479928537972,
+   "p": 0.1885
+  },
+  {
+   "measure": "surprise",
+   "budget": 256,
+   "effect": -0.025294079133960534,
+   "p": 0.801
+  },
+  {
+   "measure": "ledger",
+   "budget": 256,
+   "effect": 0.006116242252218074,
+   "p": 0.3465
+  },
+  {
+   "measure": "recent",
+   "budget": 512,
+   "effect": -0.02969894983246324,
+   "p": 0.787
+  },
+  {
+   "measure": "random",
+   "budget": 512,
+   "effect": -0.007787356712305904,
+   "p": 0.676
+  },
+  {
+   "measure": "h2o",
+   "budget": 512,
+   "effect": 0.010352237648028617,
+   "p": 0.302
+  },
+  {
+   "measure": "surprise",
+   "budget": 512,
+   "effect": -0.030039939259837056,
+   "p": 0.8645
+  },
+  {
+   "measure": "ledger",
+   "budget": 512,
+   "effect": -0.020881530894556688,
+   "p": 0.7645
+  }
+ ],
+ "pieman_n_boundaries": 25
+}

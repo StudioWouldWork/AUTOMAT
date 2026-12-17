@@ -1,0 +1,42 @@
+# Step 1 segmentation on Pieman: surprise curves against 205 people's event boundaries.
+# Data lives outside the repo, in ../../data (scripts/prepare_stories.py builds derived/).
+#   uv run automat bench surprise --config configs/segmentation.pieman.yaml
+#   uv run automat bench segmentation <run folder> --human ../data/derived/human/pieman.run2.json
+name: segmentation-pieman
+clips:
+  - id: pieman
+    audio: ../../data/narratives/stimuli/pieman_audio.wav
+    transcript: ../../data/derived/stories.jsonl
+models:
+  - backend: loudness
+  - backend: foote
+  - backend: pause
+  - backend: causal-lm
+    options: {model_id: Qwen/Qwen3-8B, quantize: 8bit}
+  - backend: causal-lm   # per token, for EM-LLM's boundary rule
+    options: {model_id: Qwen/Qwen3-8B, quantize: 8bit, per: token, name: qwen3-8b-int8-token}
+  - backend: minicpm-o
+    options: {mode: text}
+  - backend: minicpm-o
+    options: {mode: audio}
+  - backend: minicpm-o
+    options: {mode: audio, measure: speak}
+  # second listen: the story twice in one session, scored on the second pass.
+  # The window stays open so the first pass is still in context; the listen1
+  # entries are the same setting heard once, as the control.
+  - backend: minicpm-o
+    options: {mode: audio, measure: speak, sliding_window: "off", name: minicpm-o-audio-speak-listen1-int8}
+  - backend: minicpm-o
+    options: {mode: audio, measure: speak, sliding_window: "off", repeat: 2}
+  - backend: minicpm-o
+    options: {mode: audio, measure: kl, sliding_window: "off", name: minicpm-o-audio-kl-listen1-int8}
+  - backend: minicpm-o
+    options: {mode: audio, measure: kl, sliding_window: "off", repeat: 2}
+  # control for the second listen: 450 s of another story first, so the same
+  # amount of context but nothing familiar
+  - backend: minicpm-o
+    options: {mode: audio, measure: speak, sliding_window: "off", preroll: ../../data/derived/audio/baseball.wav, preroll_seconds: 450, name: minicpm-o-audio-speak-afterother-int8}
+  - backend: minicpm-o
+    options: {mode: audio, measure: kl, sliding_window: "off", preroll: ../../data/derived/audio/baseball.wav, preroll_seconds: 450, name: minicpm-o-audio-kl-afterother-int8}
+runs_dir: ../../data/runs
+cache_dir: ../../data/cache/traces

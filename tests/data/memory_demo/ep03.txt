@@ -1,0 +1,28 @@
+# A made-up two-host podcast, written to exercise the pipeline. Not real data.
+[00:00] DANA: Welcome back to Small Hours. Today we have a guest. Maya is here.
+[00:05] MAYA: Hi. I have been warned about the lizard.
+[00:08] RAY: The frill thing. Look huge, then leave. [laughter]
+[00:12] MAYA: Dana told me you did it at a wedding.
+[00:15] RAY: I stand by it. The dessert table was very safe.
+[00:19] MAYA: I was at that wedding. You ate eleven cream puffs.
+[00:23] RAY: No way. You were there? [laughter]
+[00:27] MAYA: I was the one refilling the cream puffs. I was watching you the whole time.
+[00:33] DANA: This is the best thing that has ever happened on this show.
+[00:37] RAY: I need to sit with this. My cover is blown.
+[00:41] MAYA: You can put a frill on it and run. [laughter]
+[00:45] DANA: She has listened to the episodes. She knows the bit.
+[00:49] RAY: That is terrifying. Okay, Maya, what do you do?
+[00:53] MAYA: I am a pastry chef. Hence the cream puffs.
+[00:57] RAY: So you are the dessert table. You are the safest room.
+[01:01] MAYA: I am the kitchen at every party, professionally.
+[01:05] DANA: Maya, how did you get into pastry?
+[01:09] MAYA: My grandmother ran a bakery and I was the kid who ate the broken cookies.
+[01:15] RAY: The broken cookie economy is real. Nobody can sell them so the kids eat them.
+[01:21] MAYA: It is the best job a seven year old can have.
+[01:25] DANA: Did you ever want to do anything else?
+[01:28] MAYA: For one year I wanted to be a marine biologist because of an octopus documentary.
+[01:34] DANA: I respect documentary based career choices.
+[01:38] RAY: Dana almost became a lizard because of one. [laughter]
+[01:42] DANA: That is fair. Maya, thank you for coming on.
+[01:45] MAYA: Thanks for having me. I will bring cream puffs next time.
+[01:49] RAY: Bring eleven.

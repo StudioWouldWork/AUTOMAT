@@ -1,0 +1,32 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.hypothesis/
+dist/
+build/
+*.egg-info/
+.env
+.env.*
+.DS_Store
+
+# Run outputs, caches and media never go in git.
+runs/
+cache/
+data/raw/
+*.wav
+*.mp3
+*.m4a
+*.mp4
+*.webm
+data/markets/
+
+# Game ROMs, saves and emulator states: dumped from your own cartridge, never committed.
+roms/
+*.gb
+*.gbc
+*.sav
+*.state
+*.ram
+*.rtc

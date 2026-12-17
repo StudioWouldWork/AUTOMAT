@@ -1,0 +1,38 @@
+# Free tier: OpenRouter's free open-weight models plus MiniCPM-o on your own GPU. Real spend: $0.
+#
+#   export OPENROUTER_API_KEY=...        # free account at openrouter.ai; keep it out of git
+#   uv run automat mixer run --config configs/mixer.free.yaml
+#
+# OpenRouter allows 20 free requests a minute and 50 a day (1,000 a day once an account has
+# bought $10 of credit, which free calls don't use up). This config asks for about 90 calls, so
+# the first day stops at the quota. Replies are cached in data/cache, so the next day's run
+# picks up where it stopped instead of paying for the same answers again.
+#
+# Free model ids change. Check https://openrouter.ai/collections/free-models and edit `model`.
+# Free providers may log prompts and use them for training. Send only these synthetic tasks.
+name: mixer-free
+seed: 0
+code: true
+vision: 12
+passes: 1
+runs_dir: ../../data/runs
+cache: ../../data/cache/mixer-replies.jsonl
+max_usd: 0.0
+models:
+  # shadow_usd_per_call: a free call still spends 1/50 of the day's quota; price it about like a
+  # cheap paid call so the budget rule doesn't treat it as worthless to save.
+  - {name: qwen3.8-27b, model: "qwen/qwen3.8-27b:free", shadow_usd_per_call: 0.0002}
+  - {name: gemma-4-31b, model: "google/gemma-4-31b-it:free", views: [text, image],
+     shadow_usd_per_call: 0.0002}
+  - {name: nemotron-vl, model: "nvidia/nemotron-3.5-super-vl:free", views: [text, image],
+     shadow_usd_per_call: 0.0002}
+  # MiniCPM-o 4.5 on the local GPU (needs `uv sync --extra gpu`). Electricity only. Delete these
+  # two lines on a machine without the GPU.
+  - {backend: minicpm, name: minicpm-o, views: [text, image]}
+pools:
+  - {name: all, predictors: ["*"]}
+  - {name: measure, predictors: ["*"], mixer: {min_calls: 1000000}}   # never drops: the yardstick
+  - name: text-only
+    predictors: [qwen3.8-27b@text, gemma-4-31b@text, nemotron-vl@text, minicpm-o@text]
+  - name: sees-images
+    predictors: [gemma-4-31b@image, nemotron-vl@image, minicpm-o@image]

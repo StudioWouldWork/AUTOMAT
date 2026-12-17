@@ -1,0 +1,47 @@
+# Same prompt, target and scorer as lm-eval's gsm8k_platinum_cot_zeroshot (v3.0).
+# Only what sits around the model changes: 8 samples instead of 1, and a majority vote.
+tag:
+  - maxscore
+task: gsm8k_platinum_cot_zeroshot_maj8
+dataset_path: madrylab/gsm8k-platinum
+dataset_name: main
+output_type: generate_until
+test_split: test
+doc_to_text: "Q: {{question}}\nA: Let's think step by step."
+doc_to_target: "{{answer}}"
+metric_list:
+  - metric: exact_match
+    aggregation: mean
+    higher_is_better: true
+    ignore_case: true
+    ignore_punctuation: false
+    regexes_to_ignore:
+      - ","
+      - "\\$"
+      - "(?s).*#### "
+      - "\\.$"
+generation_kwargs:
+  until:
+    - "Q:"
+    - "</s>"
+    - "<|im_end|>"
+  do_sample: true
+  temperature: 1.0
+repeats: 8
+num_fewshot: 0
+filter_list:
+  - name: "first-sample"   # sample 1 only: should match the greedy run, within noise
+    filter:
+      - function: "regex"
+        group_select: -1
+        regex_pattern: "(-?[$0-9.,]{2,})|(-?[0-9]+)"
+      - function: "take_first"
+  - name: "maj@8"
+    filter:
+      - function: "regex"
+        group_select: -1
+        regex_pattern: "(-?[$0-9.,]{2,})|(-?[0-9]+)"
+      - function: "majority_vote"
+      - function: "take_first"
+metadata:
+  version: 1.0

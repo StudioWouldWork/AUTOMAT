@@ -1,0 +1,807 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AUTOMAT events v0",
+  "envelope": {
+    "additionalProperties": false,
+    "description": "The envelope. `payload` is validated against the model for `type`.",
+    "properties": {
+      "id": {
+        "title": "Id",
+        "type": "string"
+      },
+      "seq": {
+        "minimum": 0,
+        "title": "Seq",
+        "type": "integer"
+      },
+      "t": {
+        "title": "T",
+        "type": "number"
+      },
+      "source": {
+        "title": "Source",
+        "type": "string"
+      },
+      "type": {
+        "title": "Type",
+        "type": "string"
+      },
+      "payload": {
+        "additionalProperties": true,
+        "title": "Payload",
+        "type": "object"
+      },
+      "v": {
+        "default": 0,
+        "title": "V",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "id",
+      "seq",
+      "t",
+      "source",
+      "type",
+      "payload"
+    ],
+    "title": "Event",
+    "type": "object"
+  },
+  "payloads": {
+    "SessionStarted": {
+      "additionalProperties": false,
+      "description": "One recording or one night: a podcast episode, a stand-up special, a live show.",
+      "properties": {
+        "session": {
+          "title": "Session",
+          "type": "string"
+        },
+        "show": {
+          "title": "Show",
+          "type": "string"
+        },
+        "genre": {
+          "enum": [
+            "standup",
+            "podcast",
+            "live",
+            "other"
+          ],
+          "title": "Genre",
+          "type": "string"
+        }
+      },
+      "required": [
+        "session",
+        "show",
+        "genre"
+      ],
+      "title": "SessionStarted",
+      "type": "object"
+    },
+    "SessionEnded": {
+      "additionalProperties": false,
+      "properties": {
+        "session": {
+          "title": "Session",
+          "type": "string"
+        }
+      },
+      "required": [
+        "session"
+      ],
+      "title": "SessionEnded",
+      "type": "object"
+    },
+    "SetStarted": {
+      "additionalProperties": false,
+      "description": "One performer's turn inside a session. A special is one set; a showcase night has many.",
+      "properties": {
+        "session": {
+          "title": "Session",
+          "type": "string"
+        },
+        "set": {
+          "title": "Set",
+          "type": "string"
+        },
+        "performer": {
+          "title": "Performer",
+          "type": "string"
+        }
+      },
+      "required": [
+        "session",
+        "set",
+        "performer"
+      ],
+      "title": "SetStarted",
+      "type": "object"
+    },
+    "SetEnded": {
+      "additionalProperties": false,
+      "properties": {
+        "session": {
+          "title": "Session",
+          "type": "string"
+        },
+        "set": {
+          "title": "Set",
+          "type": "string"
+        },
+        "performer": {
+          "title": "Performer",
+          "type": "string"
+        }
+      },
+      "required": [
+        "session",
+        "set",
+        "performer"
+      ],
+      "title": "SetEnded",
+      "type": "object"
+    },
+    "CheckedIn": {
+      "additionalProperties": false,
+      "properties": {
+        "person": {
+          "title": "Person",
+          "type": "string"
+        },
+        "session": {
+          "title": "Session",
+          "type": "string"
+        }
+      },
+      "required": [
+        "person",
+        "session"
+      ],
+      "title": "CheckedIn",
+      "type": "object"
+    },
+    "ConsentChanged": {
+      "additionalProperties": false,
+      "properties": {
+        "person": {
+          "title": "Person",
+          "type": "string"
+        },
+        "scope": {
+          "enum": [
+            "record",
+            "release",
+            "remember"
+          ],
+          "title": "Scope",
+          "type": "string"
+        },
+        "granted": {
+          "title": "Granted",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "person",
+        "scope",
+        "granted"
+      ],
+      "title": "ConsentChanged",
+      "type": "object"
+    },
+    "ClipReleased": {
+      "additionalProperties": false,
+      "properties": {
+        "clip": {
+          "title": "Clip",
+          "type": "string"
+        },
+        "session": {
+          "title": "Session",
+          "type": "string"
+        },
+        "t_start": {
+          "title": "T Start",
+          "type": "number"
+        },
+        "t_end": {
+          "title": "T End",
+          "type": "number"
+        },
+        "people": {
+          "items": {
+            "type": "string"
+          },
+          "title": "People",
+          "type": "array"
+        }
+      },
+      "required": [
+        "clip",
+        "session",
+        "t_start",
+        "t_end"
+      ],
+      "title": "ClipReleased",
+      "type": "object"
+    },
+    "RosterUpdated": {
+      "additionalProperties": false,
+      "properties": {
+        "people": {
+          "items": {
+            "type": "string"
+          },
+          "title": "People",
+          "type": "array"
+        }
+      },
+      "required": [
+        "people"
+      ],
+      "title": "RosterUpdated",
+      "type": "object"
+    },
+    "ActionTaken": {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "title": "Action",
+          "type": "string"
+        },
+        "probability": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Probability"
+        },
+        "params": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "Params",
+          "type": "object"
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "title": "ActionTaken",
+      "type": "object"
+    },
+    "RoomLaugh": {
+      "additionalProperties": false,
+      "properties": {
+        "t_start": {
+          "title": "T Start",
+          "type": "number"
+        },
+        "t_end": {
+          "title": "T End",
+          "type": "number"
+        },
+        "intensity": {
+          "minimum": 0,
+          "title": "Intensity",
+          "type": "number"
+        }
+      },
+      "required": [
+        "t_start",
+        "t_end",
+        "intensity"
+      ],
+      "title": "RoomLaugh",
+      "type": "object"
+    },
+    "Utterance": {
+      "additionalProperties": false,
+      "properties": {
+        "session": {
+          "title": "Session",
+          "type": "string"
+        },
+        "t_start": {
+          "title": "T Start",
+          "type": "number"
+        },
+        "t_end": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "T End"
+        },
+        "set": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Set"
+        },
+        "speaker": {
+          "title": "Speaker",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "laugh": {
+          "default": false,
+          "title": "Laugh",
+          "type": "boolean"
+        },
+        "reaction": {
+          "anyOf": [
+            {
+              "enum": [
+                "laughter",
+                "applause",
+                "singing",
+                "other"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reaction"
+        }
+      },
+      "required": [
+        "session",
+        "t_start",
+        "speaker",
+        "text"
+      ],
+      "title": "Utterance",
+      "type": "object"
+    },
+    "TrackStarted": {
+      "additionalProperties": false,
+      "properties": {
+        "track": {
+          "title": "Track",
+          "type": "string"
+        }
+      },
+      "required": [
+        "track"
+      ],
+      "title": "TrackStarted",
+      "type": "object"
+    },
+    "TrackEnded": {
+      "additionalProperties": false,
+      "properties": {
+        "track": {
+          "title": "Track",
+          "type": "string"
+        }
+      },
+      "required": [
+        "track"
+      ],
+      "title": "TrackEnded",
+      "type": "object"
+    },
+    "TrackUpdated": {
+      "additionalProperties": false,
+      "properties": {
+        "track": {
+          "title": "Track",
+          "type": "string"
+        },
+        "position": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Position",
+          "type": "array"
+        },
+        "keypoints": {
+          "items": {
+            "maxItems": 3,
+            "minItems": 3,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          "title": "Keypoints",
+          "type": "array"
+        },
+        "boxes": {
+          "additionalProperties": {
+            "maxItems": 4,
+            "minItems": 4,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          "title": "Boxes",
+          "type": "object"
+        },
+        "confidence": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "number"
+        }
+      },
+      "required": [
+        "track",
+        "position",
+        "confidence"
+      ],
+      "title": "TrackUpdated",
+      "type": "object"
+    },
+    "PtzState": {
+      "additionalProperties": false,
+      "properties": {
+        "device": {
+          "title": "Device",
+          "type": "string"
+        },
+        "pan": {
+          "title": "Pan",
+          "type": "number"
+        },
+        "tilt": {
+          "title": "Tilt",
+          "type": "number"
+        }
+      },
+      "required": [
+        "device",
+        "pan",
+        "tilt"
+      ],
+      "title": "PtzState",
+      "type": "object"
+    },
+    "SlotSurprise": {
+      "additionalProperties": false,
+      "description": "Surprise about one slot at one moment, from whichever model is the current source.",
+      "properties": {
+        "slot": {
+          "title": "Slot",
+          "type": "string"
+        },
+        "surprise": {
+          "title": "Surprise",
+          "type": "number"
+        },
+        "expected_surprise": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Expected Surprise"
+        },
+        "estimated_slot_surprise": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Estimated Slot Surprise"
+        },
+        "model": {
+          "title": "Model",
+          "type": "string"
+        }
+      },
+      "required": [
+        "slot",
+        "surprise",
+        "model"
+      ],
+      "title": "SlotSurprise",
+      "type": "object"
+    },
+    "SharedEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "title": "Kind",
+          "type": "string"
+        },
+        "t_start": {
+          "title": "T Start",
+          "type": "number"
+        },
+        "t_end": {
+          "title": "T End",
+          "type": "number"
+        },
+        "slots": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Slots",
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "t_start",
+        "t_end"
+      ],
+      "title": "SharedEvent",
+      "type": "object"
+    },
+    "GameEvent": {
+      "additionalProperties": false,
+      "description": "Something that happened in a game, found by comparing two consecutive states.\n\nPer-step states stay in the run's states.jsonl; only changes become events.",
+      "properties": {
+        "game": {
+          "title": "Game",
+          "type": "string"
+        },
+        "step": {
+          "minimum": 0,
+          "title": "Step",
+          "type": "integer"
+        },
+        "kind": {
+          "enum": [
+            "game_started",
+            "map_entered",
+            "battle_started",
+            "battle_ended",
+            "joined_party",
+            "left_party",
+            "fainted",
+            "level_up",
+            "evolved",
+            "caught",
+            "badge",
+            "whiteout",
+            "story_flags",
+            "stuck"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "slot": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Slot"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        },
+        "detail": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "title": "Detail",
+          "type": "object"
+        }
+      },
+      "required": [
+        "game",
+        "step",
+        "kind"
+      ],
+      "title": "GameEvent",
+      "type": "object"
+    },
+    "SurprisePeak": {
+      "additionalProperties": true,
+      "properties": {
+        "slot": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Slot"
+        }
+      },
+      "title": "SurprisePeak",
+      "type": "object"
+    },
+    "EpisodeClosed": {
+      "additionalProperties": true,
+      "properties": {
+        "episode": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Episode"
+        }
+      },
+      "title": "EpisodeClosed",
+      "type": "object"
+    },
+    "SlotCreated": {
+      "additionalProperties": true,
+      "properties": {
+        "slot": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Slot"
+        }
+      },
+      "title": "SlotCreated",
+      "type": "object"
+    },
+    "SlotUpdated": {
+      "additionalProperties": true,
+      "properties": {
+        "slot": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Slot"
+        }
+      },
+      "title": "SlotUpdated",
+      "type": "object"
+    },
+    "SlotDeleted": {
+      "additionalProperties": true,
+      "properties": {
+        "slot": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Slot"
+        }
+      },
+      "title": "SlotDeleted",
+      "type": "object"
+    },
+    "HookPromoted": {
+      "additionalProperties": true,
+      "properties": {
+        "phrase": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Phrase"
+        }
+      },
+      "title": "HookPromoted",
+      "type": "object"
+    },
+    "MemoryRetrieved": {
+      "additionalProperties": true,
+      "properties": {},
+      "title": "MemoryRetrieved",
+      "type": "object"
+    },
+    "CallbackDetected": {
+      "additionalProperties": true,
+      "properties": {},
+      "title": "CallbackDetected",
+      "type": "object"
+    }
+  }
+}

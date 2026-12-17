@@ -1,0 +1,31 @@
+# Step 2 memory: surprise curves on the four NFRD stories, for the recall test.
+# Data lives outside the repo, in ../../data (scripts/prepare_stories.py builds derived/).
+#   uv run automat bench surprise --config configs/recall.nfrd.yaml
+#   uv run automat bench recall <run folder> --recalls ../data/derived/recalls.jsonl
+# Pieman uses the Narratives cut (the one with human boundaries); NFRD participants heard a
+# slightly longer cut of the same recording, which does not matter for sentence-level scores.
+name: recall-nfrd
+clips:
+  - id: pieman
+    audio: ../../data/narratives/stimuli/pieman_audio.wav
+    transcript: ../../data/derived/stories.jsonl
+  - id: eyespy
+    audio: ../../data/derived/audio/eyespy.wav
+    transcript: ../../data/derived/stories.jsonl
+  - id: oregontrail
+    audio: ../../data/derived/audio/oregontrail.wav
+    transcript: ../../data/derived/stories.jsonl
+  - id: baseball
+    audio: ../../data/derived/audio/baseball.wav
+    transcript: ../../data/derived/stories.jsonl
+models:
+  - backend: loudness
+  - backend: pause
+  - backend: causal-lm
+    options: {model_id: Qwen/Qwen3-8B, quantize: 8bit}
+  - backend: minicpm-o
+    options: {mode: audio}
+  - backend: minicpm-o
+    options: {mode: audio, measure: speak}
+runs_dir: ../../data/runs
+cache_dir: ../../data/cache/traces

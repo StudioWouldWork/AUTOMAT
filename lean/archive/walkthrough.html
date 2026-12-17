@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Theorems, one wrong title at a time</title>
+<meta name="claude:search" content="An interactive, step-by-step walkthrough of 47 machine-checked Lean theorems about curiosity, memory, rhythm, shared laughter and pattern formation. Each chapter starts from an everyday image such as a vending machine or a drum machine, works one small numeric example, then gives the plain statement and the Lean statement. An interlude asks whether one theorem unifies them. Styled like a bright workbook with fill-in-the-blank chapter titles, in the spirit of a g-h filter tutorial.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: a patient tutor, plain words, honest about what is proved
+   IDEA a fill-in-the-blank workbook: each chapter is "This robot is a ___", with a toy to play on the facing page
+   PICTURE a staircase from the drum machine to the dog, each step's height the running count of checked theorems
+   COLOUR frill orange bands, lizard green for "proved", Squirt yellow to mark the number that matters
+   TYPE Archivo 800 display + Inter text, JetBrains Mono for Lean
+   LAYOUT orange title band with the staircase; then chapters with prose left, toy right; stacked below 900px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#131110);--ink:light-dark(#151515,#f1eee8);--mut:light-dark(#5d5a55,#b3ada3);--line:light-dark(#e3dfd8,#33302c);--panel:light-dark(#f7f5f1,#1c1a18);--frill:#ef5a1f;--frill2:light-dark(#fff0e8,#2a1a12);--liz:light-dark(#0e6b58,#4fc7a8);--sq:light-dark(#f6d93b,#e3c62b);--code:light-dark(#f3f1ec,#1d1b19)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.05;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h3{font-size:20px;font-weight:800;margin:28px 0 8px}
+p{margin:0 0 14px;max-width:68ch}
+a{color:inherit}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--frill);color:#fff}
+.top h1{font-size:clamp(34px,5vw,52px);font-weight:800;max-width:18ch}
+.top p{font-size:18px;max-width:60ch;margin-top:16px;color:#fff}
+.top .meta{font-size:14px;opacity:.92;margin-top:4px}
+.stairs{position:relative;height:300px;margin-top:24px}
+.stairs svg{position:absolute;inset:0;width:100%;height:100%}
+.stairs a{cursor:pointer}
+nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg);z-index:5}
+nav.scroll a{flex:none;text-decoration:none;font-size:14px;padding:8px 12px;border-radius:999px;background:var(--panel)}
+nav.scroll a:hover{background:var(--frill2)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0}}
+.ch{border-bottom:1px solid var(--line)}
+.head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end;margin-bottom:22px}
+.head .pre{font-family:Archivo,sans-serif;font-weight:500;font-size:20px;color:var(--mut)}
+.head h2{font-size:clamp(34px,4.6vw,50px);font-weight:800}
+.head h2 span{border-bottom:5px solid var(--frill);padding:0 .1em}
+.head .tag{font-size:14px;text-align:right;color:var(--mut)}
+.head .tag b{display:block;font-family:Archivo,sans-serif;font-size:28px;color:var(--liz);line-height:1}
+.grid{max-width:820px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.head{grid-template-columns:minmax(0,1fr)}.head .tag{text-align:left}}
+.toy{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+@media(min-width:900px){.toy.stick{position:sticky;top:70px}}
+.toy h4{margin:0 0 4px;font:800 17px/1.2 Archivo,sans-serif}
+.toy .sub{font-size:14px;color:var(--mut);margin-bottom:10px}
+.fig{position:relative;min-height:220px;margin:6px 0}
+.fig.tall{min-height:260px}
+.fig.short{min-height:170px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Inter,sans-serif;fill:var(--mut);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+.ctl{display:grid;grid-template-columns:8.5em minmax(0,1fr) 4.2em;gap:8px;align-items:center;margin:6px 0;font-size:14px}
+.ctl output{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;height:44px;accent-color:var(--frill);background:none}
+input[type=range]:focus-visible,button:focus-visible{outline:3px solid var(--frill);outline-offset:2px}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+button{font:600 14px Inter,sans-serif;min-height:40px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--frill);border-color:var(--frill);color:#fff}
+button:hover{border-color:var(--frill)}
+label.chk{display:flex;gap:8px;align-items:center;font-size:14px;min-height:40px}
+label.chk input{width:20px;height:20px;accent-color:var(--frill)}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.5em,1fr));gap:8px;margin:10px 0 4px}
+.nums div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;color:var(--mut)}
+.nums b{display:block;font:800 clamp(20px,2.4vw,26px)/1.1 Archivo,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.nums .hi{background:var(--sq);border-color:var(--sq);color:#2a2400}
+.nums .hi b{color:#151200}
+.verdict{font-size:15px;margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--frill2)}
+.lean{background:var(--code);border-left:4px solid var(--liz);border-radius:8px;padding:12px 14px;font:13.5px/1.5 "JetBrains Mono",ui-monospace,monospace;overflow-x:auto;white-space:pre;margin:8px 0 14px}
+.says{border-left:4px solid var(--frill);padding:4px 0 4px 14px;margin:10px 0 16px}
+.says p{margin:0 0 6px}
+.limit{font-size:15px;color:var(--mut);border-top:1px dashed var(--line);padding-top:10px;margin-top:16px}
+.limit b{color:var(--ink)}
+.pill{display:inline-block;font-size:12.5px;font-weight:600;padding:1px 8px;border-radius:999px;vertical-align:2px}
+.proved{background:color-mix(in srgb,var(--liz) 16%,transparent);color:var(--liz)}
+.conj{border:1px dashed var(--mut);color:var(--mut)}
+.tbl{overflow-x:auto;margin:10px 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mut)}
+td code,p code,li code{font:13px "JetBrains Mono",monospace;overflow-wrap:anywhere;background:var(--code);padding:1px 4px;border-radius:4px}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.neg{color:var(--frill);font-weight:600}
+.guests{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.guests button{min-width:56px;min-height:56px;border-radius:50%;font-size:13px}
+.stage{display:flex;height:34px;border-radius:8px;overflow:hidden;margin:8px 0;font-size:12.5px;color:#fff;font-weight:600}
+.stage div{display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden}
+.sqmap{min-height:250px}
+ul{padding-left:1.2em;max-width:68ch}
+li{margin:4px 0}
+.foot{font-size:14px;color:var(--mut)}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mut);flex:none}.ctl{grid-template-columns:7em minmax(0,1fr) 3.8em}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="top band">
+<div class="wrap">
+<h1>The AUTOMAT theorems, one wrong title at a time</h1>
+<p>Forty-seven small theorems sit under AUTOMAT's theory. This page walks up to them the way a good Kalman filter tutorial walks up to the filter: start with a loop you can do in your head, work small numbers, and only then read the formal statement. Each chapter borrows its image from the essays in <i>This Robot Is a ___</i>.</p>
+<p class="meta">All 47 compile in Lean 4 with Mathlib, with no <code style="background:#ffffff33;color:#fff">sorry</code>, checked 8 to 10 December 2026. Lean checks the logic. Whether the robot's real signals match the definitions is measured, not proved.</p>
+<div class="stairs" id="stairs"><svg id="stairsSvg" role="img" aria-label="Staircase of chapters, each step's height the running count of checked theorems, from 0 at the drum machine to 47 at the dog"></svg></div>
+</div>
+</header>
+
+<nav class="scroll" aria-label="Chapters">
+<a href="#drum">0 Drum machine</a><a href="#vending">1 Vending machine</a><a href="#songbird">2 Songbird</a><a href="#podcast">3 Podcast</a><a href="#tinydesk">4 Tiny Desk</a><a href="#liveplay">5 Live play</a><a href="#palantir">6 Palantír</a><a href="#dog">7 Dog</a><a href="#main">One theorem?</a><a href="#lizard">Coda</a><a href="#index">All 47</a>
+</nav>
+
+<!-- ============ 0 DRUM MACHINE ============ -->
+<section class="ch band" id="drum"><div class="wrap">
+<div class="head"><div><div class="pre">Chapter 0. This robot is a</div><h2><span>drum machine</span></h2></div><div class="tag"><b>0</b>theorems: the loop everything else stands on</div></div>
+<div class="grid">
+<div>
+<p><b>The everyday picture.</b> A drum machine keeps perfect time and never listens. If the bass player drifts, it keeps going. A drummer is different: they hear each note land, compare it with where they expected it, and nudge their next guess. That nudge is the whole idea of this page.</p>
+<p>The Kalman filter tutorials start in the same place, with the <i>g-h filter</i>. You keep two numbers, where the next beat will land and how far apart beats are. Each time a beat arrives:</p>
+<ol>
+<li><b>Guess.</b> Next beat = last beat + gap.</li>
+<li><b>Check.</b> The miss (the <i>residual</i>) = when it really landed − the guess.</li>
+<li><b>Nudge.</b> Move the beat guess by <b>g</b> × miss, and the gap by <b>h</b> × miss.</li>
+</ol>
+<p>Set g and h to zero and you have a drum machine. Set them high and you have a nervous drummer who chases every wobble. Picture a bassist who slows down after beat 12, with a little human jitter on every note. The drummer's misses jump at beat 13, then shrink as the gap estimate catches up. The drum machine's misses just keep growing.</p>
+<h3>Three words the rest of the page uses</h3>
+<ul>
+<li><b>Surprise</b> is the size of the miss. (In the theorems it is measured in bits, the negative log of how likely you thought it was, but the miss is the same idea.)</li>
+<li><b>Resolution</b> is surprise going down from one moment to the next. Theory calls this fun.</li>
+<li><b>The noise floor</b> is the part of the miss you can never remove. Even the best drummer can't predict jitter. The drummer's misses stop shrinking at about the size of the jitter, however good g and h are.</li>
+</ul>
+<div class="says"><p>A drum machine never resolves anything, because it never updates. A listener resolves surprise down to the floor and no further. Chapter 1 asks what happens when you pay a robot for that.</p></div>
+<p class="limit"><b>No theorem here.</b> This chapter only sets up the loop. The g-h filter itself is not in the Lean file; AUTOMAT's Spec uses a Kalman filter for tracking people, which is this same loop with g and h chosen from the noise.</p>
+</div>
+
+</div>
+</div></section>
+
+<!-- ============ 1 VENDING MACHINE ============ -->
+<section class="ch band" id="vending"><div class="wrap">
+<div class="head"><div><div class="pre">Chapter 1. This robot is a</div><h2><span>vending machine</span></h2></div><div class="tag"><b>5</b>theorems: noise has a floor</div></div>
+<div class="grid">
+<div>
+<p><b>The everyday picture.</b> At the LaSalle Street station, $2.50 gets you a Pepsi. You learn that machine in one go: surprise starts high and drops to zero. But one button is a brown paper bag with a question mark. Press it and you might get Squirt. However many times you press, you can't learn what drops, because it is random by design. That bag is the <i>noisy TV</i> of the curiosity literature: a source of surprise that never runs out.</p>
+<p>So which should a curious robot be paid for: surprise itself, or surprise going down?  Take three machines (a plain button you learn at once, the mystery bag, and a sensor that flickers) and three ways of paying:</p>
+<ul>
+<li><b>Raw surprise</b> pays the size of the miss every moment.</li>
+<li><b>Resolution</b> pays how much surprise fell, moment to moment. Added up, the middle terms cancel and it's just first surprise − last surprise.</li>
+<li><b>Resolution strokes</b> pay only the drops and ignore the rises (the "positive part", Theory's (−dS/dt)₊).</li>
+</ul>
+<p>The mystery bag holds four cans at random, so its surprise sits at 2 bits forever. Raw surprise pays 2 bits a press, without limit. Resolution pays nothing. The flickering sensor (2, 3, 2, 3, … bits) never resolves anything, yet strokes pay it one unit for every two presses.</p>
+<div class="says">
+<p><b>In plain words.</b> However long the robot watches, total resolution is at most the surprise that was learnable at the start (first surprise − floor). Pure noise starts at the floor, so it pays nothing. Raw surprise pays at least N × floor from the same noise.</p>
+<p><b>The surprise finding.</b> Strokes <i>can</i> be farmed. A signal that just flickers, floor, floor + 1, floor, …, earns one stroke every two moments, forever. So the weighting or smoothing has to happen <i>before</i> the drops are counted, not after. Averaging two moments first turns the flicker into a flat 2.5 and the strokes vanish.</p>
+</div>
+<h3>In Lean</h3>
+<p>Surprise is any sequence of real numbers that never dips below <code>noiseFloor</code>. The sum of drops on the left telescopes to <code>surprise 0 − surprise N</code>.</p>
+<pre class="lean">theorem fun_bounded_by_resolvable_surprise (surprise : ℕ → ℝ) (noiseFloor : ℝ)
+    (atFloor : ∀ n, noiseFloor ≤ surprise n) (N : ℕ) :
+    ∑ n ∈ range N, (surprise n - surprise (n + 1)) ≤ surprise 0 - noiseFloor := …</pre>
+<pre class="lean">def jitter (noiseFloor : ℝ) (n : ℕ) : ℝ := noiseFloor + ((n % 2 : ℕ) : ℝ)
+
+theorem jitter_earns_resolution_strokes (noiseFloor : ℝ) (N : ℕ) :
+    ∑ n ∈ range (2 * N), max (jitter noiseFloor n - jitter noiseFloor (n + 1)) 0 = N := …</pre>
+<p>Also checked: <code>noisy_tv_pays_no_fun</code>, <code>raw_surprise_pays_the_noisy_tv</code> and <code>resolution_strokes_need_the_floor_first</code>, which packages the flicker as a counterexample.</p>
+<p class="limit"><b>Honest limit.</b> The math is textbook: a sum that cancels to its ends. What's new is the use. The flicker result is a real design rule for AUTOMAT's reward code, and it deserves a unit test.</p>
+</div>
+
+</div>
+</div></section>
+
+<!-- ============ 2 SONGBIRD ============ -->
+<section class="ch band" id="songbird"><div class="wrap">
+<div class="head"><div><div class="pre">Chapter 2. This robot is a</div><h2><span>songbird</span></h2></div><div class="tag"><b>5</b>theorems: when moving together and taking turns hold</div></div>
+<div class="grid">
+<div>
+<p><b>The everyday picture.</b> Two birds, one song, and a metronome on the piano that never listens. In Chapter 0 the drummer listened to the bassist. Now both listen to each other. What matters is the gap between them, the <i>relative phase</i>: 0 when they hit together (unison, joint discovery), half a cycle when they take turns (call and response, setup and punchline).</p>
+<p>The Haken-Kelso-Bunz (HKB) model says how that gap drifts. Picture the gap as a ball in a landscape. Valleys are patterns that hold: nudge the ball and it rolls back. Two numbers shape the landscape: <b>a</b> pulls toward unison, <b>b</b> makes room for turn-taking too.</p>
+<p>Speed up and b/a shrinks. Below a quarter, the turn-taking valley flattens into a hilltop and the ball rolls to unison. That's why fast finger-tapping in alternation snaps into tapping together. The drum machine is a = b = 0: a flat floor, where any gap stays put and nothing pulls back.</p>
+<div class="says"><p><b>In plain words.</b> Both unison and taking turns are rest points. Unison holds exactly when a + 4b > 0. Taking turns holds exactly when b/a is above 1/4.</p></div>
+<h3>In Lean</h3>
+<pre class="lean">noncomputable def hkb (a b φ : ℝ) : ℝ := -a * Real.sin φ - 2 * b * Real.sin (2 * φ)
+
+noncomputable def hkbSlope (a b φ : ℝ) : ℝ := -a * Real.cos φ - 4 * b * Real.cos (2 * φ)</pre>
+<pre class="lean">theorem in_phase_holds_iff (a b : ℝ) : hkbSlope a b 0 &lt; 0 ↔ 0 &lt; a + 4 * b := …
+
+theorem anti_phase_holds_iff (a b : ℝ) : hkbSlope a b Real.pi &lt; 0 ↔ a &lt; 4 * b := …</pre>
+<p>Also checked: <code>in_phase_is_a_rest_point</code>, <code>anti_phase_is_a_rest_point</code>, and <code>hkb_has_slope</code>, which proves the slope formula really is the derivative.</p>
+<p class="limit"><b>Honest limit.</b> "Holds" means the slope at the rest point is negative (linear stability). A full Lyapunov proof, and the detuned version where the two birds have different natural tempos, are next steps. <span class="pill conj">conjecture</span> Theory's <i>Duet for One</i> picture, where listening turns sensory confidence up and singing turns it down so two models fall into step, has no Lean theorem yet.</p>
+</div>
+
+</div>
+</div></section>
+
+<!-- ============ 3 PODCAST ============ -->
+<section class="ch band" id="podcast"><div class="wrap">
+<div class="head"><div><div class="pre">Chapter 3. This robot is a</div><h2><span>podcast</span></h2></div><div class="tag"><b>6</b>theorems: memory never hurts on average; four squares</div></div>
+<div class="grid">
+<div>
+<p><b>The everyday picture.</b> Two hosts, three hundred episodes, and a bit they've run since episode twelve. Say it's the Squirt story. A listener who remembers episode twelve hears "Squirt" coming. A new listener doesn't. Memory is worth exactly that difference in surprise.</p>
+<p>So AUTOMAT scores a memory by how much less surprised the future self is with it than without it. Can that score be negative? On one occasion, yes: the memory can point the wrong way. Example: 30% of listeners heard the story; a callback follows 60% of the time for them and 10% for the others. A listener who heard it but gets an ordinary line was misled by 0.91 bits that time. Averaged over everyone, the memory still saves 0.19 bits. But averaged over how often things really happen, the answer is never, as long as the predictions are calibrated.</p>
+<div class="says"><p><b>In plain words.</b> The average of log(prediction with the memory) − log(prediction without it) is never below zero. Information theorists call that average the <i>mutual information</i>. It rests on Gibbs' inequality: a model's surprise at the truth is never less than the truth's own.</p></div>
+<pre class="lean">theorem gibbs_inequality {α : Type*} [Fintype α] (truth model : α → ℝ)
+    (hp : ∀ i, 0 &lt; truth i) (hq : ∀ i, 0 &lt; model i)
+    (hps : ∑ i, truth i = 1) (hqs : ∑ i, model i ≤ 1) :
+    0 ≤ ∑ i, truth i * Real.log (truth i / model i) := …</pre>
+<pre class="lean">theorem keeping_a_memory_never_hurts_on_average {Episode Next : Type*}
+    [Fintype Episode] [Fintype Next]
+    (howOften : Episode × Next → ℝ) (hp : ∀ z, 0 &lt; howOften z)
+    (hsum : ∑ z, howOften z = 1) :
+    0 ≤ ∑ z : Episode × Next, howOften z * Real.log (howOften z /
+      ((∑ n&#x27;, howOften (z.1, n&#x27;)) * (∑ e&#x27;, howOften (e&#x27;, z.2)))) := …</pre>
+<h3>The four squares: who got it?</h3>
+<p>The Podcast essay's other idea is that understanding is predicting someone else's surprise. After a shared surprise, the robot has two signals: how far it has resolved it (<i>mine</i>) and how far it reads the other person as having resolved it (<i>theirs</i>). Each has a bar to clear. That gives four squares: <b>landed together</b> (the shared laugh), <b>tell</b> (I got it, you didn't: hand it over), <b>ask</b> (you got it, I didn't), <b>still open</b>.</p>
+<pre class="lean">noncomputable def readTheRoom (myBar theirBar mine theirs : ℝ) : Square :=
+  if myBar ≤ mine then (if theirBar ≤ theirs then .landedTogether else .tell)
+  else (if theirBar ≤ theirs then .ask else .stillOpen)
+
+theorem exactly_one_square (myBar theirBar mine theirs : ℝ) :
+    ∃! s : Square, s.means myBar theirBar mine theirs := …</pre>
+<p>Also checked: <code>every_moment_has_a_square</code>, <code>squares_never_overlap</code> and <code>landed_together_stays_landed</code> (if both signals only rise, a shared laugh isn't undone).</p>
+<p class="limit"><b>Honest limit.</b> The memory guarantee is on average and only for a calibrated model. A negative score in practice is useful: it flags a misleading memory or a miscalibrated predictor. The four squares are the easiest proofs in the file; they mostly pin down the rule that a signal exactly at its bar counts as resolved.</p>
+</div>
+
+</div>
+</div></section>
+
+<!-- ============ 4 TINY DESK ============ -->
+<section class="ch band" id="tinydesk"><div class="wrap">
+<div class="head"><div><div class="pre">Chapter 4. This robot is a</div><h2><span>Tiny Desk</span></h2></div><div class="tag"><b>14</b>theorems: callbacks, in-jokes, a shared stage</div></div>
+<div class="grid">
+<div>
+<p><b>The everyday picture.</b> A band behind an office desk, an audience close enough to see faces. Now there are many minds, and the reward is summed over all of them. A callback is one word that points back to a shared episode. It means something only to the guests who were there and hold the key.</p>
+<p>Chapter 3's memory result, applied guest by guest, gives grounding: an outsider gains exactly nothing from a callback (it leaves their prediction where it was), and an insider never loses on average. So a callback's value to the party is the sum over insiders only, and handing out the key (telling the story first) can only help.</p>
+<p>Now noncooperation. An in-joke worth 1 to two guests of five earns at most 2. A plainer joke worth 0.6 to all five earns 3. Exclusion is a cost the robot pays, not just a value we hope it holds.</p>
+<div class="says"><p><b>In plain words.</b> If insiders get at most v and outsiders at most nothing (confusion can only cost), the party's fun is at most v × insiders. So a joke giving everyone at least w wins whenever insiders × v &lt; guests × w. And laughter as release is paid out of tension: a guest who never carried tension, because they missed the setup, gets no release.</p></div>
+<pre class="lean">theorem in_joke_capped_by_insiders {Guest : Type*} [Fintype Guest]
+    (partyFun : Guest → ℝ) (shares : Guest → Bool) (v : ℝ)
+    (insiders : ∀ g, shares g = true → partyFun g ≤ v)
+    (outsiders : ∀ g, shares g = false → partyFun g ≤ 0) :
+    ∑ g, partyFun g ≤ ((univ.filter (fun g =&gt; shares g = true)).card : ℝ) * v := …</pre>
+<p>Also checked: <code>outsider_gains_nothing</code>, <code>insider_never_loses</code>, <code>only_insiders_count</code>, <code>sharing_the_key_never_hurts</code>, <code>inclusive_beats_in_joke</code>, <code>shared_release_bounded_by_shared_tension</code>, <code>no_tension_no_release</code>, and <code>two_guest_landed_together</code> with <code>two_guest_still_open</code>, which show the four squares are just the two-guest party.</p>
+<h3>Booking the stage</h3>
+<p>The Tiny Desk has one stage. A minute one act gets is a minute another doesn't: airtime is zero-sum. But the room's resolution isn't: one act landing doesn't use up another's landing. A host paid in the whole room's resolution never gains by making another act land worse, and the best it can do is give the stage to whoever resolves the room fastest, even if that isn't itself.</p>
+<pre class="lean">theorem no_gain_from_sabotage {Signaler : Type*} [Fintype Signaler]
+    (airtime rate rate&#x27; : Signaler → ℝ) (hair : ∀ a, 0 ≤ airtime a)
+    (worse : ∀ a, rate&#x27; a ≤ rate a) :
+    bookingResolution airtime rate&#x27; ≤ bookingResolution airtime rate := …</pre>
+<p>Also checked: <code>airtime_is_zero_sum</code>, <code>booking_capped_by_best</code>, <code>best_booking_reaches_cap</code>.</p>
+<p class="limit"><b>Honest limit.</b> Real outsiders can be actively confused, which is why the in-joke theorems allow outsider fun below zero. Booking assumes each act's rate is fixed; real acts tire and rooms want variety, which is why lineups exist. That needs diminishing returns, a next step.</p>
+</div>
+
+</div>
+</div></section>
+
+<!-- ============ 5 LIVE PLAY ============ -->
+<section class="ch band" id="liveplay"><div class="wrap">
+<div class="head"><div><div class="pre">Chapter 5. This robot is a</div><h2><span>D&amp;D live play</span></h2></div><div class="tag"><b>6</b>theorems: how lore survives, after Nowak</div></div>
+<div class="grid">
+<div>
+<p><b>The everyday picture.</b> A campaign years long, a table of players, thousands watching, and a character's name the fans chant. Lore is retold every session and drifts a little each time. Running bits compete for airtime. Some catch on with the whole audience; most fade. Martin Nowak's <i>Evolutionary Dynamics</i> asks the same question about anything that copies itself: how does it survive copying errors and competition?</p>
+<p><b>Error threshold.</b> A memory of advantage A, length L units, drifting by u per unit each retelling, keeps about A × e<sup>−uL</sup> copies' worth per round. Above 1 it persists; below 1 it fades. So short, high-value lore survives retelling: a chanted name, not a whole session.</p>
+<pre class="lean">theorem memory_survives_below_threshold (A u L : ℝ) (hA : 0 &lt; A)
+    (h : L * u &lt; Real.log A) :
+    1 &lt; A * Real.exp (-(u * L)) := …</pre>
+<p><b>Competing for context.</b> If memory i has share x<sub>i</sub> of the context and saves f<sub>i</sub> surprise, its next share is x<sub>i</sub>f<sub>i</sub> / Σ x<sub>j</sub>f<sub>j</sub>. Worked example: three bits with shares 0.5, 0.3, 0.2 saving 1, 2, 4 bits. The average saving is 1.9, so the third bit grows from 0.2 to 0.42 and the first shrinks from 0.5 to 0.26. Shares still add to 1.</p>
+<p><b>Catching on.</b> In a room of N, a neutral bit (no edge) spreads to everyone with chance 1/N, which vanishes in a big room. A bit with a real edge r keeps a floor of 1 − 1/r, whatever the room size. With r = 1.25 in a room of 40, a neutral bit's chance is 0.025 and the bit with an edge stays at 0.2.</p>
+<p><b>Reciprocity.</b> A guest can pay c to give another b, and w is the chance of meeting again. Tit-for-tat beats defecting exactly when c ≤ w × b. With b = 3, c = 1 and w = 0.5: 1 ≤ 1.5, so cooperating holds; a regular crowd sustains generosity a one-off crowd won't.</p>
+<pre class="lean">theorem good_bit_has_a_floor (s : ℝ) (N : ℕ) (hs0 : 0 ≤ s) (hs1 : s &lt; 1)
+    (hN : N ≠ 0) :
+    1 - s ≤ (1 - s) / (1 - s ^ N) := …
+
+theorem reciprocity_holds_iff (b c w : ℝ) (hw : w &lt; 1) :
+    b ≤ (b - c) / (1 - w) ↔ c ≤ w * b := …</pre>
+<p>Also checked: <code>memory_fades_above_threshold</code>, <code>context_shares_sum_to_one</code>, <code>above_average_memory_grows</code>.</p>
+<p class="limit"><b>Honest limit.</b> The error threshold is the simple exponential form, not Eigen's full quasispecies model. The fixation floor starts from the standard Moran formula rather than deriving it. Reciprocity is one of Nowak's five rules; kin, reputation, network and group rules aren't here.</p>
+</div>
+
+</div>
+</div></section>
+
+<!-- ============ 6 PALANTIR ============ -->
+<section class="ch band" id="palantir"><div class="wrap">
+<div class="head"><div><div class="pre">Chapter 6. This robot is a</div><h2><span>palantír</span></h2></div><div class="tag"><b>4</b>theorems: free energy, and fog that protects</div></div>
+<div class="grid">
+<div>
+<p><b>The everyday picture.</b> Tolkien's seeing-stone: look in and you see far, and whoever holds the other stone sees you. A robot that models people is a palantír. Two questions follow. What is its modeling, at bottom? And can it keep some things hidden on purpose?</p>
+<h3>Free energy is never below surprise</h3>
+<p>A guest grins. Why? Two hidden causes: they got the joke, or they're being polite. The robot can't compute its surprise at the grin directly, because that means adding up every cause. Instead it holds a belief about the cause and computes <i>free energy</i>, which is never less than the surprise. Lowering free energy, the thing it can compute, pushes surprise down. Worked example: grin-and-got-it has chance 0.3 and grin-and-polite 0.1, so the surprise is −ln 0.4 = 0.92 nats. A belief of 40% "got it" gives free energy 1.19. Only the true posterior, 75%, brings it down to 0.92 exactly.</p>
+<pre class="lean">theorem free_energy_bounds_surprise {Cause : Type*} [Fintype Cause] [Nonempty Cause]
+    (q joint : Cause → ℝ) (hq : ∀ s, 0 &lt; q s) (hj : ∀ s, 0 &lt; joint s)
+    (hqs : ∑ s, q s = 1) :
+    -Real.log (∑ s, joint s) ≤ ∑ s, q s * (Real.log (q s) - Real.log (joint s)) := …</pre>
+<p>This is why active inference gets called unfalsifiable: its core is a theorem, true like an accounting identity. What can be wrong is the claim that a given brain or robot works this way. It is also the same Gibbs inequality as Chapters 3 and 4, so memory, callbacks and free energy are one piece of math seen three ways.</p>
+<h3>Fog: shelter without exclusion</h3>
+<p>Polari and drag carried a layer only the people who needed it could read, inside a show the whole room enjoyed. Fog makes that a rule about what the robot reveals: if no private state of a protected guest makes the robot's behaviour more than e<sup>ε</sup> times likelier than any other, an outsider watching can shift their odds about that guest by at most e<sup>ε</sup>. This is differential privacy, stated for one party.</p>
+<pre class="lean">theorem fog_bounds_what_outsiders_learn {State : Type*} [Fintype State]
+    (likelihood prior : State → ℝ) (hL : ∀ x, 0 &lt; likelihood x) (hp : ∀ x, 0 &lt; prior x)
+    (ε : ℝ) (budget : ∀ x x&#x27;, likelihood x ≤ Real.exp ε * likelihood x&#x27;)
+    (x x&#x27; : State) :
+    outsiderBelief likelihood prior x / outsiderBelief likelihood prior x&#x27; ≤
+      Real.exp ε * (prior x / prior x&#x27;) := …</pre>
+<p>Also checked: <code>full_fog_reveals_nothing</code> (ε = 0: the outsider learns nothing) and <code>shelter_never_costs_the_room</code> (a double-coded bit never scores below its surface layer, so unlike an in-joke it costs outsiders nothing).</p>
+<p class="limit"><b>Honest limit.</b> Fog bounds what one outsider learns from the robot. It doesn't bound what outsiders learn from each other or from the protected guests. Who counts as protected comes from consent, which the event schema tracks.</p>
+</div>
+
+</div>
+</div></section>
+
+<!-- ============ 7 DOG ============ -->
+<section class="ch band" id="dog"><div class="wrap">
+<div class="head"><div><div class="pre">Chapter 7. This robot is a</div><h2><span>dog</span></h2></div><div class="tag"><b>7</b>theorems: nucleation, when a pattern becomes a rule</div></div>
+<div class="grid">
+<div>
+<p><b>The everyday picture.</b> "Good boy." Said once, it's noise. Said every time the dog sits, it becomes a rule the dog carries around. The same thing happens at a show: the first time someone says "Squirt" it's a story, by the third time it's a bit with a slot of its own. When does a pattern stop being something you notice and become something you keep?</p>
+<p>Count it in bits. Storing the pattern as a rule saves <b>saved</b> bits each of the <b>n</b> times it comes back, and costs <b>upkeep</b> bits to keep. The gain in description length is n × saved − upkeep. Keep it when the gain clears the noise floor. Rearranged: keep it when n is above a <i>critical frequency</i>, (upkeep + floor) / saved.</p>
+<p>The second picture is Landau's, from physics. Let φ be how strongly the rule is held. Its energy is a·φ² + b·φ⁴. When a ≥ 0 the lowest point is φ = 0: no rule. When a goes negative, two valleys open on either side and holding the rule wins. That split is a pitchfork. Link them with a = upkeep + floor − n × saved and the two pictures agree: crossing the critical frequency is the moment the valleys open. Example: saved = 2, upkeep = 4, floor = 1 gives a critical frequency of 2.5. Twice is still noise; the third time, it's a bit.</p>
+<div class="says"><p><b>In plain words.</b> A pattern becomes a rule exactly when it recurs more often than (upkeep + floor) / saved. Noise, which saves nothing when reused, never becomes a rule however often it appears. With free memory, anything that saves anything is kept. Above the critical frequency the held rule has lower energy; below it, nothing beats having none.</p></div>
+<pre class="lean">def mdlGain (n saved upkeep : ℝ) : ℝ := n * saved - upkeep
+
+theorem pattern_nucleates_iff (n saved upkeep floor : ℝ) (hs : 0 &lt; saved) :
+    floor &lt; mdlGain n saved upkeep ↔ (upkeep + floor) / saved &lt; n := …</pre>
+<pre class="lean">theorem pattern_crystallizes (n saved upkeep floor b : ℝ) (hb : 0 &lt; b)
+    (above : floor &lt; mdlGain n saved upkeep) :
+    ∃ φ : ℝ, (upkeep + floor - n * saved) * φ ^ 2 + b * φ ^ 4 &lt; 0 := …</pre>
+<p>Also checked: <code>noise_never_nucleates</code>, <code>free_memory_always_nucleates</code>, <code>no_order_when_a_nonneg</code>, <code>order_wins_when_a_neg</code>, <code>pattern_dissolves</code>.</p>
+<h3>Why this is the last step</h3>
+<p>Look back down the stairs. The same shape, a gain against a cost that flips at one point, keeps appearing:</p>
+<div class="tbl"><table class="stack"><thead><tr><th>Earlier result</th><th>How it relates to nucleation</th></tr></thead><tbody>
+<tr><td>Noise floor (Ch. 1)</td><td><code>noise_never_nucleates</code> is the noisy TV in bits. A real parallel, proved separately; neither implies the other.</td></tr>
+<tr><td>Memory value (Ch. 3)</td><td><code>free_memory_always_nucleates</code> is the zero-upkeep case. Chapter 3 never charged for keeping a memory; nucleation does.</td></tr>
+<tr><td>Error threshold (Ch. 5)</td><td>Same shape, survive or fade at one line. Not a formal special case.</td></tr>
+<tr><td>HKB (Ch. 2)</td><td>Also a stability flip at a threshold, in a different, dynamic model. Same family, separate proof.</td></tr>
+</tbody></table></div>
+<p class="limit"><b>Honest limit.</b> The Landau energy is an assumed form, not derived from the bit count. Nothing here is chaotic: a pitchfork is the simplest bifurcation. Bits are counted with a fixed code, which keeps it computable; true Kolmogorov complexity is not. "Unifying" is a family resemblance, not a theorem that the others follow from this one.</p>
+</div>
+
+</div>
+</div></section>
+
+<!-- ============ CODA ============ -->
+<section class="ch band" id="main"><div class="wrap">
+<div class="head"><div><div class="pre">Interlude</div><h2><span>Is there one main theorem?</span></h2></div><div class="tag"><b>One draft</b>for the reward; none yet for structure</div></div>
+<div class="grid">
+<p><b>Short answer: no.</b> No theorem in the file implies all the others. The 47 are a bundle, not a pyramid. Following which proofs actually call which shows three small roots that hold up 15 theorems. The other 32 don't touch those roots: they stand alone or in small pairs, such as <code>pattern_crystallizes</code> resting on <code>order_wins_when_a_neg</code>.</p>
+<div class="tbl"><table class="stack"><thead><tr><th>Root</th><th>What it says</th><th>Proofs that rest on it</th></tr></thead><tbody>
+<tr><td><code>gibbs_inequality</code></td><td>A model's surprise at the truth is never less than the truth's own (KL divergence ≥ 0).</td><td><code>keeping_a_memory_never_hurts_on_average</code>, <code>insider_never_loses</code>, then <code>sharing_the_key_never_hurts</code>, and <code>free_energy_bounds_surprise</code></td></tr>
+<tr><td><code>fun_bounded_by_resolvable_surprise</code></td><td>Added-up drops in surprise cancel to first − last, so they can't exceed first − floor.</td><td><code>noisy_tv_pays_no_fun</code>, then <code>no_tension_no_release</code>; <code>shared_release_bounded_by_shared_tension</code></td></tr>
+<tr><td><code>every_moment_has_a_square</code> + <code>squares_never_overlap</code></td><td>The four squares cover every case, once.</td><td><code>exactly_one_square</code>, <code>landed_together_stays_landed</code>, <code>two_guest_landed_together</code>, <code>two_guest_still_open</code></td></tr>
+</tbody></table></div>
+<p>The closest thing to a core is Gibbs' inequality. Memory, callbacks and free energy are the same inequality seen three ways: being calibrated to the truth never costs you surprise on average. HKB, booking, fog, Nowak and nucleation don't use it or each other. Nucleation's link to the rest is a resemblance in shape, not a proof.</p>
+<h3>What a main theorem would say</h3>
+<p><span class="pill conj">conjecture</span> Read together, the theorems keep making one claim about reward and one about structure:</p>
+<ul>
+<li><b>Reward.</b> Pay the drop in surprise, after the floor, summed over everyone present. That pay is never negative on average for a calibrated model, never more than the surprise that was resolvable, and zero for noise and for anyone without the key. Sections 1, 2 and 4 each prove a piece of this; no single theorem states it.</li>
+<li><b>Structure.</b> Anything that copies or holds itself (a memory, a rule, a running bit, a rhythm) persists exactly when what it saves beats what it costs plus the floor. Nucleation, the error threshold and the noise floor each prove one instance, in different models.</li>
+</ul>
+<h3>The party reward theorem</h3>
+<p><span class="pill conj">draft, not yet checked</span> The reward claim now has one statement in one model. Each guest predicts what comes next. Expected surprise is how surprised a prediction is on average. Its floor is the surprise of a perfectly calibrated guest, the entropy of what happens, so section 1's noise floor is derived here, not assumed. The reward is the drop in expected surprise, summed over the party. It is never negative, only key holders count, it is capped by prior surprise minus the floor, and sharing the key never lowers it.</p>
+<pre class="lean">noncomputable def expSurprise {Next : Type*} [Fintype Next] (truth pred : Next → ℝ) : ℝ :=
+  -∑ y, truth y * Real.log (pred y)
+
+theorem party_reward_theorem {Guest Next : Type*} [Fintype Guest] [Fintype Next]
+    (truth : Next → ℝ) (prior : Guest → Next → ℝ) (shares shares&#x27; : Guest → Bool)
+    (hp : ∀ y, 0 &lt; truth y) (hq : ∀ g y, 0 &lt; prior g y)
+    (hps : ∑ y, truth y = 1) (hqs : ∀ g, ∑ y, prior g y ≤ 1)
+    (more : ∀ g, shares g = true → shares&#x27; g = true) :
+    0 ≤ partyReward truth prior shares ∧
+    partyReward truth prior shares =
+      ∑ g ∈ univ.filter (fun g =&gt; shares g = true),
+        (expSurprise truth (prior g) - expSurprise truth truth) ∧
+    partyReward truth prior shares ≤
+      ∑ g, (expSurprise truth (prior g) - expSurprise truth truth) ∧
+    partyReward truth prior shares ≤ partyReward truth prior shares&#x27; := …</pre>
+<p>A corollary, <code>nothing_to_resolve_pays_nothing</code>, is the noisy TV at party scale: if every guest already predicts as well as anyone can, the moment pays zero. The proofs reuse <code>insider_never_loses</code>, <code>only_insiders_count</code> and <code>sharing_the_key_never_hurts</code>. The full draft is in <code>AutomatTheorems_with_party_reward_DRAFT.lean</code> in the project files.</p>
+<h3>How each clause gets tested</h3>
+<p>Lean proves that the clauses follow from the assumptions. Experiments test whether the assumptions hold for real people and real models.</p>
+<div class="tbl"><table class="stack"><thead><tr><th>Clause</th><th>What the robot should see</th><th>Experiment</th></tr></thead><tbody>
+<tr><td>Never negative</td><td>A memory's with-versus-without score, averaged over held-out sessions, is at least zero. A negative average means the predictor is miscalibrated.</td><td>Memory track on real podcast transcripts</td></tr>
+<tr><td>Only key holders count</td><td>On callbacks, only the version with memory spikes where the replay curve spikes. On fresh jokes, both versions line up.</td><td>Valence against YouTube's most-replayed curve, with and without memory</td></tr>
+<tr><td>Capped by prior surprise minus the floor</td><td>A pure-noise channel earns about zero reward. The floor can be estimated as held-out entropy.</td><td>Noisy-TV unit test in the reward code</td></tr>
+<tr><td>Sharing the key never hurts</td><td>Setting up a callback before using it raises the room's shared resolution compared with using it cold.</td><td>Live show: callback with setup against callback without</td></tr>
+</tbody></table></div>
+<p>The structure claim is harder. It needs one general model that the memory, the bit and the rhythm all fit, and that model doesn't exist yet.</p>
+</div>
+</div></section>
+
+<section class="ch band" id="lizard"><div class="wrap">
+<div class="head"><div><div class="pre">Coda. This robot is a</div><h2><span>frilled lizard</span></h2></div><div class="tag"><b>47</b>checked, and what they don't say</div></div>
+<div class="grid">
+<div>
+<p>A puppet lizard behind a waist-high stage, one camera for an eye, a frill that opens and folds. Put the chapters together and you get its reward in seven sentences, each backed by a checked theorem:</p>
+<ol>
+<li>Pay for surprise going down, not surprise, and smooth before you count the drops. <span class="pill proved">Ch. 1</span></li>
+<li>Unison and turn-taking are both stable patterns, until the tempo gets too fast for turns. <span class="pill proved">Ch. 2</span></li>
+<li>Keeping a calibrated memory never hurts on average, and every moment lands in exactly one of four squares. <span class="pill proved">Ch. 3</span></li>
+<li>Summed over the room, exclusion is a cost and sabotage never pays. <span class="pill proved">Ch. 4</span></li>
+<li>Short, valuable lore survives retelling, and a bit with an edge can catch on in any size room. <span class="pill proved">Ch. 5</span></li>
+<li>Lowering free energy lowers surprise, and fog can protect a guest without costing the room. <span class="pill proved">Ch. 6</span></li>
+<li>A pattern becomes a rule exactly above a critical frequency. <span class="pill proved">Ch. 7</span></li>
+</ol>
+</div>
+<div>
+<h3 style="margin-top:0">What is not proved</h3>
+<ul>
+<li><b>That the robot behaves well.</b> Only the logic connecting the definitions is checked. Whether real laughs, real prediction error and real memories fit the definitions is measured.</li>
+<li><span class="pill conj">conjecture</span> <b>Duet for One</b> alignment and generalized synchrony.</li>
+<li><span class="pill conj">conjecture</span> <b>Praise as reward</b>: applause and laughter as crowd consensus at two timescales.</li>
+<li><span class="pill conj">next step</span> Lyapunov stability and detuning for HKB; diminishing returns for booking; chaos of any kind.</li>
+</ul>
+<h3>How new is it?</h3>
+<p>The math is textbook and a mathematician would call every proof easy. The claims are mostly known, too, but not machine-checked. What's new is the use: one vocabulary (surprise, resolution, the four squares, the party) in which a social robot's reward has its basic safety properties checked, plus one real design rule, the flicker result.</p>
+<p class="foot">To check it yourself: open live.lean-lang.org, choose Stable Release, paste <code>AutomatTheorems.lean</code>, wait about a minute for Mathlib. No red underlines means every proof went through.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="index"><div class="wrap">
+<h2 style="font-size:32px;font-weight:800;margin-bottom:8px">All 47, by chapter</h2>
+<p class="foot">Names as in <code>AutomatTheorems.lean</code>. Section numbers are the file's own.</p>
+<div class="tbl"><table class="stack"><thead><tr><th>Chapter</th><th>Theorem</th><th>In plain words</th><th>File §</th></tr></thead><tbody>
+<tr><td>1 Vending machine</td><td><code>fun_bounded_by_resolvable_surprise</code></td><td>Total resolution is at most the surprise that was learnable at the start.</td><td>1</td></tr>
+<tr><td>1 Vending machine</td><td><code>noisy_tv_pays_no_fun</code></td><td>Pure noise, starting at its floor, never pays positive resolution.</td><td>1</td></tr>
+<tr><td>1 Vending machine</td><td><code>raw_surprise_pays_the_noisy_tv</code></td><td>Raw surprise earns at least N × floor from the same noise.</td><td>1</td></tr>
+<tr><td>1 Vending machine</td><td><code>jitter_earns_resolution_strokes</code></td><td>Counting only drops pays a flicker one unit every two moments.</td><td>1</td></tr>
+<tr><td>1 Vending machine</td><td><code>resolution_strokes_need_the_floor_first</code></td><td>So there is a floor-respecting signal that farms strokes forever: weight before taking drops.</td><td>1</td></tr>
+<tr><td>2 Songbird</td><td><code>in_phase_is_a_rest_point</code></td><td>Moving together is a rest point.</td><td>6</td></tr>
+<tr><td>2 Songbird</td><td><code>anti_phase_is_a_rest_point</code></td><td>Taking turns is a rest point.</td><td>6</td></tr>
+<tr><td>2 Songbird</td><td><code>hkb_has_slope</code></td><td>The slope formula is the derivative of the drift.</td><td>6</td></tr>
+<tr><td>2 Songbird</td><td><code>in_phase_holds_iff</code></td><td>Unison holds exactly when a + 4b &gt; 0.</td><td>6</td></tr>
+<tr><td>2 Songbird</td><td><code>anti_phase_holds_iff</code></td><td>Taking turns holds exactly when 4b &gt; a.</td><td>6</td></tr>
+<tr><td>3 Podcast</td><td><code>gibbs_inequality</code></td><td>A model’s surprise at the truth is never less than the truth’s own.</td><td>2, 3</td></tr>
+<tr><td>3 Podcast</td><td><code>keeping_a_memory_never_hurts_on_average</code></td><td>A calibrated memory’s average saving (mutual information) is never negative.</td><td>2, 3</td></tr>
+<tr><td>3 Podcast</td><td><code>every_moment_has_a_square</code></td><td>The square the robot reads really holds.</td><td>2, 3</td></tr>
+<tr><td>3 Podcast</td><td><code>squares_never_overlap</code></td><td>If a square holds, it is the one the robot reads.</td><td>2, 3</td></tr>
+<tr><td>3 Podcast</td><td><code>exactly_one_square</code></td><td>Exactly one square holds for any pair of signals.</td><td>2, 3</td></tr>
+<tr><td>3 Podcast</td><td><code>landed_together_stays_landed</code></td><td>If both signals only rise, a shared laugh stays landed.</td><td>2, 3</td></tr>
+<tr><td>4 Tiny Desk</td><td><code>outsider_gains_nothing</code></td><td>Without the key, a callback is worth exactly zero.</td><td>4, 7</td></tr>
+<tr><td>4 Tiny Desk</td><td><code>insider_never_loses</code></td><td>With the key, a callback’s gain is never negative on average.</td><td>4, 7</td></tr>
+<tr><td>4 Tiny Desk</td><td><code>only_insiders_count</code></td><td>A callback’s party value is the sum over insiders.</td><td>4, 7</td></tr>
+<tr><td>4 Tiny Desk</td><td><code>sharing_the_key_never_hurts</code></td><td>Giving more guests the key never lowers the party value.</td><td>4, 7</td></tr>
+<tr><td>4 Tiny Desk</td><td><code>in_joke_capped_by_insiders</code></td><td>An in-joke earns at most v × insiders.</td><td>4, 7</td></tr>
+<tr><td>4 Tiny Desk</td><td><code>inclusive_beats_in_joke</code></td><td>A plain joke for all beats an in-joke with too few insiders.</td><td>4, 7</td></tr>
+<tr><td>4 Tiny Desk</td><td><code>shared_release_bounded_by_shared_tension</code></td><td>The party’s release is at most the tension it carried in.</td><td>4, 7</td></tr>
+<tr><td>4 Tiny Desk</td><td><code>no_tension_no_release</code></td><td>A guest who carried no tension gets no release.</td><td>4, 7</td></tr>
+<tr><td>4 Tiny Desk</td><td><code>two_guest_landed_together</code></td><td>Landed together = everyone at a two-guest party cleared their bar.</td><td>4, 7</td></tr>
+<tr><td>4 Tiny Desk</td><td><code>two_guest_still_open</code></td><td>Still open = nobody did.</td><td>4, 7</td></tr>
+<tr><td>4 Tiny Desk</td><td><code>airtime_is_zero_sum</code></td><td>With the stage fixed, one act’s gain is another’s loss.</td><td>4, 7</td></tr>
+<tr><td>4 Tiny Desk</td><td><code>no_gain_from_sabotage</code></td><td>A host paid in the room’s resolution never gains by sabotage.</td><td>4, 7</td></tr>
+<tr><td>4 Tiny Desk</td><td><code>booking_capped_by_best</code></td><td>A booking resolves no faster than its best act over the whole stage.</td><td>4, 7</td></tr>
+<tr><td>4 Tiny Desk</td><td><code>best_booking_reaches_cap</code></td><td>Giving the stage to the fastest act reaches the cap.</td><td>4, 7</td></tr>
+<tr><td>5 Live play</td><td><code>memory_survives_below_threshold</code></td><td>Below the error threshold a memory persists.</td><td>9</td></tr>
+<tr><td>5 Live play</td><td><code>memory_fades_above_threshold</code></td><td>Above it, it fades.</td><td>9</td></tr>
+<tr><td>5 Live play</td><td><code>context_shares_sum_to_one</code></td><td>Replicator shares of context still add to one.</td><td>9</td></tr>
+<tr><td>5 Live play</td><td><code>above_average_memory_grows</code></td><td>A memory saving more than average gains share.</td><td>9</td></tr>
+<tr><td>5 Live play</td><td><code>good_bit_has_a_floor</code></td><td>A bit with edge r catches on with chance at least 1 − 1/r in any room.</td><td>9</td></tr>
+<tr><td>5 Live play</td><td><code>reciprocity_holds_iff</code></td><td>Tit-for-tat beats defecting exactly when c ≤ w × b.</td><td>9</td></tr>
+<tr><td>6 Palantír</td><td><code>free_energy_bounds_surprise</code></td><td>Free energy is never below surprise.</td><td>5, 8</td></tr>
+<tr><td>6 Palantír</td><td><code>fog_bounds_what_outsiders_learn</code></td><td>With privacy budget ε, an outsider’s odds move by at most e^ε.</td><td>5, 8</td></tr>
+<tr><td>6 Palantír</td><td><code>full_fog_reveals_nothing</code></td><td>With ε = 0 the outsider learns nothing.</td><td>5, 8</td></tr>
+<tr><td>6 Palantír</td><td><code>shelter_never_costs_the_room</code></td><td>A double-coded bit never scores below its surface layer.</td><td>5, 8</td></tr>
+<tr><td>7 Dog</td><td><code>pattern_nucleates_iff</code></td><td>A pattern becomes a rule exactly above (upkeep + floor) / saved.</td><td>10</td></tr>
+<tr><td>7 Dog</td><td><code>noise_never_nucleates</code></td><td>Noise, saving nothing, never becomes a rule.</td><td>10</td></tr>
+<tr><td>7 Dog</td><td><code>free_memory_always_nucleates</code></td><td>With no upkeep, anything that saves anything is kept.</td><td>10</td></tr>
+<tr><td>7 Dog</td><td><code>no_order_when_a_nonneg</code></td><td>When a ≥ 0, no rule is the lowest energy.</td><td>10</td></tr>
+<tr><td>7 Dog</td><td><code>order_wins_when_a_neg</code></td><td>When a &lt; 0, a held rule has lower energy.</td><td>10</td></tr>
+<tr><td>7 Dog</td><td><code>pattern_crystallizes</code></td><td>Above the critical frequency, the held rule wins.</td><td>10</td></tr>
+<tr><td>7 Dog</td><td><code>pattern_dissolves</code></td><td>Below it, nothing beats having no rule.</td><td>10</td></tr>
+</tbody></table></div>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const C={frill:'#ef5a1f',liz:'var(--liz)',mut:'var(--mut)',ink:'var(--ink)',line:'var(--line)',sq:'var(--sq)'};
+const fx=(v,d=2)=>Number.isFinite(v)?v.toFixed(d):'∞';
+const watch=[];
+function fig(svg,draw){const go=()=>{const W=svg.clientWidth,H=svg.clientHeight;if(W>0&&H>0)svg.innerHTML=draw(W,H)};watch.push(go);const ro=new ResizeObserver(go);ro.observe(svg);return go}
+/* generic chart: series of {xs,ys,color,dash,w,bars}, hlines, vlines, dots */
+function chart(W,H,o){
+  const m={l:40,r:12,t:12,b:26};const iw=W-m.l-m.r,ih=H-m.t-m.b;
+  const X=x=>m.l+(x-o.x0)/(o.x1-o.x0)*iw,Y=y=>m.t+ih-(Math.max(o.y0,Math.min(o.y1,y))-o.y0)/(o.y1-o.y0)*ih;
+  let s=`<line x1="${m.l}" y1="${m.t+ih}" x2="${m.l+iw}" y2="${m.t+ih}" stroke="${C.line}"/>`;
+  const yt=o.yt||[o.y0,(o.y0+o.y1)/2,o.y1];
+  for(const t of yt){s+=`<line x1="${m.l}" x2="${m.l+iw}" y1="${Y(t)}" y2="${Y(t)}" stroke="${C.line}" stroke-dasharray="2 4"/><text x="${m.l-6}" y="${Y(t)+4}" text-anchor="end">${o.yf?o.yf(t):t}</text>`}
+  const xt=o.xt||[o.x0,o.x1];
+  for(const t of xt){s+=`<text x="${X(t)}" y="${H-6}" text-anchor="middle">${o.xf?o.xf(t):t}</text>`}
+  for(const h of (o.h||[])){s+=`<line x1="${m.l}" x2="${m.l+iw}" y1="${Y(h.y)}" y2="${Y(h.y)}" stroke="${h.c||C.ink}" stroke-dasharray="6 4" stroke-width="1.5"/>`;if(h.label)s+=h.left?`<text x="${m.l+6}" y="${Y(h.y)-6}">${h.label}</text>`:`<text x="${m.l+iw-4}" y="${Y(h.y)-6}" text-anchor="end">${h.label}</text>`}
+  for(const v of (o.v||[])){if(v.x<o.x0||v.x>o.x1)continue;s+=`<line y1="${m.t}" y2="${m.t+ih}" x1="${X(v.x)}" x2="${X(v.x)}" stroke="${v.c||C.ink}" stroke-dasharray="6 4" stroke-width="1.5"/>`;if(v.label)s+=`<text x="${X(v.x)+(v.right?6:-6)}" y="${m.t+14}" text-anchor="${v.right?'start':'end'}">${v.label}</text>`}
+  for(const se of o.s){
+    if(se.bars){const bw=Math.max(2,iw/se.xs.length*0.38);se.xs.forEach((x,i)=>{s+=`<rect x="${X(x)-bw/2+(se.off||0)*bw}" y="${Y(se.ys[i])}" width="${bw}" height="${Math.max(0,Y(o.y0)-Y(se.ys[i]))}" fill="${se.color}" rx="1.5"/>`});continue}
+    const d=se.xs.map((x,i)=>(i?'L':'M')+X(x).toFixed(1)+' '+Y(se.ys[i]).toFixed(1)).join('');
+    s+=`<path d="${d}" fill="none" stroke="${se.color}" stroke-width="${se.w||2.5}" ${se.dash?`stroke-dasharray="${se.dash}"`:''} stroke-linejoin="round"/>`;
+    if(se.label){const i=se.xs.length-1;s+=`<text x="${X(se.xs[i])-4}" y="${Y(se.ys[i])-8}" text-anchor="end" style="fill:${se.color}">${se.label}</text>`}
+  }
+  for(const d of (o.d||[])){s+=`<circle cx="${X(d.x)}" cy="${Y(d.y)}" r="${d.r||6}" fill="${d.hollow?'var(--panel)':d.c||C.frill}" stroke="${d.c||C.frill}" stroke-width="2.5"/>`;if(d.label)s+=`<text x="${X(d.x)+(d.left?-10:10)}" y="${Y(d.y)-10}" text-anchor="${d.left?'end':'start'}">${d.label}</text>`}
+  return s;
+}
+const num=(label,val,hi)=>`<div class="${hi?'hi':''}">${label}<b>${val}</b></div>`;
+function bind(ids,fn){for(const id of ids){const el=$(id);el.addEventListener('input',fn)}fn()}
+function setOut(id,v,d=2){$(id+'O').textContent=typeof v==='number'?v.toFixed(d):v}
+
+/* ---------- staircase ---------- */
+const steps=[['drum','Drum machine','the loop',0],['vending','Vending machine','noise floor',5],['songbird','Songbird','rhythm',10],['podcast','Podcast','memory, squares',16],['tinydesk','Tiny Desk','the party, the stage',30],['liveplay','Live play','survival',36],['palantir','Palantír','free energy, fog',40],['dog','Dog','nucleation',47]];
+fig($('stairsSvg'),(W,H)=>{
+  const n=steps.length,gw=W/n,base=H-2,top=34,narrow=W<760;
+  let s='';
+  steps.forEach((st,i)=>{
+    const h=44+(base-top-44)*st[3]/47,x=i*gw,y=base-h,cx=x+gw/2;
+    s+=`<a href="#${st[0]}" aria-label="${st[1]}, ${st[3]} theorems so far"><rect x="${x+1}" y="${y}" width="${gw-2}" height="${h}" fill="#fff" fill-opacity="${(0.55+0.06*i).toFixed(2)}" rx="3"/>`;
+    s+=`<text x="${x+8}" y="${y-8}" style="fill:#fff;stroke:none;font-weight:700;font-size:15px">${st[3]}</text>`;
+    if(narrow){s+=`<text transform="translate(${cx+5} ${base-8}) rotate(-90)" style="fill:#5a1e05;stroke:none;font-weight:600;font-size:12px">${st[1]}</text>`}
+    else{s+=`<text x="${cx}" y="${base-26}" text-anchor="middle" style="fill:#5a1e05;stroke:none;font-weight:700;font-size:13px">${st[1]}</text><text x="${cx}" y="${base-10}" text-anchor="middle" style="fill:#5a1e05;stroke:none;font-size:12px">${st[2]}</text>`}
+    s+='</a>';
+  });
+  s+=`<text x="4" y="16" style="fill:#fff;stroke:none;font-size:13px">Step height: running count of checked theorems</text>`;
+  return s;
+});
+
+}
+</script>
+</body>
+</html>

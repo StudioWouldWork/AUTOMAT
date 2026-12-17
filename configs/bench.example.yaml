@@ -1,0 +1,13 @@
+# Step 1 surprise bench. Paths are relative to this file; data, runs and caches live outside the repo.
+name: example
+clips:
+  - id: sample-podcast
+    audio: ../../data/raw/sample-podcast.wav
+    replay: ../../data/raw/sample-podcast.replay.parquet   # optional: columns t, value
+models:
+  - backend: loudness
+  - backend: foote
+    options:
+      kernel_seconds: 3.0
+runs_dir: ../../data/runs
+cache_dir: ../../data/cache/traces

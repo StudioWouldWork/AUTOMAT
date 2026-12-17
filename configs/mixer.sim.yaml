@@ -1,0 +1,32 @@
+# Offline check of the mixer with simulated models. No network, no keys, no spend.
+# Skills and prices are made up to exercise the machinery; they say nothing about real models.
+# The real comparison is configs/mixer.openrouter.yaml.
+name: mixer-sim
+seed: 0
+code: true
+vision: 40
+passes: 3
+runs_dir: ../runs
+models:
+  - {backend: simulated, name: small-free, skill: {code: 0.30, vision: 0.45}}
+  - {backend: simulated, name: coder, skill: {code: 0.75, vision: 0.55},
+     usd_per_call: {code: 0.0003, vision: 0.0001}}
+  - {backend: simulated, name: coder-twin, skill: {code: 0.72, vision: 0.50},
+     usd_per_call: {code: 0.0003, vision: 0.0001}}
+  - {backend: simulated, name: vlm, views: [text, image],
+     skill: {code: 0.45, vision: 0.55, vision@image: 0.80},
+     usd_per_call: {code: 0.0002, vision: 0.0001, vision@image: 0.0008}}
+  # a local model: electricity only; it gets better at code at task 60 (say, a bigger quant)
+  - {backend: simulated, name: local-omni, views: [text, image],
+     skill: {code: 0.20, vision: 0.40, vision@image: 0.70},
+     drift: {60: {code: 0.65}},
+     usd_per_call: {code: 0.00005, vision: 0.00005, vision@image: 0.00008}}
+pools:
+  - {name: all, predictors: ["*"]}
+  - {name: all-no-budget, predictors: ["*"], mixer: {min_calls: 1000000}}
+  # the price picks a point on the bits-versus-dollars front: a lower price keeps more models
+  - {name: all-cheap-bits, predictors: ["*"], mixer: {bits_per_usd: 300}}
+  - name: text-only
+    predictors: [small-free@text, coder@text, coder-twin@text, vlm@text, local-omni@text]
+  - name: sees-images
+    predictors: [vlm@image, local-omni@image]

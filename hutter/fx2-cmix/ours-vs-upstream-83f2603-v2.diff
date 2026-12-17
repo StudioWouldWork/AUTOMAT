@@ -1,0 +1,930 @@
+diff -ruN '--exclude=*.o' a/cpp_infer_src/opt/arena_build.cpp b/cpp_infer_src/opt/arena_build.cpp
+--- a/cpp_infer_src/opt/arena_build.cpp
++++ b/cpp_infer_src/opt/arena_build.cpp
+@@ -214,6 +214,10 @@
+     float* table = reinterpret_cast<float*>(take(sizeof(float) * V * D));
+     build_normed_embedding_table(eq.i8(), rs.data(), table);
+     tok_table = table;
++    float* raw = reinterpret_cast<float*>(take(sizeof(float) * V * D));
++    for (int c = 0; c < V; c++)
++      for (int i = 0; i < D; i++) raw[size_t(c) * D + i] = static_cast<float>(eq.i8()[size_t(c) * D + i]) * rs[c];
++    tok_raw = raw;
+   }
+ 
+   {
+diff -ruN '--exclude=*.o' a/cpp_infer_src/opt/arena_build.h b/cpp_infer_src/opt/arena_build.h
+--- a/cpp_infer_src/opt/arena_build.h
++++ b/cpp_infer_src/opt/arena_build.h
+@@ -88,6 +88,7 @@
+   int layer2van[NL] = {};
+   float rsc[NL] = {}, tec[NL] = {}, skip_w[6] = {};
+   const float* tok_table = nullptr;  // 205x192 normed embedding rows
++  const float* tok_raw = nullptr;    // 205x192 dequantised rows before the norm (for added input tables)
+   std::vector<float> rope_sin, rope_cos;  // 131072 x 32 each
+   float inv_freq[32] = {};
+ 
+diff -ruN '--exclude=*.o' a/cpp_infer_src/opt/model_opt.cpp b/cpp_infer_src/opt/model_opt.cpp
+--- a/cpp_infer_src/opt/model_opt.cpp
++++ b/cpp_infer_src/opt/model_opt.cpp
+@@ -14,6 +14,7 @@
+ #include <algorithm>
+ #include <cmath>
+ #include <cstdio>
++#include <cstdlib>
+ #include <cstring>
+ #include <vector>
+ 
+@@ -279,8 +280,27 @@
+     else
+       kvi = reinterpret_cast<AttnKV*>(spool.p + kda_sz);
+     for (int i = 0; i < 9; i++) kda_layer_reset(kst[i]);
++    if (const char* xp = std::getenv("TFEXTRA")) {
++      xtab.resize(size_t(484) * D);
++      FILE* f = std::fopen(xp, "rb");
++      if (!f || std::fread(xtab.data(), sizeof(float), xtab.size(), f) != xtab.size()) { std::fprintf(stderr, "TFEXTRA read failed\n"); std::exit(2); }
++      std::fclose(f);
++      has_x = true;
++      // the raw rows normed must give the shipped table back
++      float mx = 0, tmp[D];
++      for (int c = 0; c < V; c++) {
++        rms_norm192(M.tok_raw + size_t(c) * D, tmp);
++        for (int i = 0; i < D; i++) mx = std::max(mx, std::fabs(tmp[i] - M.tok_table[size_t(c) * D + i]));
++      }
++      std::fprintf(stderr, "TFEXTRA loaded; raw-vs-table max diff %g\n", mx);
++    }
+   }
+ 
++  std::vector<float> xtab;
++  bool has_x = false;
++  uint32_t msg = 0;
++  alignas(64) float tokbuf[D];
++
+   void begin(int64_t rope_position_offset) {
+     for (int i = 0; i < 9; i++) kda_layer_reset(kst[i]);
+ #ifdef FX2_XCHECK_NAIVE_KDA
+@@ -491,6 +511,17 @@
+   // prior must be the cap-208 internal buffer with pads [205..208) zeroed
+   void step(uint8_t token, float* probs_out) {
+     const float* tok = M.tok_table + size_t(token) * D;
++    if (has_x) {
++      const float* r = M.tok_raw + size_t(token) * D;
++      const float* e0 = xtab.data() + size_t(msg & 255) * D;
++      const float* e1 = xtab.data() + size_t(206 + ((msg >> 8) & 7)) * D;
++      const float* e2 = xtab.data() + size_t(214 + ((msg >> 11) & 255)) * D;
++      const float* e3 = xtab.data() + size_t(420 + ((msg >> 19) & 63)) * D;
++      alignas(64) float u[D];
++      for (int i = 0; i < D; i++) u[i] = r[i] + (((e0[i] + e1[i]) + e2[i]) + e3[i]);
++      rms_norm192(u, tokbuf);
++      tok = tokbuf;
++    }
+     int nnzp;
+     {
+       PSCOPE(PS_EL_PRIORQ);
+@@ -568,6 +599,9 @@
+   impl->step(token, probs_out);
+ }
+ 
++void TransformerOpt::set_message(uint32_t m) { impl->msg = m; }
++bool TransformerOpt::has_extra() const { return impl->has_x; }
++
+ const float* TransformerOpt::last_logits() const { return impl->logits; }
+ 
+ AttnKind TransformerOpt::attn_kind() const { return impl->kind; }
+diff -ruN '--exclude=*.o' a/cpp_infer_src/opt/model_opt.h b/cpp_infer_src/opt/model_opt.h
+--- a/cpp_infer_src/opt/model_opt.h
++++ b/cpp_infer_src/opt/model_opt.h
+@@ -46,6 +46,11 @@
+ 
+   AttnKind attn_kind() const;
+ 
++  // added input tables (env TFEXTRA: float32 [206+8+206+64][192]); the packed message
++  // exp | lenb<<8 | line<<11 | title<<19 for the next step; no-op without TFEXTRA
++  void set_message(uint32_t m);
++  bool has_extra() const;
++
+  private:
+   std::unique_ptr<TransformerOptImpl> impl;
+ };
+diff -ruN '--exclude=*.o' a/src/models/fxcmv1.cpp b/src/models/fxcmv1.cpp
+--- a/src/models/fxcmv1.cpp
++++ b/src/models/fxcmv1.cpp
+@@ -26,6 +26,7 @@
+ #include <math.h>
+ #include <ctype.h>
+ #include <algorithm>
++#include <vector>
+ #include <unordered_map>
+ #include <memory>
+ #define NDEBUG  // remove for debugging (turns on Array bound checks)
+@@ -82,6 +83,7 @@
+ 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7,
+ 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7,
+ 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7};
++int g_tf_top = 0, g_tf_top2 = 0, g_tf_conf = 0;
+ namespace fxcmv1 {
+ 
+ 
+@@ -90,7 +92,111 @@
+ inline int max(int a, int b) {return a<b?b:a;}
+ #endif
+ 
+-int num_models = 439+1-2-7;
++#ifdef SCTX
++#define SC_NM +SCTX_NM
++#else
++#define SC_NM
++#endif
++#ifdef RCTX
++/* ours context generator: RC_N slots in cmC2[12]; slot r hashes the features in rc_mask[r] with rc_seed[r].
++   Spec from env RCTX="mask_hex:seed,mask_hex:seed,..."; an empty slot is skipped (no inputs). */
++#define RC_N 6
++#define RC_NF 34
++unsigned long long rc_mask[RC_N]; U32 rc_seed[RC_N]; U8 g_mexp, g_mlen;
++// self-forming word classes (RCTX feature): a word slot (hash of the completed word) is counted; every 2 MB the
++// slots used >= 8 times (up to 4096 most used) are grouped into 64 classes by k-means over their left- and
++// right-neighbour profiles, the neighbours being the 256 most used slots fixed at the first grouping.
++// Deterministic from past data only, so the decoder forms the same classes.
++namespace wcls {
++const int NS = 1 << 16, NF = 256, K = 64, MAXW = 4096;
++static U32 cnt[NS]; static uint16_t L[NS][NF], R[NS][NF]; static int16_t fid[NS]; static U8 cls[NS];
++static bool have_f = false; static U32 prevw = 0, prevslot = 0, last_w1 = 0;
++inline U32 slot(U32 w) { return (w * 0x9E3779B1u) >> 16; }
++static void regroup() {
++  std::vector<U32> c; for (U32 i = 0; i < NS; i++) if (cnt[i] >= 8) c.push_back(i);
++  std::stable_sort(c.begin(), c.end(), [](U32 a, U32 b) { return cnt[a] > cnt[b]; });
++  if (!have_f) { for (U32 i = 0; i < NS; i++) fid[i] = -1; for (int i = 0; i < (int)c.size() && i < NF; i++) fid[c[i]] = i; have_f = true; return; }
++  if ((int)c.size() > MAXW) c.resize(MAXW);
++  int n = c.size(); if (n < K) return;
++  std::vector<float> v(size_t(n) * 2 * NF), cen(size_t(K) * 2 * NF); std::vector<int> a(n, 0);
++  for (int i = 0; i < n; i++) {
++    float sl = 1e-9f, sr = 1e-9f; for (int f = 0; f < NF; f++) { sl += L[c[i]][f]; sr += R[c[i]][f]; }
++    for (int f = 0; f < NF; f++) { v[size_t(i)*2*NF+f] = L[c[i]][f] / sl; v[size_t(i)*2*NF+NF+f] = R[c[i]][f] / sr; }
++  }
++  for (int k = 0; k < K; k++) for (int f = 0; f < 2*NF; f++) cen[size_t(k)*2*NF+f] = v[size_t(k)*2*NF+f];
++  for (int it = 0; it < 5; it++) {
++    for (int i = 0; i < n; i++) { float bd = 1e30f; int bk = 0; const float* x = &v[size_t(i)*2*NF];
++      for (int k = 0; k < K; k++) { const float* y = &cen[size_t(k)*2*NF]; float d = 0; for (int f = 0; f < 2*NF; f++) { float e = x[f]-y[f]; d += e*e; } if (d < bd) { bd = d; bk = k; } }
++      a[i] = bk; }
++    std::vector<int> m(K, 0); std::fill(cen.begin(), cen.end(), 0.f);
++    for (int i = 0; i < n; i++) { m[a[i]]++; for (int f = 0; f < 2*NF; f++) cen[size_t(a[i])*2*NF+f] += v[size_t(i)*2*NF+f]; }
++    for (int k = 0; k < K; k++) if (m[k]) for (int f = 0; f < 2*NF; f++) cen[size_t(k)*2*NF+f] /= m[k];
++  }
++  for (U32 i = 0; i < NS; i++) cls[i] = 0;
++  for (int i = 0; i < n; i++) cls[c[i]] = 1 + a[i];
++}
++// call once per byte with the current word1 and position; returns the classes of the last two words
++inline void update(U32 w1, U32 pos, U32& c1, U32& c2) {
++  if (w1 != last_w1 && w1) {
++    U32 sl = slot(w1); if (cnt[sl] < 0xffffffffu) cnt[sl]++;
++    if (have_f && prevw) { int fl = fid[prevslot], fr = fid[sl];
++      if (fl >= 0 && L[sl][fl] < 65535) L[sl][fl]++; if (fr >= 0 && R[prevslot][fr] < 65535) R[prevslot][fr]++; }
++    prevw = w1; c2 = cls[prevslot]; prevslot = sl;
++  }
++  last_w1 = w1;
++  static U32 mask = 0; if (!mask) { const char* e = getenv("WCLS_INT"); mask = (e ? (U32)atoi(e) : (1u << 21)) - 1; }
++  if ((pos & mask) == 0 && pos) regroup();
++  c1 = cls[prevslot];
++}
++}  // namespace wcls
++
++struct RcInit { RcInit() {
++  const char* e = getenv("RCTX"); int r = 0;
++  while (e && *e && r < RC_N) { char* q; rc_mask[r] = strtoull(e, &q, 16); if (*q == ':') rc_seed[r] = (U32)strtoul(q+1, &q, 10); r++; e = (*q == ',') ? q+1 : q; if (*q && *q != ',') break; }
++  for (int i = 0; i < RC_N; i++) if (rc_mask[i]) fprintf(stderr, "RCTX slot %d mask %llx seed %u\n", i, rc_mask[i], rc_seed[i]);
++} } rcinit_;
++#define RC_NM +(5*RC_N)
++#else
++#define RC_NM
++#endif
++#ifdef XSCTX
++int num_models = 439+1-2-7+8 SC_NM RC_NM; /* + two contexts in cmC2[5], 4 predictions each */
++#else
++int num_models = 439+1-2-7 SC_NM RC_NM;
++#endif
++/* cross-stream features (ours): the article title and the section heading */
++/* host cell for slots (ours): a slot's replacement priority is what its bit history has paid,
++   n*(1-H(p)) bits, not how many bits it has seen; empty = 0 */
++U8 paypri[256];
++#ifdef PAYPRI
++#define PRI(v) paypri[v]
++#else
++#define PRI(v) (v)
++#endif
++/* guest cells (ours): one small credit counter per (context, byte class) in each ContextMap2.
++   Paid when the context's inputs pushed the first mixer toward the bit that came, charged
++   otherwise; at zero the context is skipped (no lookup, no update, neutral inputs), with a retry
++   every 32nd byte of its class. Local: each cell sees only its own inputs and weights. */
++int g_cls=0; short *g_w0=0; long long g_skips=0, g_sets=0;
++/* CELL: the smallest keep-or-drop enforcer, one nibble (0..15) per unit, reused at two levels.
++   Each bit it is in use: +1 if its contribution (weight x input, as the mixer above it saw it)
++   pushed toward the bit that came, -1 otherwise (contributing nothing is charged: upkeep).
++   At 0 the unit is skipped; a shared probe counter readmits one skipped use in 32. */
++unsigned g_probe=0, g_mprobe=0;
++#ifdef CELLD
++U8 mcell[10][0x20000]; U8 mact[10]; long long g_mskip=0, g_mn=0;
++struct McInit { McInit(){ for (int i=0;i<10;i++) for (int j=0;j<0x20000;j++) mcell[i][j]=8; } } mcinit_;
++#define MON(i) (mact[i])
++#else
++#define MON(i) 1
++#endif
++#ifndef GUEST_THR
++#define GUEST_THR 4
++#endif
++U32 xs_title=0, xs_head=0, xs_line=0; int xs_intitle=0, xs_inhead=0;
++/* structure contexts (ours): template name, field name, field index; the base model mostly
++   switches its word contexts off inside templates ({{...}}), so this is information it lacks */
++int sc_depth=0, sc_innm=0, sc_infld=0, sc_fi=0; U32 sc_tn[6]={0,0,0,0,0,0}, sc_fn=0, sc_fld=0, sc_val=0;
+ std::valarray<float> model_predictions(0.5f, num_models);
+ unsigned int prediction_index = 0;
+ float conversion_factor = 1.0 / 4095;
+@@ -689,6 +795,9 @@
+   U8 tmp[B];
+   U32 n;
+   void Init(int m,int rcm_ml=8){ 
++#ifdef SCREEN
++    m/=SCREEN;
++#endif
+     alloc1(t,m,ptr,64);  
+     n=(m/B-1);
+     for (int r=0;r<B;r++) tmp[r]=0;
+@@ -875,7 +984,7 @@
+ 
+   for (int i=0; i<A; ++i) {
+     if (chk[i]==ch) return last=last<<4|i, (U8*)&bh[i][0];
+-    int pri=bh[i][0];
++    int pri=PRI(bh[i][0]);
+     if (pri<b && (last&15)!=i && last>>4!=i) b=pri, bi=i;
+   }
+   return last=last<<4|bi|keep, chk[bi]=ch, (U8*)memset(&bh[bi][0], 0, 7);
+@@ -890,7 +999,11 @@
+   return pis;
+ }
+ 
++#ifdef RCTX
++#define MAXCXT 16
++#else
+ #define MAXCXT 8
++#endif
+ short st2_p0[4096];
+ short st2_p1[4096];
+ short st2_p2[4096];
+@@ -930,6 +1043,9 @@
+ 
+ // Construct using m bytes of memory for c contexts(c+7)&-8
+ void __attribute__ ((noinline)) Init(U32 m, int c, int s3,const U8 *nn1,int cs4,int k,int u, short *st){
++#ifdef SCREEN
++    m/=SCREEN;
++#endif
+     C=c&255;
+     tmask=((m>>6)-1); 
+     cn=0;
+@@ -1135,6 +1251,9 @@
+ 
+ // Construct using m bytes of memory for c contexts(c+7)&-8
+ void __attribute__ ((noinline)) Init(U32 m, int c, int s3,const U8 *nn1,int cs4,int k,int u,short *st){
++#ifdef SCREEN
++    m/=SCREEN;
++#endif
+     C=c&255;
+     tmask=((m>>6)-1); 
+     cn=0;
+@@ -1326,7 +1445,7 @@
+ 
+   for (int i=0; i<A; ++i) {
+     if (chk[i]==ch) return last=last<<4|i, (U8*)&bh[i][0];
+-    int pri=bh[i][0];
++    int pri=PRI(bh[i][0]);
+     if (pri<b && (last&15)!=i && last>>4!=i) b=pri, bi=i;
+   }
+   return last=last<<4|bi|keep, chk[bi]=ch, (U8*)memset(&bh[bi][0], 0, 7);
+@@ -1354,7 +1473,9 @@
+   E1<14,128> *ptr,*t;  // Double sized BH
+   U32 tmask;
+   int skip2;
+-  U16 cxtMask;
++  U16 cxtMask; U16 gmask; // gmask: the cxtMask bits set by guest skips (base code reads only its own)
++  U8 gc[MAXCXT][8]; signed char gs[MAXCXT][8]; U8 gn[MAXCXT][8]; U8 gr[MAXCXT][8];
++  short gi[MAXCXT]; U8 ga[MAXCXT], gk[MAXCXT], gz[MAXCXT]; U8 gdummy[8];
+   inline U8  next(int i, int y){
+       return nn[ y + i*4];
+   }
+@@ -1368,11 +1489,15 @@
+ 
+ // Construct using m bytes of memory for c contexts(c+7)&-8
+ void __attribute__ ((noinline)) Init(U32 m1, int c, int s3,const U8 *nn1,int cs4,int k,int u,short *st){
++#ifdef SCREEN
++    m1/=SCREEN;
++#endif
+     C=c&255;
+     int m=m1*2;
+     tmask=((m>>7)-1); 
+     cn=0;
+     cxtMask=((1<C)-1)*2; // Inital zero contexts
++    gmask=0;
+     result=0;
+     kep=k;
+     alloc1(t,(m>>7)+64*2,ptr,128);  
+@@ -1392,6 +1517,14 @@
+         cp0[i]=cp[i]=&t[0].bh[0][0];
+         runp[i]=cp[i]+3;
+     }
++    for (int i=0; i<8; ++i) gdummy[i]=0;
++    for (int i=0; i<MAXCXT; ++i) { ga[i]=0; gk[i]=0; gi[i]=0; gz[i]=0; for (int k=0;k<8;k++) gc[i][k]=
++#ifdef CELL
++8,
++#else
++3,
++#endif
++ gs[i][k]=0, gn[i][k]=0, gr[i][k]=0; }
+     // precalc int c=ilog(rc+1)<<(2+(~rc&1));
+     for (int rc=0;rc<256;rc++) {
+         int c=ilog[rc];
+@@ -1426,18 +1559,36 @@
+ 
+ // Set the i'th context to cx
+ inline void set(U32 cx) {
++#ifdef GUEST
++  {
++    const int j=cn, k=g_cls;
++    gk[j]=k; g_sets++;
++    #ifdef CELL
++    if (gc[j][k]==0 && ((++g_probe)&31)) { g_skips++; gz[j]=1; sets(); gmask|=2; return; }
++#else
++    if (gc[j][k]==0 && ((++gr[j][k])&31)) { g_skips++; gz[j]=1; sets(); gmask|=2; return; }
++#endif
++    ga[j]=1;
++#ifndef GUEST_STALE
++    /* back from a skip: its bit-history pointers are stale (the slot may belong to another
++       context by now), so start clean instead of writing this bit into someone else's slot */
++    if (gz[j]) { gz[j]=0; cp[j]=0; for (int b=0;b<8;b++) gdummy[b]=0; runp[j]=gdummy; }
++#endif
++  }
++#endif
+   int i=cn++;
+   assert(i>=0 && i<C);
+   cx=cx*987654323+i;  // permute (don't hash) cx to spread the distribution
+   cx=cx<<16|cx>>16;
+   cxt[i]=cx*123456791+i;
+-  cxtMask=cxtMask*2;
++  cxtMask=cxtMask*2; gmask=gmask*2;
+ }
+ 
+ inline void sets() {
++  ga[cn]=0;
+   int i=cn++;
+   assert(i>=0 && i<C);
+- cxtMask=cxtMask+1; cxtMask=cxtMask*2;
++ cxtMask=cxtMask+1; cxtMask=cxtMask*2; gmask=gmask*2;
+   
+ }
+ // Predict to mixer m from bit history state s, using sm to map s to
+@@ -1473,9 +1624,35 @@
+ // Update the model with bit y1, and predict next bit to mixer m.
+ // Context: cc=c0, bp=bpos, c1=buf(1), y1=y.
+ int __attribute__ ((noinline))  mix() {
++#ifdef GUEST
++  /* pay each active context for the bit just coded (not across a byte boundary) */
++  if (x.bpos && g_w0) {
++    const int dir=x.y ? 1 : -1;
++    for (int i=0; i<cn; ++i) if (ga[i]) {
++      const short *tt=&x.mxInputs1.n[gi[i]]; const short *w=&g_w0[gi[i]];
++#ifdef GUEST_SOLO
++      const int v=tt[0];
++#else
++      int v=0; for (int j=0;j<6;j++) v+=tt[j]*w[j];
++#endif
++      const int k=gk[i];
++#ifdef CELL
++      if (v*dir>0) { if (gc[i][k]<15) gc[i][k]++; } else if (gc[i][k]) gc[i][k]--;
++      continue;
++#endif
++      int sc=gs[i][k]+((v*dir>0) ? 1 : -1);
++      if (++gn[i][k]>=64) {
++        if (sc>GUEST_THR) { if (gc[i][k]<15) gc[i][k]++; } else if (gc[i][k]) gc[i][k]--;
++        sc=0; gn[i][k]=0;
++      }
++      gs[i][k]=(signed char)(sc>127?127:sc<-127?-127:sc);
++    }
++  }
++#endif
+   // Update model with y
+    result=0;
+   for (int i=0; i<cn; ++i) {
++      gi[i]=x.mxInputs1.ncount;
+       if ((cxtMask>>(cn-i))&1)  {
+         mix4();
+     } else {
+@@ -1536,7 +1713,7 @@
+       x.mxInputs1.add(0);
+    }
+   }
+-  if ( x.bpos==7) cn=cxtMask=0;
++  if ( x.bpos==7) cn=cxtMask=gmask=0;
+   return result;
+ }
+ };
+@@ -3236,6 +3413,16 @@
+ SparseMatchModel smatch; // 2 inputs to fp
+ 
+ void PredictorInit() {
++    for (int st=0; st<256; st++) {
++        const double n0=STA6[st][2], n1=STA6[st][3], n=n0+n1;
++        double v=0;
++        if (st && n>0) {
++            const double q=(n1+0.4)/(n+0.8);
++            v=n*(1.0+q*log2(q)+(1-q)*log2(1-q));
++        }
++        int iv=st ? 1+(int)(v*8.0) : 0;
++        paypri[st]=(U8)(iv>255?255:iv);
++    }
+     n3bState=n2bState=0xffffffff;
+     pr=2048;
+     // Match
+@@ -3273,7 +3460,13 @@
+     apmA5.Init();
+     rcmA[0].Init(1*4096*4096,6);
+ 
++#if defined(SCTX) && defined(RCTX)
++    x.mxInputs1.ncount=(515+16+1-5*2-2*2+32+48)&-16;
++#elif defined(SCTX)
++    x.mxInputs1.ncount=(515+16+1-5*2-2*2+32)&-16;
++#else
+     x.mxInputs1.ncount=(515+16+1-5*2-2*2)&-16;
++#endif
+     x.mxInputs2.ncount=(8+15)&-16;
+ 
+     // Provide inputs array info to mixers
+@@ -3289,7 +3482,11 @@
+     cmC2[2].Init( 8*4096*4096,1|(c_r[2]<<8)|(c_s[2]<<16),c_s3[2],&STA6[0][0],c_s4[2],0xf0,1,&st2_p1[0]);
+     cmC2[3].Init( 8*4096*4096,1|(c_r[3]<<8)|(c_s[3]<<16),c_s3[3],&STA6[0][0],c_s4[3],0xf0,1,&st2_p1[0]);
+     cmC2[4].Init( 8*4096*4096,2|(c_r[4]<<8)|(c_s[4]<<16),c_s3[4],&STA6[0][0],c_s4[4],0xf0,1,&st2_p1[0]);
++    #ifdef XSCTX
++    cmC2[5].Init( 8*4096*4096,8|(c_r[5]<<8)|(c_s[5]<<16),c_s3[5],&STA6[0][0],c_s4[5],0xf0,1,&st2_p1[0]);
++#else
+     cmC2[5].Init( 8*4096*4096,6|(c_r[5]<<8)|(c_s[5]<<16),c_s3[5],&STA6[0][0],c_s4[5],0xf0,1,&st2_p1[0]);
++#endif
+     cmC2[6].Init( 1*4096*4096/64,1|(c_r[6]<<8)|(c_s[6]<<16),c_s3[6],&STA1[0][0],c_s4[6],0,1,&st2_p1[0]);
+     cmC2[7].Init( 2*4096*4096,1|(c_r[7]<<8)|(c_s[7]<<16),c_s3[7],&STA5[0][0],c_s4[7],0xf0,1,&st2_p1[0]);
+     cmC2[8].Init( 8*4096*4096/2,4|(c_r[8]<<8)|(c_s[8]<<16),c_s3[8],&STA4[0][0],c_s4[8],0,1,&st2_p1[0]);
+@@ -3307,6 +3504,14 @@
+     cmC2[9].Init( 8*4096*4096,4|(c_r[17]<<8)|(c_s[17]<<16),c_s3[17],&STA6[0][0],c_s4[17],0xf0,1,&st2_p1[0]);
+     cmC2[10].Init( 8*4096*4096,6|(c_r[18]<<8)|(c_s[18]<<16),c_s3[18],&STA5[0][0],c_s4[18],0xf0,1,&st2_p1[0]);
+     cmC2[11].Init( 8*4096*4096,5|(c_r[19]<<8)|(c_s[19]<<16),c_s3[19],&STA5[0][0],c_s4[19],0xf0,1,&st2_p1[0]);
++#if defined(SCTX) && defined(RCTX)
++    cmC2[12].Init( 8*4096*4096,(5+RC_N)|(c_r[20]<<8)|(c_s[20]<<16),c_s3[20],&STA6[0][0],c_s4[20],0xf0,1,&st2_p1[0]);
++    if (0)
++#endif
++#ifdef SCTX
++    cmC2[12].Init( 8*4096*4096,5|(c_r[20]<<8)|(c_s[20]<<16),c_s3[20],&STA6[0][0],c_s4[20],0xf0,1,&st2_p1[0]);
++    if (0)
++#endif
+     cmC2[12].Init( 8*4096*4096,2|(c_r[20]<<8)|(c_s[20]<<16),c_s3[20],&STA6[0][0],c_s4[20],0xf0,1,&st2_p1[0]);
+     cmC2[13].Init(16*4096*4096,2|(c_r[21]<<8)|(c_s[21]<<16),c_s3[21],&STA6[0][0],c_s4[21],0xf0,1,&st2_p1[0]);
+ 
+@@ -3567,6 +3772,9 @@
+ 
+   const U32 length = matchCandidates[bestCandidateIdx].length;
+   const U8 expectedByte = matchCandidates[bestCandidateIdx].expectedByte;
++#ifdef RCTX
++  if (x.bpos==0) { g_mexp = expectedByte; g_mlen = length>15 ? 15 : length; }
++#endif
+   const bool isInDeltaMode = matchCandidates[bestCandidateIdx].delta;
+   const int expectedBit = length != 0 ? (expectedByte >> (7 - x.bpos)) & 1 : 0;
+ 
+@@ -3736,12 +3944,37 @@
+ 
+         n2bState=wrt_2b[c1];
+         n3bState=wrt_3b[c1];
++        g_cls=wrt_3b[c1]&7;
++#ifdef CELLD
++        if ((pos&0xfffff)==0 && g_mn) fprintf(stderr,"\nCELLD pos=%u skipped %.2f%% of mixer evaluations\n",pos,100.0*g_mskip/g_mn);
++#endif
++#ifdef GUEST
++        if ((pos&0xfffff)==0 && g_sets) fprintf(stderr,"\nGUEST pos=%u skipped %.2f%% of context sets\n",pos,100.0*g_skips/g_sets);
++#endif
+         n4bState=wrt_4b[c1];
+ 
+         stream2b=stream2b*4+n2bState;
+         stream4b=stream4b*16+n4bState;
+         buffer[pos&BMASK]=c1;
+         pos++;
++#ifdef XSCTX
++        /* <title> arrives as L 0xDF 0x9B N in this stream, </title> as L / ..., a heading line as MM */
++        if ((c4&0xffffffff)==0x4cdf9b4eu) { xs_intitle=1; xs_title=0; xs_head=0; }
++        else if (xs_intitle) { if (c1==LESSTHAN) xs_intitle=0; else xs_title=(xs_title+c1+1)*0x2f0b4ff3u; }
++        if (c2==LF && c1==EQUALS) { xs_inhead=1; xs_line=0; }
++        if (xs_inhead) { if (c1==LF) { xs_inhead=0; xs_head=xs_line; } else xs_line=(xs_line+c1+1)*0x6f4f2a35u; }
++#endif
++#ifdef SCTX
++        if (c2==CURLYOPENING && c1==CURLYOPENING) { if (sc_depth<5) sc_depth++; sc_tn[sc_depth]=0; sc_innm=1; sc_infld=0; sc_fi=0; sc_fld=0; sc_val=0; }
++        else if (c2==CURLYCLOSE && c1==CURLYCLOSE) { if (sc_depth) sc_depth--; sc_innm=0; sc_infld=0; sc_fld=0; sc_fi=0; sc_val=0; }
++        else if (sc_depth) {
++          if (c1==VERTICALBAR) { sc_innm=0; sc_infld=1; sc_fn=0; sc_fld=0; sc_val=0; if (sc_fi<63) sc_fi++; }
++          else if (c1==EQUALS && sc_infld) { sc_infld=0; sc_fld=sc_fn+1; sc_val=0; }
++          else if (sc_innm) { if (c1==LF) sc_innm=0; else sc_tn[sc_depth]=(sc_tn[sc_depth]+c1+1)*0x2c1b3c6du; }
++          else if (sc_infld) sc_fn=(sc_fn+c1+1)*0x297a2d39u;
++          else sc_val=(c1==SPACE||c1==LF) ? 0 : (sc_val+c1+1)*0x165667b1u;
++        }
++#endif
+         // When 'text' tag ends force LF reset when line starts with text
+         if ( c2==GREATERTHAN  && isText==true ) {
+             isText=false;
+@@ -4291,6 +4524,11 @@
+             if (lastParVerb) cmC2[5].set(lastParVerb*11+word00+c1);
+             else cmC2[5].sets();        
+         }
++#ifdef XSCTX
++        /* the current word in the light of the article title, and of the section heading */
++        if (xs_title) cmC2[5].set(xs_title*0x9E3779B1u+h+0x5a17u); else cmC2[5].sets();
++        if (xs_head) cmC2[5].set(xs_head*0x85ebca6bu+h+0x4ead1u); else cmC2[5].sets();
++#endif
+         // current word and word(1) type upto preffix(not included), paragraph word(1) 
+         cmC1[6].set(h+(worcxt.Type(1)&(0x1FF))+worcxt1.Word(1)); 
+         cmC2[6].set(((stream2b&15)<<16)+(t[2]&0xffff));  // o2
+@@ -4443,6 +4681,50 @@
+                 cmC2[12].set(above | ((c4 &0xffff)<< 16)| (above1<< 8));
+             }
+         }
++#ifdef SCTX
++        if (sc_depth) {
++          const U32 tn=sc_tn[sc_depth]+sc_depth;
++          cmC2[12].set((tn*0x9E3779B1u)^((sc_infld?sc_fn:sc_fld)*0x85ebca6bu)^(sc_infld*0x1234567u)^(c1<<3)^0x51a1u);
++          if (sc_fld) cmC2[12].set((sc_fld*0xc2b2ae35u)^(sc_val*0x27d4eb2fu)^c1^0x51a2u); else cmC2[12].sets();
++          cmC2[12].set((tn*0x165667b1u)^(sc_fi*0x9E3779B1u)^((c4&0xffff)<<8)^0x51a3u);
++        } else { cmC2[12].sets(); cmC2[12].sets(); cmC2[12].sets(); }
++#endif
++#ifdef RCTX
++        {
++          static U8 rc_prevtop = 0;
++          static U32 rc_lw[1<<20], rc_lc[1<<22];
++          auto rc_bk = [](U32 d) -> U32 { U32 b = 1; while (d > 1 && b < 31) { d >>= 1; b++; } return b; };
++          U32 rcw_i = (word0*0x9E3779B1u)>>12, rcc_i = (c4*0x2c1b3c6du)>>10;
++          U32 rc_recw = rc_lw[rcw_i] ? rc_bk(U32(pos) - rc_lw[rcw_i]) : 0, rc_recc = rc_lc[rcc_i] ? rc_bk(U32(pos) - rc_lc[rcc_i]) : 0;
++          rc_lw[rcw_i] = U32(pos); rc_lc[rcc_i] = U32(pos);
++          static U32 rc_wc1 = 0, rc_wc2 = 0; wcls::update(word1, U32(pos), rc_wc1, rc_wc2);
++          const U32 rcf[RC_NF] = {
++            U32(c4&0xff), U32((c4>>8)&0xff), U32((c4>>16)&0xff), U32(c4>>24),
++            buffer[(pos-5)&BMASK], buffer[(pos-6)&BMASK], buffer[(pos-8)&BMASK],
++            word0, word1, word2,
++#ifdef XSCTX
++            xs_title, xs_head,
++#else
++            0, 0,
++#endif
++#ifdef SCTX
++            sc_tn[sc_depth]+sc_depth, sc_infld?sc_fn:sc_fld, U32(sc_fi), U32(sc_depth),
++#else
++            0, 0, 0, 0,
++#endif
++            U32(min(col,63)), U32(above), U32(fc), U32(brcontext), U32(stream4b&0xffff),
++            U32(g_tf_top), U32(g_tf_top2), U32(g_tf_conf), U32(rc_prevtop==(c4&0xff)),
++            U32(g_mlen)*2+(g_mexp==(c4&0xff)), number0, linkword,
++            buffer[(pos-9)&BMASK], buffer[(pos-62)&BMASK], rc_recw, rc_recc, rc_wc1, rc_wc1*64+rc_wc2 };
++          rc_prevtop = (U8)g_tf_top;
++          for (int r=0;r<RC_N;r++) {
++            if (!rc_mask[r]) { cmC2[12].sets(); continue; }
++            U32 hh = (rc_seed[r]+1)*0x9E3779B1u ^ (r*0x7f4a7c15u);
++            for (int k=0;k<RC_NF;k++) if ((rc_mask[r]>>k)&1) { hh ^= (rcf[k]+0x51ed27u*(k+1))*0x2c1b3c6du; hh = (hh<<13|hh>>19)*0x165667b1u; }
++            cmC2[12].set(hh);
++          }
++        }
++#endif
+         // Word/centence. 
+         if (c1==ESCAPE || utf8left || fccontext==CURLYOPENING || fccontext==HTLINK || fc==HTML || htcxt.cxt || fc==SPACE || isPre  ||c1=='&'|| brcontext==LESSTHAN || isMath || col<2 || (worcxt.sBytes(0)>>8)=='\\') {
+             // Disabled when: 
+@@ -4521,7 +4803,7 @@
+     smatch.p();
+     // Order X
+     ordX=0;
+-    if (cmC2[0].cxtMask) ordX=2;
++    if (cmC2[0].cxtMask & ~cmC2[0].gmask) ordX=2; // guest skips must not change the base's order signal (else ordX overflows mxA[4])
+     ordX=ordX+cmC2[0].mix();
+     if (ordX==3) ordX=2; // low max 2
+ 
+@@ -4673,6 +4955,13 @@
+ 
+     x.mxInputs1.add(stretch(lstmpr)); prediction_index--;
+     x.mxInputs2.add(mxA[0].p1());
++#ifdef CELLD
++    for (int i=1;i<10;i++) {
++      const int on = mcell[i][mxA[i].cxt]!=0 || ((++g_mprobe)&31)==0;
++      mact[i]=on; g_mn++; if (!on) g_mskip++;
++      x.mxInputs2.add(on ? mxA[i].p1() : 0);
++    }
++#else
+     x.mxInputs2.add(mxA[1].p1());
+     x.mxInputs2.add(mxA[2].p1());
+     x.mxInputs2.add(mxA[3].p1());
+@@ -4682,6 +4971,7 @@
+     x.mxInputs2.add(mxA[7].p1());
+     x.mxInputs2.add(mxA[8].p1());
+     x.mxInputs2.add(mxA[9].p1());
++#endif
+     x.mxInputs2.add(stretch(lstmpr)/2); prediction_index--;
+     return squash((mxA[10].p1()*7+mxA[11].p1()+4)>>3);
+ }
+@@ -4704,25 +4994,45 @@
+         sscmrate=(x.blpos>14*256*1024);
+         // APM update rate based on input file position
+         rate=6 + (x.blpos>14*256*1024) + (x.blpos>28*512*1024);
++#ifdef DETCHK
++        if ((x.blpos&1023)==0) {
++          U32 h=0;
++          for (int m=0;m<18;m++) { const U8 *q=(const U8*)&cmC2[m].gc[0][0]; for (int b=0;b<(int)(sizeof(cmC2[m].gc)*4);b++) h=h*31+q[b]; h=h*31+cmC2[m].cn; }
++          U32 hw=0; for (int k=0;k<x.mxInputs1.ncount+8;k++) hw=hw*31+(U16)x.mxInputs1.n[k];
++          fprintf(stderr,"\nDET %d %08x %08x %d %d %d\n",x.blpos,h,hw,pr,g_cls,x.mxInputs1.ncount);
++        }
++#endif
+     }
+ 
+     x.bpos=(x.bpos+1)&7;
+     x.bposshift=7-x.bpos;
+     x.c0shift_bpos=(x.c0<<1)^(256>>(x.bposshift));
+ 
++#ifdef CELLD
++    { const int dir=x.y?1:-1; const short *w10=&mxA[10].wx[mxA[10].cxt*mxA[10].N];
++      for (int i=1;i<10;i++) if (mact[i]) {
++        const int v=w10[i]*x.mxInputs2.n[i]; U8 &c=mcell[i][mxA[i].cxt];
++        if (v*dir>0) { if (c<15) c++; } else if (c) c--;
++      } }
++#endif
+     mxA[0].update(x.y);
+-    mxA[1].update(x.y);
+-    mxA[2].update(x.y);
+-    mxA[3].update(x.y);
+-    mxA[4].update(x.y);
+-    mxA[5].update(x.y);
+-    mxA[6].update(x.y);
+-    mxA[7].update(x.y);
+-    mxA[8].update(x.y);
+-    mxA[9].update(x.y);
++#ifdef GUEST
++    g_w0=&mxA[0].wx[mxA[0].cxt*mxA[0].N];
++#endif
++    if (MON(1)) mxA[1].update(x.y);
++    if (MON(2)) mxA[2].update(x.y);
++    if (MON(3)) mxA[3].update(x.y);
++    if (MON(4)) mxA[4].update(x.y);
++    if (MON(5)) mxA[5].update(x.y);
++    if (MON(6)) mxA[6].update(x.y);
++    if (MON(7)) mxA[7].update(x.y);
++    if (MON(8)) mxA[8].update(x.y);
++    if (MON(9)) mxA[9].update(x.y);
+     mxA[10].update(x.y);
+     mxA[11].update(x.y);
+-    //printf("mixer 0 predictor count %d\n",x.mxInputs1.ncount);
++#ifdef COUNTDBG
++    { static int once=0; if (x.blpos==5000 && !once) { once=1; fprintf(stderr,"COUNT mx1=%d pred=%u\n",x.mxInputs1.ncount,prediction_index); } }
++#endif
+     x.mxInputs1.ncount=0;
+     //printf("mixer 1 predictor count %d\n",x.mxInputs2.ncount);
+     x.mxInputs2.ncount=0;
+@@ -4811,6 +5121,9 @@
+ 
+ inline void Predictor::update() {
+     update1();
++#ifdef COUNTDBG
++    { static int once=0; if (x.blpos==5000 && !once) { once=1; fprintf(stderr,"PRED=%u num_models=%d\n",prediction_index,num_models); } }
++#endif
+     ResetPredictions();
+ }
+ 
+diff -ruN '--exclude=*.o' a/src/predictor.cpp b/src/predictor.cpp
+--- a/src/predictor.cpp
++++ b/src/predictor.cpp
+@@ -8,6 +8,40 @@
+ #include <cstdarg>
+ #ifdef __F16C__
+ #include <immintrin.h>
++extern int g_tf_top, g_tf_top2, g_tf_conf;
++namespace fxcmv1 { extern unsigned char g_mexp, g_mlen; }
++using fxcmv1::g_mexp; using fxcmv1::g_mlen;
++// FUSE: a final adaptive probability map keyed on the network's confidence bucket, whether its top byte agrees
++// with the match model's expected byte, and what the top byte (and the match byte) say about the next bit.
++// Env FUSE=w (weight of the map's output, e.g. 0.5); off when unset.
++namespace {
++struct FuseApm {
++  float w = -1; int ctx = 0, lo = 0; float fr = 0;
++  std::vector<float> t;
++  FuseApm() { if (const char* e = getenv("FUSE")) w = atof(e);
++    t.resize(8 * 2 * 3 * 3 * 33); for (size_t i = 0; i < t.size(); i++) t[i] = ((int)(i % 33) - 16) / 2.0f; }
++  static float St(float p) { return logf(p / (1 - p)); }
++  static float Sq(float x) { return 1 / (1 + expf(-x)); }
++  float Predict(float p, int bc) {
++    if (w < 0) return p;
++    int bpos = 0; while ((1 << (bpos + 1)) <= bc) bpos++;
++    int prefix = bc ^ (1 << bpos);
++    auto said = [&](int byte) { return (byte >> (8 - bpos)) == prefix ? 1 + ((byte >> (7 - bpos)) & 1) : 0; };
++    int agree = (g_mlen > 0 && g_mexp == (unsigned char)g_tf_top) ? 1 : 0;
++    ctx = (((g_tf_conf & 7) * 2 + agree) * 3 + said(g_tf_top)) * 3 + (g_mlen ? said(g_mexp) : 0);
++    float x = St(std::min(std::max(p, 1e-4f), 1 - 1e-4f)) * 2 + 16; if (x < 0) x = 0; if (x > 31.999f) x = 31.999f;
++    lo = (int)x; fr = x - lo;
++    float q = Sq(t[ctx * 33 + lo] * (1 - fr) + t[ctx * 33 + lo + 1] * fr);
++    return std::min(std::max((1 - w) * p + w * q, 1e-4f), 1 - 1e-4f);
++  }
++  void Update(int bit) {
++    if (w < 0) return;
++    float* a = &t[ctx * 33 + lo];
++    float q = Sq(a[0] * (1 - fr) + a[1] * fr); float g = (bit - q) * 0.02f * 8;
++    a[0] += g * (1 - fr); a[1] += g * fr;
++  }
++} g_fuse;
++}  // namespace
+ #endif
+ 
+ void Fail(const char* fmt, ...) {
+@@ -118,6 +152,24 @@
+ // (131072 positions).
+ const unsigned long long kMaxArticleTokens = 1ULL << 17;
+ 
++#ifdef CANONVOCAB
++// The 205 byte values of the preprocessed enwik9 stream the transformer was trained on, ascending;
++// transformer token k is byte kCanonBytes[k]. The file's own vocabulary also holds the bytes of the
++// block header (its length), which depend on the input size: on a slice, or on a stream a few bytes
++// longer, they shift every index below them and the transformer saw the wrong tokens (and never
++// matched the article separator). Tokens are therefore taken from this fixed table.
++/* ours: the transformer's next-byte view, read by the fxcm context generator (RCTX) */
++/* ours: transformer cache. TFCACHE_W=path records the 205-token rows per byte; TFCACHE_R=path replays
++   them instead of running the transformer (bit-identical: the rows are the float16 values used downstream) */
++static FILE* g_tfc_r = nullptr; static FILE* g_tfc_w = nullptr; static bool g_tfc_init = false;
++static void TfcInit() {
++  if (g_tfc_init) return; g_tfc_init = true;
++  if (const char* r = getenv("TFCACHE_R")) { g_tfc_r = fopen(r, "rb"); if (!g_tfc_r) { fprintf(stderr, "TFCACHE_R open failed\n"); exit(2); } }
++  if (const char* w = getenv("TFCACHE_W")) { g_tfc_w = fopen(w, "wb"); if (!g_tfc_w) { fprintf(stderr, "TFCACHE_W open failed\n"); exit(2); } }
++}
++const unsigned char kCanonBytes[205] = {3,5,6,7,9,10,12,24,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,64,74,75,76,77,78,79,80,81,82,83,88,91,92,93,94,95,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,192,193,194,195,196,197,198,199,200,201,202,203,204,205,206,207,208,209,210,211,212,213,214,215,216,217,218,219,220,221,222,223,224,225,226,227,228,229,230,231,232,233,234,235,236,237,238,239,240,241,242,243,244,245,246,247,248,249,250,251,252,253,254,255};
++#endif
++
+ }  // namespace
+ 
+ HalfFileWriter::HalfFileWriter(const std::string& path) : path_(path),
+@@ -223,14 +275,25 @@
+   }
+   if (!options.transformer_weights.empty() && !ppmd_only_ &&
+       !transformer_probs_reader_) {
++#ifdef CANONVOCAB
++    for (int i = 0; i < 256; ++i) canon_index_[i] = -1;
++    for (int k = 0; k < 205; ++k) canon_index_[kCanonBytes[k]] = k;
++    canon_half_.resize(205);
++    canon_probs_.resize(205);
++#else
+     if (vocab_size_ != 205) {
+       Fail("the transformer was trained on the enwik9 vocabulary of 205 "
+           "bytes, but this input has a vocabulary of %u bytes", vocab_size_);
+     }
++#endif
+     transformer_.reset(new fx2::opt::TransformerOpt(
+         options.transformer_weights.c_str(), fx2::opt::AttnKind::KVI8));
+     half_scratch_.resize(vocab_size_);
++#ifdef CANONVOCAB
++    transformer_probs_.resize(vocab_size_ > 205 ? vocab_size_ : 205);
++#else
+     transformer_probs_.resize(vocab_size_);
++#endif
+     print_transformer_loss_ = true;
+     if (!options.save_transformer_probs.empty()) {
+       transformer_probs_writer_.reset(
+@@ -499,6 +562,7 @@
+ 
+   float p = Sigmoid::Logistic(mixer_1_[0].Mix());
+   p = sse_.Predict(p);
++  p = g_fuse.Predict(p, manager_.bit_context_);
+   if (byte_mixer_override >= 0) {
+     return byte_mixer_override;
+   }
+@@ -543,7 +607,96 @@
+ // fresh context), and at the tokens the transformer therefore cannot
+ // predict — the first token of each piece — the ppmd's (float16-rounded)
+ // distribution is passed downstream instead.
++#ifdef CANONVOCAB
++// the compressor's own messages for the network's added input tables (train/feat.c, same arithmetic):
++// match model's expected next token over the whole stream, match length bucket, the current line's
++// first token, the article title's hash. Sees every token, fed or not.
++namespace {
++struct MsgTracker {
++  std::vector<uint8_t> t; std::vector<uint32_t> tab;
++  long ptr = 0, len = 0; int line = 205, title = 0, intitle = 1; uint32_t th = 0;
++  uint32_t update(int x, bool start) {
++    if (tab.empty()) tab.assign(1u << 24, 0);
++    long g = (long)t.size(); t.push_back((uint8_t)x);
++    if (start) { intitle = 1; th = 0; line = 205; }
++    if (intitle) { if (x == 5) { intitle = 0; title = (th * 2654435761u) >> 26; } else th = th * 31 + x + 1; }
++    if (x == 5) line = 205; else if (line == 205) line = x;
++    if (ptr && t[ptr] == x) { ptr++; len++; } else { ptr = 0; len = 0; }
++    if (g >= 6) {
++      uint32_t h = 0; for (int k = 0; k < 7; k++) h = (h + t[g - k] + 1) * 0x2f0b3c6du; h >>= 32 - 24;
++      if (!ptr && tab[h]) { ptr = tab[h]; len = 1; }
++      tab[h] = (uint32_t)(g + 1);
++    }
++    if (ptr > g) { ptr = 0; len = 0; }
++    int e = ptr ? t[ptr] : 205;
++    int lb = len == 0 ? 0 : len < 8 ? 1 : len < 12 ? 2 : len < 16 ? 3 : len < 24 ? 4 : len < 32 ? 5 : len < 64 ? 6 : 7;
++    return (uint32_t)e | (uint32_t)lb << 8 | (uint32_t)line << 11 | (uint32_t)(intitle ? 63 : title) << 19;
++  }
++} g_msg;
++bool g_msg_start = true;
++}  // namespace
++#endif
++
+ void Predictor::TransformerByteUpdate() {
++#ifdef CANONVOCAB
++  {
++    const std::valarray<float>& p = byte_model_->BytePredict();
++    float sum = 0;
++    for (int k = 0; k < 205; ++k) sum += p[kCanonBytes[k]];
++    for (int k = 0; k < 205; ++k) canon_probs_[k] = sum > 0 ? p[kCanonBytes[k]] / sum : 1.0f / 205;
++    FloatsToHalves(canon_probs_.data(), canon_half_.data(), 205);
++    TfcInit();
++    int token = g_tfc_r ? -1 : canon_index_[manager_.bit_context_];
++    bool fed = false;
++    if (g_tfc_r) {
++      if (fread(canon_half_.data(), 2, 205, g_tfc_r) != 205) { fprintf(stderr, "TFCACHE_R short read\n"); exit(2); }
++    } else if (token >= 0) {
++      memmove(separator_window_, separator_window_ + 1, sizeof(separator_window_) - 1);
++      separator_window_[sizeof(separator_window_) - 1] = (unsigned char)token;
++      ++article_tokens_;
++      bool last_of_piece =
++          memcmp(separator_window_, kArticleSeparator, sizeof(kArticleSeparator)) == 0 ||
++          article_tokens_ >= kMaxArticleTokens;
++      bool sep_end = memcmp(separator_window_, kArticleSeparator, sizeof(kArticleSeparator)) == 0;
++      if (transformer_->has_extra()) transformer_->set_message(g_msg.update(token, g_msg_start));
++      g_msg_start = sep_end;
++      if (last_of_piece) {
++        article_tokens_ = 0;
++      } else {
++        if (article_tokens_ == 1) transformer_->begin_article();
++        transformer_->step((uint8_t)token, canon_half_.data(), transformer_probs_.data());
++        fed = true;
++      }
++    }
++    // the next byte's distribution over the file's vocabulary: the transformer's where it has one
++    // (float16-rounded, as in training), else the ppmd's; bytes outside the table get the ppmd's
++    if (fed) FloatsToHalves(transformer_probs_.data(), canon_half_.data(), 205);
++    if (g_tfc_w) fwrite(canon_half_.data(), 2, 205, g_tfc_w);
++    HalvesToFloats(canon_half_.data(), canon_probs_.data(), 205);
++    {
++      int b1 = 0, b2 = 1;
++      if (canon_probs_[b2] > canon_probs_[b1]) { b1 = 1; b2 = 0; }
++      for (int k = 2; k < 205; ++k) {
++        if (canon_probs_[k] > canon_probs_[b1]) { b2 = b1; b1 = k; }
++        else if (canon_probs_[k] > canon_probs_[b2]) b2 = k;
++      }
++      g_tf_top = kCanonBytes[b1]; g_tf_top2 = kCanonBytes[b2];
++      const float q = canon_probs_[b1];
++      g_tf_conf = q > 0.99f ? 7 : q > 0.95f ? 6 : q > 0.85f ? 5 : q > 0.7f ? 4 : q > 0.5f ? 3 : q > 0.3f ? 2 : q > 0.15f ? 1 : 0;
++    }
++    for (unsigned int i = 0; i < vocab_size_; ++i) {
++      int k = canon_index_[vocab_bytes_[i]];
++      probs_scratch_[i] = k >= 0 ? canon_probs_[k] : 1e-6f;
++    }
++    FloatsToHalves(probs_scratch_.data(), half_scratch_.data(), vocab_size_);
++    if (transformer_probs_writer_) transformer_probs_writer_->WriteHalves(canon_half_.data(), 205);  // rows over the 205 tokens
++    for (unsigned int i = 0; i < vocab_size_; ++i) {
++      if (!(probs_scratch_[i] >= 1e-6f)) probs_scratch_[i] = 1e-6f;
++    }
++    if (byte_mixer_) byte_mixer_->SetProbs(probs_scratch_.data());
++    return;
++  }
++#endif
+   const std::valarray<float>& p = byte_model_->BytePredict();
+   for (unsigned int i = 0; i < vocab_size_; ++i) {
+     probs_scratch_[i] = p[vocab_bytes_[i]];
+@@ -664,6 +817,7 @@
+   }
+ 
+   sse_.Perceive(bit);
++  g_fuse.Update(bit);
+ 
+   bool byte_update = false;
+   if (manager_.bit_context_ >= 128) byte_update = true;
+diff -ruN '--exclude=*.o' a/src/predictor.h b/src/predictor.h
+--- a/src/predictor.h
++++ b/src/predictor.h
+@@ -178,6 +178,11 @@
+   int byte_to_index_[256];
+   std::vector<uint16_t> half_scratch_;   // float16-rounded distributions
+   std::vector<float> transformer_probs_; // the transformer's output row
++#ifdef CANONVOCAB
++  int canon_index_[256];                 // byte -> transformer token (enwik9's 205 bytes), -1 if none
++  std::vector<uint16_t> canon_half_;     // ppmd prior over the transformer's tokens, float16
++  std::vector<float> canon_probs_;       // ppmd prior as floats (for unpredictable positions)
++#endif
+   // Vocabulary indices of the last 15 processed bytes; an article ends
+   // exactly where this window matches the encoded article separator.
+   unsigned char separator_window_[15];
+diff -ruN '--exclude=*.o' a/src/runner.cpp b/src/runner.cpp
+--- a/src/runner.cpp
++++ b/src/runner.cpp
+@@ -253,10 +253,12 @@
+           "or -e): it dumps the bytes the compressor feeds the ppmd");
+     }
+   }
++#ifndef DATA_ANYMODE
+   if (!options.save_article_boundaries.empty() && mode != 'e') {
+     UsageError("--save-article-boundaries can only be used with -e: article "
+         "boundaries are specific to the enwik9 preprocessing pipeline");
+   }
++#endif
+   if (options.transformer_only && !transformer_runs) {
+     UsageError("--transformer-only requires a mode that runs the "
+         "transformer: -e, argument-less enwik9 decompression, or -c/-n with "

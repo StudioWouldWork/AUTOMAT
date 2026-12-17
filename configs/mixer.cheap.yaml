@@ -1,0 +1,30 @@
+# Cheap paid open-weight models next to the free ones. Spend is capped by max_usd.
+# Prices are OpenRouter's in late 2026 and change; with `usage: include` OpenRouter reports the
+# real cost of every call, which is what gets recorded. The per-million prices below are a fallback.
+#
+# Rough cost of one full run (32 tasks, every model on every task, no drops): a code reply is
+# about 150 tokens in and 300 out, so about $0.0002 a call at these prices; an image adds a few
+# hundred to about 1,500 input tokens depending on the model. About $0.05 per run in total.
+name: mixer-cheap
+seed: 0
+code: true
+vision: 12
+passes: 1
+runs_dir: ../../data/runs
+cache: ../../data/cache/mixer-replies.jsonl
+max_usd: 0.25
+models:
+  - {name: qwen3.8-27b, model: "qwen/qwen3.8-27b:free", shadow_usd_per_call: 0.0002}
+  - {name: gemma-4-31b, model: "google/gemma-4-31b-it:free", views: [text, image],
+     shadow_usd_per_call: 0.0002}
+  - {name: mistral-small-4, model: "mistralai/mistral-small-2603",
+     usd_per_mtok_in: 0.15, usd_per_mtok_out: 0.60}
+  - {name: llama-4-maverick, model: "meta-llama/llama-4-maverick", views: [text, image],
+     usd_per_mtok_in: 0.19, usd_per_mtok_out: 0.65}
+pools:
+  - {name: all, predictors: ["*"]}
+  - {name: measure, predictors: ["*"], mixer: {min_calls: 1000000}}
+  - name: text-only
+    predictors: [qwen3.8-27b@text, gemma-4-31b@text, mistral-small-4@text, llama-4-maverick@text]
+  - name: sees-images
+    predictors: [gemma-4-31b@image, llama-4-maverick@image]
