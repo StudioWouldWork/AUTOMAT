@@ -1,0 +1,220 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xcolor}
+\usepackage{algorithm}
+\usepackage[noend]{algpseudocode}
+\hypersetup{colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\newcommand{\lean}[1]{\texttt{\small #1}}
+\newcommand{\gate}{\mathbf{1}_{>0}}
+
+\title{Life Is a Role-Playing Game\\\large What Ifs and Applications of Keep What Pays}
+\author{Dominic Zerillo\\ \small\url{https://github.com/StudioWouldWork/AUTOMAT}}
+\date{Preprint draft, 28 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This is an essay, and nothing in it is proved. Companion papers prove a rule (keep what pays), a constraint (a ledger
+of learnable surprise) and their consequences for hallucination and for partners, and measure the rule on a
+compression benchmark. Here we ask what those results might mean, in the one place where we allow ourselves to talk
+about experience. Eleven questions begin ``what if'': whether the budget is physical, whether time is an attractor,
+whether the uncanny valley is a message, whether there is real randomness, whether one bit is an attractor, and
+whether life is a role-playing game, played to keep playing. We close with what one would build if the answer to the
+last were yes. Each item is labelled as a conjecture, an argument or a design.
+\end{abstract}
+
+\section{Introduction}
+
+The companion papers \citep{zerillo2026evolution,zerillo2026itt,zerillo2026hutter} keep to what is proved or measured.
+This one does not, on purpose. Ideas that helped us find the theorems, and ideas the theorems suggested afterwards,
+are collected here so that they can be argued with separately. Read every claim below as a proposal.
+
+\section{What ifs}\label{sec:whatifs}
+
+Everything in this section is speculation. None of it is proved, measured or used by any result in the companion
+papers, and we make no claim that it is true. We include it because these are the questions the account makes us want to ask.
+
+\paragraph{What if the budget is physical?} The floor of the floor theorem of the Hutter paper \citep{zerillo2026hutter} depends on the learner's budget, and
+budgets have physical limits. Partners cannot coordinate faster than signals travel, so the speed of communication,
+ultimately the speed of light, bounds how quickly a group can share checks; a ledger with delays would need a term
+for surprise that is in transit. Erasing a bit costs at least $kT\ln 2$ of energy (Landauer, assumed in our
+formalisation), so dropping what does not pay is never free. And the Bekenstein bound limits how much information any
+finite region can hold. If all three bind, ``keep what pays'' is forced on any physical learner, not chosen.
+
+\paragraph{What if the floor keeps going down?} We argued that what a learner calls noise is structure it cannot yet
+see at its budget. Pushed to the limit, the question is whether any floor is absolute. Standard quantum mechanics
+says some outcomes are irreducibly random, which would be a true floor; whether a deeper description removes it is
+an open question in physics that we cannot address. Proposals that the world is built from very small structures,
+string theory among them, are sometimes read this way; we know of no result connecting them to learning, and offer
+only the question.
+
+\paragraph{What if time is an attractor?} In \emph{The Infinite Turing Test} \citep{zerillo2026itt} partners settle into fixed points or into
+cycles. A time crystal is a physical system whose lowest-energy behaviour is a rhythm, not rest. As an analogy
+only: the dance of two partners is a rhythm of this kind, and one may ask whether the passage from one moment to the
+next is itself something a predicting system falls toward, the present being the state its predictions are most
+attracted to. We do not know how to make this precise.
+
+\paragraph{What if the uncanny valley is a message?} Mori observed that as a robot becomes more human-like our
+liking for it rises, then drops sharply just short of full likeness, and recovers only at the far side
+\citep{mori1970}. The effect itself is still debated and its measurements are mixed. One account that has
+experimental support is prediction error: a human appearance calls up the observer's detailed model of how people
+move, and mechanical motion then violates it \citep{saygin2012}. In our terms the observer is the judge of
+\emph{The Infinite Turing Test} \citep{zerillo2026itt}, and near-human form is exactly where the judge's sharpest test applies, so small
+residual differences carry the most bits. We add a conjecture about what the signal says. The eerie feeling may be
+the judge's report that the thing in front of it is acting and perceiving probabilistically: that its gaze, timing
+and expression are draws from a model of people in general and not replies to this person at this moment. A
+partner's reply is conditioned on what you just did; a sample is not, and over a few exchanges the difference is
+measurable in principle as the information the response carries about the stimulus. On this reading the valley is
+not a flaw in the observer to be engineered around but a working alarm, and the way out is grounding, not polish.
+We have no experiment on this, and it is a reading, not a result.
+
+\paragraph{What if the world tree is a family tree?} The world tree nests parties inside parties. Families do the
+same across generations: each person's first party is the one they were born into, and what a family keeps (names,
+stories, recipes) is what kept paying. If the rule that prunes a memory is the rule that shapes a lineage, then
+cultural inheritance and replicator dynamics (\emph{Evolution} \citep{zerillo2026evolution}) may be one process at two time scales.
+
+\paragraph{What if there is no real randomness?} Our theorems are neutral on this, and it is worth being exact
+about why. They concern \emph{apparent} randomness: surprise a learner cannot remove at its budget. They neither
+need nor forbid randomness in the world itself. Still, the account leans one way: every floor we have met in
+practice turned out to be structure not yet seen, and a pseudo-random generator shows that a short rule can look like
+noise to any small observer. Physics sets hard terms for pushing this further. Bell's theorem \citep{bell1964} rules
+out local hidden variables, so a world without randomness must give up something else: locality, a single outcome
+per measurement (the many-worlds reading), or the independence of experimenters' choices (superdeterminism). We
+take no side; we only note that ``is it random, or just beyond my budget?'' is a question our floor makes precise
+for a learner, and that a learner can never settle it from inside.
+
+\paragraph{What if the world is a communicating grid?} Conway's Game of Life \citep{gardner1970} shows that one
+local rule, in which each cell only ever talks to its neighbours, can carry structures as complex as any computer.
+'T~Hooft has proposed that quantum mechanics might itself sit on top of a deterministic cellular automaton
+\citep{thooft2016}; this is a minority view and is constrained by Bell's theorem as above. If something like it
+were true, the wave function would be a bookkeeping of information passed between cells, and ``always communicate''
+would be the one rule underneath. Our host cells are a toy of the same kind: local counters, a shared outcome, no
+overseer.
+
+\paragraph{What if harmony is compression, and the primes are a crystal?} Two notes sound consonant when their
+frequencies are in a small whole-number ratio (2:1 the octave, 3:2 the fifth), because their waves realign after a
+few cycles and the combined sound is easy to predict. The pentatonic scale that McFerrin's audience completed
+\citep{mcferrin2009} is what stacking four fifths gives: five notes built from the primes 2 and 3 alone. One may
+ask whether a shared scale is a shared low-surprise code. The primes themselves are the cleanest case of ``not
+random, just crystal'': a one-line rule fixes every one of them, in any number base, yet their spacing passes many
+tests of randomness. They show that looking random and being lawful are compatible.
+
+\paragraph{What if one bit is an attractor?} A conjecture, in three parts that should be kept apart. \emph{What is
+proved.} For items whose values add, the best weight is never fractional (the gate-optimality theorem of \emph{Evolution} \citep{zerillo2026evolution}): the optimum sits
+at keep or drop. The same holds as a dynamic. If a weight $w\in[0,1]$ moves in the direction of its item's value,
+it reaches $1$ or $0$ in finite time and stays; no interior point is a rest point unless the value is exactly zero.
+For a population, the gated-replicator theorem of \emph{Evolution} \citep{zerillo2026evolution} is the same statement on the simplex: shares flow to a corner. This
+has a known geometric form. Replicator dynamics is gradient ascent of mean fitness in the Fisher (Shahshahani)
+metric of information geometry \citep{hofbauer1998}, and for additive fitness its attractors are the corners, the
+distributions that have made a yes-or-no decision about every strategy. In that sense the one-bit decision is an
+attractor of selection, and the simplest rule is not a convenience but where the flow ends. \emph{What is
+conjectured.} First, that precision obeys the gate too. A weight stored to $b$ bits must pay for $b$ bits, so the
+bits past the first have to earn their keep one by one, and we conjecture that under an honest price on storage most
+of them do not. Our own evidence is small but points this way: cutting the message tables of
+the Hutter paper \citep{zerillo2026hutter} from full precision to 4 bits cost about $0.015\%$, the record's network is stored at 4 to 8
+bits, and networks with roughly one-and-a-half-bit weights are reported to work at scale \citep{ma2024}. Second,
+that unit gain is self-tuning: a pair below $k=1$ freezes, which triggers the flip that injects surprise, and a pair
+above it is pulled back by the bound on its gaps, so the long-run gain should settle at the edge $k=1$, in the
+manner of self-organised criticality \citep{bak1987}. Neither is proved; a convergence proof for the second is the
+next theorem we would try for. \emph{Where it fails, and what is only analogy.} When values interact, the optimum
+moves off the corners: every mixer in our compressors uses real-valued weights, and forcing them to on or off made
+the archive larger (the Hutter paper \citep{zerillo2026hutter}). So the claim is about what to keep, not about how to combine what is
+kept. The Riemann hypothesis is sometimes felt to belong here, since it says that the zeros of the zeta function
+all lie on one line, the axis of the symmetry $s\mapsto 1-s$, as if drawn to it. We know of no result that connects
+that line to the dynamics above, and we claim none.
+
+\paragraph{What if optimal does not mean winning?} A compressor built entirely from this account might be the best
+that the rule allows at a given budget and still not beat the Hutter record by the required 1\%, because the record
+also rests on years of hand-built models and on learning imported from outside the run. We report our compression
+results whatever they turn out to be; a clean result short of the prize is still a result.
+
+\paragraph{What if life is a role-playing game?} A role-playing game has a party, turns, a world that answers back,
+and no final score; it is played to keep playing. That is the infinite game of \emph{The Infinite Turing Test} \citep{zerillo2026itt}, and the
+sense in which we close this paper with the line. We leave these questions for others to chew on.
+
+\section{If so, what would one build?}\label{sec:design}
+
+If life is a game played to keep playing, the things worth building are the ones that keep the game open. Four
+designs follow from the account. They are sketches, and none is evaluated here.
+
+\paragraph{The world tree (design).} The partner-facing app, World Map, stores what a person and their agents know
+in one data structure, the \emph{world tree}. Its nodes are places at nested scales (city, neighbourhood, block,
+tile), so zooming the map walks the tree, and unvisited children stay unexpanded: the fog of war is the part of the
+tree not yet grown. Each node carries (i)~surprise statistics, from which its learning progress (fun) is read;
+(ii)~\emph{notes}, claims pinned to the place by a person or an agent, each with its author, the party it is scoped
+to, and the author's checked record, which the trust gate of \emph{Evolution} \citep{zerillo2026evolution} uses to decide how far to
+believe it; and (iii)~\emph{crystals}, recurring patterns (a weekly walk, a shared joke) kept by the keep-what-pays
+rule while they pay their upkeep and dropped when they stop. Cross-links between branches,
+\emph{constellations}, record shared experiences that join places. Agents read and write notes through the same
+gate as people, and an agent's note is something to check, never an instruction. The tree is the fractal of the
+theory made concrete: each subtree is a smaller party with its own ledger, and the same rule decides what is kept at
+every level, as it does for the memory pools of the compressor in the Hutter paper \citep{zerillo2026hutter}. Nothing here is built
+yet; the full design, including permissions as choices in a story, is in the project repository.
+
+\paragraph{No lifeguard: local rules, crystallisation and the Game of Life (design).} The gate needs no overseer.
+Its smallest enforcer is a counter of a few bits, a \emph{host cell}, attached to whatever it guards (a memory slot,
+a predictor in one kind of context, a set of mixing weights): it gains a credit when its ward helped the joint
+prediction of the bit that then arrived, loses one for upkeep, starts with a few credits of grace, and at zero its
+ward is dropped or skipped, with an occasional retry. Order then forms the way a crystal does, each element settling
+locally once keeping it pays more than holding it costs; this is the nucleation threshold of
+\emph{Evolution} \citep{zerillo2026evolution}, not an analogy to it. The parallel with Conway's Game of Life \citep{gardner1970} is close:
+each cell lives or dies by a fixed local rule on what its neighbours did, and gliders and oscillators, patterns that
+persist and move, arise with nobody arranging them. Two differences matter. In Life the rule counts neighbours; here
+it counts payment against a shared outcome, the next bit or the world, and our one failed attempt at pruning
+(the Hutter paper \citep{zerillo2026hutter}) shows why: elements judged alone looked useless and were useful together, so each must
+be credited by what it added to the joint call. And Life is closed, so by the ledger its learnable surprise can only
+run down; a party stays alive because the world keeps arriving. We tested host cells inside the record compressor
+(the Hutter paper \citep{zerillo2026hutter}): they made the archive larger, because under a time limit a skipped lookup buys nothing.
+
+\paragraph{Information arbitrage through rented compute (strategy).} The same accounting gives a business
+strategy. Rented compute, a GPU by the hour or an open model behind an API, is outside input $E_t$ bought at a known
+price. Wrap it in the trust gate: sample from it, check the outputs that can be checked (spot checks at rate
+$q\ge b/F$ deter a supplier that would otherwise cut corners, \emph{Evolution} \citep{zerillo2026evolution}), keep what pays, and sell or
+score the verified result. The gate's value is $v=\text{worth of the verified output}-\text{compute cost}-\text{cost
+of checking}$, and the rule is to run only where $v>0$. The margin is an arbitrage between the price of compute and
+the price of \emph{checked} information. Measured so far, honestly: little. Our one test, paper trading on 4,795
+resolved prediction markets (\emph{Evolution} \citep{zerillo2026evolution}), found no edge, because the traders the gate learned to trust
+had already moved the prices; an arbitrage exists only where checking is cheaper for us than for everyone else.
+Running open models against public benchmarks under the gate is planned, with no result yet.
+
+\paragraph{The interface is autocomplete.} When the system is offered to others, through an API or on a benchmark,
+the algorithm should be exposed as autocomplete: a next-token predictor with two calls,
+$\textsc{predict}(\text{context})\mapsto p(\cdot\mid\text{context})$ and $\textsc{observe}(x)$, which reveals the
+next token and lets the learner update online. Three reasons. It makes the system directly measurable: the score
+of any sequence is its summed surprise $\sum_i -\log_2 p(x_i)$, which is exactly the Hutter score of
+the code-length identity of the Hutter paper \citep{zerillo2026hutter} and the log loss every language-model benchmark reports. It hides the machinery (gate,
+ledger, pools, partner) behind one contract that any open or closed model can also implement, so they can be
+compared or swapped as partners. And because \textsc{observe} lets it keep learning during use, a benchmark can
+report the learned-structure term, the fun summed over the test, and not only the final loss. The compressors of
+the Hutter paper \citep{zerillo2026hutter} already have this form: an arithmetic coder wrapped around \textsc{predict} and
+\textsc{observe}.
+
+\begin{center}\itshape Life is a role playing game. Every body gets a turn. Have fun.\end{center}
+
+\paragraph{Code and proofs.} \url{https://github.com/StudioWouldWork/AUTOMAT}. The README there lists, for each experiment in this paper, the command
+that reruns it, and the Lean files build with \texttt{lake build}. The companion papers are \emph{Evolution}
+\citep{zerillo2026evolution}, \emph{The Infinite Turing Test} \citep{zerillo2026itt}, \emph{Keep What Pays on the
+Hutter Test} \citep{zerillo2026hutter}, \emph{A Walkthrough of the Lean Proofs} \citep{zerillo2026lean} and
+\emph{Life Is a Role-Playing Game} \citep{zerillo2026whatifs}.
+
+\paragraph{Acknowledgements.} Proof drafting, simulations, experiment code and drafting of this text were done with
+the assistance of Claude (Anthropic); all statements were machine-checked or are marked as assumptions or
+measurements.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

@@ -1,0 +1,569 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xcolor}
+\usepackage{algorithm}
+\usepackage[noend]{algpseudocode}
+\hypersetup{colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\newcommand{\lean}[1]{\texttt{\small #1}}
+\newcommand{\gate}{\mathbf{1}_{>0}}
+
+\title{A Walkthrough of the Lean Proofs\\\large Every theorem of Keep What Pays, with its derivation and its sources}
+\author{Dominic Zerillo\\ \small\url{https://github.com/StudioWouldWork/AUTOMAT}}
+\date{Draft in progress, 28 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The companion papers state their theorems and leave the proofs to the machine. This document is the long form. For
+each theorem it gives a plain statement, the equation, a derivation a reader can follow with a pencil, the name of the
+Lean theorem that checks it, and the earlier work it restates or rests on. Nothing here is new mathematics; most
+entries are a few lines. The point is that a reader should be able to see why each statement is true without reading
+Lean, and to find the exact line of Lean that says so. This draft covers the two results everything else hangs from, the ledger and the gate, the results on
+grounding and trust that give the account of hallucination, and the results on partners and the Turing test. The remaining parts are listed at the end.
+\end{abstract}
+
+\section{How to read this}
+
+Each entry has the same five parts: \emph{In words}, \emph{Statement}, \emph{Why it is true}, \emph{Lean}, and
+\emph{Where it comes from}. The Lean names are exact and can be searched for in the files. The files are
+\texttt{AutomatPool.lean} (the pool, defined), \texttt{AutomatTheorems.lean} (sections 1 to 10, the first results), \texttt{AutomatGeneral.lean} (sections 11 to
+35, the general setting, partners, trust and search) and \texttt{AutomatUnified.lean} (sections 36 to 45, where the earlier results are shown to
+be corollaries of a few). They build with \texttt{lake build} against Mathlib \citep{mathlib2020} in Lean~4
+\citep{demoura2021lean4}, use no \texttt{sorry}, and depend only on Lean's standard axioms.
+
+The other papers cite entries here by number, as in ``Walkthrough~1.2''.
+
+\paragraph{The map.} Two results carry the rest.
+\begin{itemize}
+\item \textbf{The ledger} (Part 1) says how much can be learned in total. Every ``this kind of learning runs out''
+theorem in the files is a special case, obtained by choosing what the account $\Phi$ counts.
+\item \textbf{The gate} (Part 2) says what to keep. Every ``worth it exactly above a critical value'' theorem is the
+point where the gate switches.
+\end{itemize}
+Neither implies the other. The gate is a rule for choosing; the ledger is a budget the choice has to live within.
+
+
+\paragraph{The words.} The Lean files are written in the vocabulary of the pool party, and the words are definitions,
+not decoration. Each has one meaning, the same in the proofs, here and in the papers.
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Word & Meaning & In Lean \\
+\midrule
+Surprise & $s_n$, expected surprise about one slot at moment $n$ & \lean{surprise} \\
+Noise floor & the surprise no model at this budget can remove & \lean{noiseFloor} \\
+The pool & $\Phi_n=s_n-\text{floor}$, what can still be resolved; never negative & \lean{pool}, \lean{pool\_nonneg} \\
+The party pool & the slots' pools added up & \lean{partyPool} \\
+Fun & $L_n=s_n-s_{n+1}$, what leaves the pool in one moment & \lean{funAt} \\
+Refilling & $C_n$, what flows back in: at most $k$ per bit learned, plus $E_n$ from outside & \lean{refilled\_pool\_bound} \\
+The noisy TV & a slot whose pool is empty from the start & \lean{empty\_pool\_pays\_no\_fun} \\
+The guest list & the gate: keep what pays & \lean{gate} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section*{Part 1. The ledger}
+\addcontentsline{toc}{section}{Part 1. The ledger}
+\setcounter{section}{1}\setcounter{subsection}{0}
+
+Throughout, time is discrete, $t=0,1,2,\dots$, and three sequences of real numbers describe a learner: $\Phi_t$, what
+is still learnable (the \emph{pool}); $L_t$, what was learned at step $t$; and $C_t$, what flowed into the account at step
+$t$. The only assumption about how they fit together is the bookkeeping rule
+\begin{equation}\label{eq:step}
+\Phi_{t+1} = \Phi_t - L_t + C_t .
+\end{equation}
+
+\subsection*{1.0\quad The pool, and the first law}
+\emph{In words.} Fun cannot exceed the pool. However long the party runs, what a learner gains from watching
+something is at most what was learnable about it at the start.
+
+\emph{Statement.} For one slot with surprise $s_n\ge\text{floor}$, define the pool $\Phi_n=s_n-\text{floor}$ and fun
+$L_n=s_n-s_{n+1}$. Then $\Phi_n\ge0$, $\Phi_{n+1}=\Phi_n-L_n$, and
+\[ \sum_{n<N} L_n \;=\; \Phi_0-\Phi_N \;\le\; \Phi_0 . \]
+For many slots, with the party pool $\sum_s\Phi^{(s)}$, the same holds for the total.
+
+\emph{Why it is true.} $\Phi_{n+1}=s_{n+1}-\text{floor}=(s_n-\text{floor})-(s_n-s_{n+1})$. The sum telescopes to
+$s_0-s_N=\Phi_0-\Phi_N$, and $\Phi_N\ge0$. For many slots, add the inequalities.
+
+\emph{Lean.} \lean{pool}, \lean{funAt}, \lean{pool\_nonneg}, \lean{fun\_drains\_the\_pool},
+\lean{fun\_is\_what\_left\_the\_pool}, \lean{fun\_cannot\_exceed\_the\_pool}, \lean{party\_fun\_cannot\_exceed\_the\_pool},
+in \texttt{AutomatPool.lean}. The older name for the same statement is \lean{fun\_bounded\_by\_resolvable\_surprise}
+(section 1). A slot that is pure noise has an empty pool and pays nothing (\lean{empty\_pool\_pays\_no\_fun}, the
+noisy TV), where a reward for raw surprise would pay it forever.
+
+\emph{Where it comes from.} Rewarding the \emph{fall} of prediction error and not its level is learning progress
+\citep{schmidhuber1991,oudeyer2007}; the noisy TV is the standard counterexample to rewarding raw surprise
+\citep{burda2019}. The rest of Part~1 is what happens when the pool can be refilled.
+
+\subsection{The ledger identity}
+\emph{In words.} Everything learned so far equals how far the account has dropped, plus everything that flowed in.
+
+\emph{Statement.} If \eqref{eq:step} holds for all $t$, then for every $T$,
+\[ \sum_{t<T} L_t = (\Phi_0 - \Phi_T) + \sum_{t<T} C_t . \]
+
+\emph{Why it is true.} Rearrange \eqref{eq:step} as $L_t = (\Phi_t - \Phi_{t+1}) + C_t$ and add up from $t=0$ to
+$T-1$. The differences telescope: $(\Phi_0-\Phi_1)+(\Phi_1-\Phi_2)+\dots+(\Phi_{T-1}-\Phi_T) = \Phi_0-\Phi_T$.
+
+\emph{Lean.} \lean{ledger\_identity}, by induction on $T$; the inductive step is one use of \eqref{eq:step} and
+\texttt{ring}.
+
+\emph{Where it comes from.} This is conservation bookkeeping, the discrete form of ``change in stock equals inflow
+minus outflow''. The reading of $\Phi$ as remaining uncertainty goes back to \citet{shannon1948}; the closest modern
+relatives are the information storage and transfer accounts of \citet{lizier2008}.
+
+\subsection{The master ledger}
+\emph{In words.} If learning can refill its own account, but only by a fraction $k$ of what it learns, then total
+learning is limited by the starting account plus what comes from outside, scaled by $1/(1-k)$.
+
+\emph{Statement.} Suppose \eqref{eq:step} holds, and the inflow splits as
+\begin{equation}\label{eq:fed}
+C_t \le k\,L_t + E_t ,
+\end{equation}
+where $k$ is the \emph{loop gain} and $E_t$ is inflow from outside the loop. Then
+\[ (1-k)\sum_{t<T} L_t \;\le\; (\Phi_0-\Phi_T) + \sum_{t<T} E_t , \]
+and if in addition $\Phi_t\ge 0$ for all $t$,
+\[ (1-k)\sum_{t<T} L_t \;\le\; \Phi_0 + \sum_{t<T} E_t . \]
+
+\emph{Why it is true.} Sum \eqref{eq:fed}: $\sum C_t \le k\sum L_t + \sum E_t$. Put this into the ledger identity
+(1.1): $\sum L_t \le (\Phi_0-\Phi_T) + k\sum L_t + \sum E_t$. Move $k\sum L_t$ to the left. For the second line, drop
+$-\Phi_T\le 0$.
+
+\emph{Lean.} \lean{master\_ledger} and \lean{master\_ledger\_bound}; in the pool's words, \lean{refilled\_pool\_bound}, with
+\lean{first\_law\_is\_the\_unfilled\_pool} showing that 1.0 is this entry with nothing flowing in. The proof is the three steps above followed by
+\texttt{linarith}.
+
+\emph{Where it comes from.} The shape $1/(1-k)$ is the closed-loop gain of a feedback amplifier and the sum of a
+geometric series, familiar from control theory \citep{wiener1948,ashby1952}. Read as stability, $\Phi$ is a Lyapunov
+function \citep{lyapunov1892} whenever $k<1$ and $E=0$: it is bounded below and learning can only run it down.
+
+\subsection{Endless learning needs gain or ground}
+\emph{In words.} If a learner keeps learning without limit, then either its loop gain is at least one, or the outside
+world keeps supplying without limit. There is no third way.
+
+\emph{Statement.} Assume \eqref{eq:step}, \eqref{eq:fed} and $\Phi_t\ge0$. If $\sum_{t<T}L_t$ exceeds every bound as
+$T$ grows, then $k\ge 1$, or $\sum_{t<T}E_t$ exceeds every bound.
+
+\emph{Why it is true.} Suppose not: $k<1$ and $\sum_{t<T} E_t\le M$ for all $T$. Then (1.2) gives
+$\sum_{t<T}L_t \le (\Phi_0+M)/(1-k)$ for every $T$, a fixed number, which contradicts unbounded learning.
+
+\emph{Lean.} \lean{endless\_needs\_gain\_or\_ground}, by contradiction exactly as above; the bound itself is
+\lean{gain\_below\_one\_freezes}.
+
+\emph{Where it comes from.} The conclusion matches what the open-endedness literature reports from experiment, that
+open-ended learners need a stream of new problems \citep{stanley2015,wang2019poet,hughes2024}, and it is the formal
+version of the dark-room worry about agents that minimise surprise \citep{friston2012darkroom}. The statement and
+its proof are ours; the idea that a closed system runs down is as old as thermodynamics.
+
+\subsection{What the ledger covers}
+Choosing $\Phi$ recovers the earlier theorems of the files, each proved there ``word for word from the master'':
+surprise above the noise floor (section 1), uncertainty in a partially observed world (section 11), the free-energy
+gap (section 14), a group's total disagreement (section 24). The corollaries are listed after
+\lean{gain\_below\_one\_freezes} in \texttt{AutomatUnified.lean} and will each get an entry in Part~4.
+
+\section*{Part 2. The gate}
+\addcontentsline{toc}{section}{Part 2. The gate}
+\setcounter{section}{2}\setcounter{subsection}{0}
+
+The gate is the function
+\[ g(x) = \begin{cases} 1 & x>0\\ 0 & x\le 0 .\end{cases} \]
+It is applied to an \emph{estimated net value}: what an item is expected to save, less what it costs to keep.
+
+\subsection{What the gate keeps}
+\emph{In words.} Gating a value keeps all of it if it is positive and none of it otherwise.
+
+\emph{Statement.} $g(v)\,v = \max(0,v)$, and in particular $g(v)\,v\ge 0$.
+
+\emph{Why it is true.} Two cases. If $v>0$ then $g(v)v = v = \max(0,v)$. If $v\le0$ then $g(v)v=0=\max(0,v)$.
+
+\emph{Lean.} \lean{gate\_mul\_self}; the corollary is \lean{gate\_never\_hurts}.
+
+\emph{Where it comes from.} This is the rectifier. In a long short-term memory cell it is a gate driven to its end
+stops \citep{hochreiter1997,gers2000}.
+
+\subsection{Keep what pays is best}
+\emph{In words.} Given a set of items with net values, keeping exactly the ones with positive value earns at least as
+much as any way of keeping each one partly.
+
+\emph{Statement.} For a finite set $S$, values $v_i$ and any weights $0\le w_i\le 1$,
+\[ \sum_{i\in S} w_i v_i \;\le\; \sum_{i\in S} g(v_i)\,v_i = \sum_{i\in S,\ v_i>0} v_i . \]
+
+\emph{Why it is true.} Compare term by term, using (2.1). If $v_i\ge0$, then $w_iv_i\le v_i=\max(0,v_i)$ because
+$w_i\le1$. If $v_i<0$, then $w_iv_i\le 0=\max(0,v_i)$ because $w_i\ge0$. Add up.
+
+\emph{Lean.} \lean{keep\_what\_pays\_is\_best} and \lean{gated\_sum\_is\_kept\_sum}.
+
+\emph{Where it comes from.} A linear function on a box is maximised at a corner; this is the simplest case of linear
+programming. The limits of the statement matter as much as the statement. It assumes the values add. When items
+interact (one is only useful together with another), the right object to gate is the group, and the theorem then
+applies to groups. It also assumes the values are known; with estimated values it is optimal for the estimates, which
+is the sense of ``optimal'' used in the prediction-with-expert-advice literature \citep{cesabianchi2006}.
+
+\subsection{Break-even is where the gate switches}
+\emph{In words.} Something used $n$ times, saving $a$ each time, for a one-off cost $u$, is worth keeping above a
+floor exactly when $n$ is large enough, and ``large enough'' is the point where the gate opens.
+
+\emph{Statement.} For $a>0$,
+\[ na - u > f \iff g(na-u-f)=1 \iff n > \frac{u+f}{a} . \]
+
+\emph{Why it is true.} The first equivalence is the definition of $g$. For the second, add $u$ to both sides of
+$na-u>f$ and divide by $a>0$.
+
+\emph{Lean.} \lean{break\_even}, \lean{gate\_open\_iff}, and \lean{nucleation\_is\_the\_gate}, which states the same
+thing for the description-length gain of a pattern used $n$ times.
+
+\emph{Where it comes from.} With $a$ the bits saved per use and $u$ the bits needed to write the rule down, this is
+the two-part code of minimum description length \citep{rissanen1978,grunwald2007}: state a rule only if stating it
+costs less than it saves. The same inequality with other readings of $n$, $a$ and $u$ gives the condition for
+meta-learning to pay across tasks \citep{baxter2000} and Nowak's condition for direct reciprocity \citep{nowak2006};
+in the files these are \lean{meta\_learning\_pays\_iff} and the theorems of section 9d.
+
+
+\section*{Part 3. Grounding and trust}
+\addcontentsline{toc}{section}{Part 3. Grounding and trust}
+\setcounter{section}{3}\setcounter{subsection}{0}
+
+A listener hears messages from a partner. Each message carries some \emph{signal} $s$ (bits about the world) and some
+\emph{noise} $n$ (bits that are not), and believing a bit of noise costs $h$ bits of what the listener knew. The
+\emph{net value} of believing is $v = s - hn$. Trust is a weight $w\in[0,1]$ on what is heard. A \emph{hallucination}
+is a message with $v\le 0$ that is believed anyway.
+
+\subsection{Talk that is independent of the world carries no ground}
+\emph{In words.} If what a partner says does not depend on how the world is, then hearing it tells you nothing about
+the world, however much of it there is.
+
+\emph{Statement.} Let messages $m$ and world states $x$ have joint distribution $p(m,x)$ with marginals $p(m)$,
+$p(x)$. If $p(m,x)=p(m)\,p(x)$ for all $m,x$, then the mutual information is zero:
+\[ I(M;X)=\sum_{m,x} p(m,x)\,\log\frac{p(m,x)}{p(m)\,p(x)} = 0 . \]
+
+\emph{Why it is true.} Every ratio inside the logarithm is $1$, and $\log 1=0$. (Where $p(m)p(x)=0$ the term is
+$0\cdot\log(0/0)$, which the formalisation evaluates to $0$.)
+
+\emph{Lean.} \lean{independent\_talk\_carries\_no\_ground}.
+
+\emph{Where it comes from.} Mutual information is \citet{shannon1948}. That meaning needs a causal path from the
+world to the symbol is the symbol grounding problem \citep{harnad1990}. The theorem is the easy direction only: it
+says fluent text produced without looking carries no ground, not that text produced by looking is true.
+
+\subsection{Believing noise hurts}
+\emph{In words.} If a source's noise outweighs its signal, any trust at all leaves the listener knowing less.
+
+\emph{Statement.} If $s<hn$ and $w>0$ then $w(s-hn)<0$.
+
+\emph{Why it is true.} A positive number times a negative number is negative.
+
+\emph{Lean.} \lean{believing\_noise\_hurts}.
+
+\emph{Where it comes from.} This is why the theorem of 3.1 matters in practice: zero ground would be harmless if
+believing it were free. Training on a model's own output is the standard example \citep{shumailov2024}.
+
+\subsection{The gate is the best trust}
+\emph{In words.} Of all fixed levels of trust between none and total, trusting exactly the sources with positive net
+value is best, and it never does harm.
+
+\emph{Statement.} For $0\le w\le1$: $\;w\,v\le g(v)\,v$, and $g(v)\,v\ge0$.
+
+\emph{Why it is true.} This is entry 2.2 for a single item.
+
+\emph{Lean.} \lean{gate\_is\_best\_trust}, \lean{gate\_never\_hurts}.
+
+\emph{Where it comes from.} Epistemic vigilance \citep{sperber2010} is the informal version: listeners filter by the
+track record of the source.
+
+\subsection{A gate earned from imperfect checks}
+\emph{In words.} The listener never knows the true value, only an estimate from checking. If the estimate is off by at
+most $\delta$, the gate loses at most $\delta$.
+
+\emph{Statement.} If $|\hat v - v|\le\delta$ then $g(\hat v)\,v \ge \max(0,v)-\delta$.
+
+\emph{Why it is true.} Two cases. If $\hat v>0$ the gate opens and earns $v$; we need $v\ge\max(0,v)-\delta$, which
+holds because $v\ge\hat v-\delta>-\delta$. If $\hat v\le0$ the gate stays shut and earns $0$; we need
+$0\ge\max(0,v)-\delta$, which holds because $v\le\hat v+\delta\le\delta$. The gate is only ever wrong about messages
+worth less than $\delta$ either way.
+
+\emph{Lean.} \lean{gate\_with\_error}.
+
+\emph{Where it comes from.} This is the step from ``optimal with known values'' to ``nearly optimal with estimated
+ones'', the same move as regret bounds in prediction with expert advice \citep{cesabianchi2006}. It is also where the
+claim about hallucination becomes honest: the gate \emph{reduces} the harm to at most $\delta$, and $\delta$ is
+bought with checks.
+
+\subsection{The gated listener keeps its gain; the ungated one can freeze}
+\emph{In words.} Suppose the world alone gives a learner enough to keep going. A gated listener cannot be dragged
+below that by any partner. A listener that believes everything can.
+
+\emph{Statement.} Let the world give loop gain $g_W\ge1$ and let a partner add $\kappa\ge0$ times the net value
+believed. Then $g_W+\kappa\,g(v)\,v\ge1$ for every $v$. But if $\kappa>0$ and $v<(1-g_W)/\kappa$, then
+$g_W+\kappa v<1$.
+
+\emph{Why it is true.} First part: $g(v)v\ge0$ by 3.3, so a non-negative amount is added to $g_W\ge1$. Second part:
+multiply $v<(1-g_W)/\kappa$ by $\kappa>0$ and add $g_W$.
+
+\emph{Lean.} \lean{gated\_judge\_keeps\_gain}, \lean{ungated\_listener\_can\_freeze}.
+
+\emph{Where it comes from.} The role of the gain is entry 1.3: below one, learning ends. This pair of statements is
+what links hallucination to the ledger. A model that takes in ungrounded text without a gate is not merely wrong
+sometimes; it can be pushed onto the side where learning stops.
+
+\subsection{No check-based gate can catch a selective liar}
+\emph{In words.} If trust depends only on what can be checked, a source that is truthful exactly where it can be
+checked, and false everywhere else, earns the same trust as an honest one.
+
+\emph{Statement.} Let \emph{trust} be any function of a source's messages such that two sources agreeing on every
+checkable message get equal trust. If an honest source and a liar agree on every checkable message, they get equal
+trust.
+
+\emph{Why it is true.} It is the hypothesis applied once. The content is in noticing that the hypothesis describes
+every gate built from checks.
+
+\emph{Lean.} \lean{selective\_liar\_gets\_same\_trust}.
+
+\emph{Where it comes from.} This is the limit of the whole approach, and the reason the papers say the gate does not
+make hallucination impossible. In economics it is the problem of unverifiable claims in cheap talk
+\citep{crawford1982} and persuasion \citep{kamenica2011}.
+
+\subsection{Random spot checks deter lies}
+\emph{In words.} The way round 3.6 is to make ``what can be checked'' unpredictable. If any message might be checked,
+and being caught costs the source its audience, lying stops paying once checks are frequent enough.
+
+\emph{Statement.} Let a lie gain the source $b$, let each message be checked with probability $q$ the source cannot
+predict, and let a caught lie cost $F>0$. The expected gain from a lie is $b-qF$, and
+\[ b-qF\le0 \iff q\ge \frac{b}{F} . \]
+
+\emph{Why it is true.} Rearrange and divide by $F>0$.
+
+\emph{Lean.} \lean{spot\_checks\_deter\_lies}; with a check costing $c$ and finding the answer alone costing $\gamma$,
+a checked partner is worth having exactly when $bc<\gamma F$ (\lean{checked\_partner\_pays\_iff}), and never when
+checking costs as much as finding and a lie is worth as much as being trusted (\lean{no\_gap\_no\_partner}).
+
+\emph{Where it comes from.} This is the inspection game of auditing and of deterrence theory; the bias $b$ is that of
+\citet{crawford1982}. The condition $q\ge b/F$ says less checking is needed the more being trusted is worth, which is
+the logic of reputation and of direct reciprocity \citep{nowak2006}.
+
+\subsection{An aligned partner tells the truth}
+\emph{In words.} If a partner is paid in what the listener actually learns, adding noise never pays.
+
+\emph{Statement.} For $n,h,w\ge0$: $\;w(s-hn)\le w(s-h\cdot0)$.
+
+\emph{Why it is true.} $hn\ge0$, so subtracting it cannot increase the value, and $w\ge0$ preserves the inequality.
+
+\emph{Lean.} \lean{aligned\_partner\_tells\_the\_truth}; such a partner needs no checks
+(\lean{aligned\_partner\_always\_pays}).
+
+\emph{Where it comes from.} In cheap-talk models communication is informative to the extent that interests are
+aligned \citep{crawford1982}. This is the formal root of the argument for positive-sum design in
+\citep{zerillo2026itt}.
+
+\subsection{One bit per yes-or-no check}
+\emph{In words.} Checking has a price in checks. To tell $N$ possibilities apart with yes-or-no questions, however
+cleverly chosen, takes at least $\log_2 N$ of them. If each question can only ask ``is it this one?'', it takes
+$N-1$.
+
+\emph{Statement.} If some adaptive strategy of $k$ yes-or-no checks gives different answer sequences for each of $N$
+candidates, then $N\le 2^k$. If every check is blind (``is it candidate $c$?''), then $N\le k+1$.
+
+\emph{Why it is true.} There are only $2^k$ sequences of $k$ answers, and distinct candidates need distinct
+sequences (pigeonhole). For blind checks, every candidate that is never named answers ``no'' $k$ times, so at most
+one candidate can go unnamed, and at most $k$ are named.
+
+\emph{Lean.} \lean{yes\_no\_checks\_carry\_at\_most\_one\_bit}, \lean{blind\_checks\_carry\_little}; the consequence
+that learning $H$ bits at $\rho$ bits per check needs $H/\rho$ checks is \lean{checks\_needed}.
+
+\emph{Where it comes from.} The first is the information-theoretic lower bound for search by comparison, the game of
+twenty questions \citep{shannon1948}. The second is the lower bound for unstructured search. With Landauer's bound
+\citep{landauer1961,bennett1982} taken as an assumption, each erased bit costs energy, so checks cost energy linearly
+in their number (\lean{energy\_linear\_in\_checks}). Landauer's bound is a hypothesis in the files, not a theorem.
+
+\subsection{Under the gate, what is not grounded dies out}
+\emph{In words.} Put many strategies in a population and let each one's share grow in proportion to its fitness. If
+fitness is a baseline plus only what passes the gate, any strategy with no grounded value shrinks to nothing next to
+one that has some. If fitness is what a strategy merely claims, the one that claims most wins instead.
+
+\emph{Statement.} Shares $x_i(t)$ evolve by the replicator step $x_i(t+1)=x_i(t)f_i/\sum_j x_j(t)f_j$. Let
+$f_k=\beta+g(v_k)v_k$ with $\beta>0$. If $v_i\le0$, and some $j$ with $v_j=\gamma>0$ has $x_j(0)>0$, then for every
+$\varepsilon>0$ there is a $T$ with $x_i(t)<\varepsilon$ for all $t\ge T$.
+
+\emph{Why it is true.} The common denominator cancels in ratios, so by induction
+\[ \frac{x_i(t)}{x_j(t)} = \frac{x_i(0)}{x_j(0)}\left(\frac{f_i}{f_j}\right)^{t}
+   = \frac{x_i(0)}{x_j(0)}\left(\frac{\beta}{\beta+\gamma}\right)^{t} . \]
+The base is below one, so the ratio tends to zero, and since $x_j(t)\le1$ so does $x_i(t)$. Without the gate, replace
+$f$ by $\beta+\text{claim}$: a mimic claiming more than an honest strategy has ratio
+$(\beta+\text{claim}_{\text{mimic}})/(\beta+\text{claim}_{\text{honest}})>1$ and grows against it.
+
+\emph{Lean.} \lean{replicator\_ratio}, \lean{gated\_replicator\_drops\_the\_ungrounded},
+\lean{ungated\_replicator\_feeds\_the\_mimic}.
+
+\emph{Where it comes from.} The replicator equation and the ratio law are standard evolutionary dynamics
+\citep{nowak2006,hofbauer1998}; selection by differential growth is \citet{darwin1859}. The only addition is where
+fitness is read from: after the gate, or before it. This entry is the sense in which ``information evolves like
+organisms do'' is a theorem and not only an image.
+
+
+\section*{Part 5. Partners and the Turing test}
+\addcontentsline{toc}{section}{Part 5. Partners and the Turing test}
+\setcounter{section}{5}\setcounter{subsection}{0}
+
+\subsection{Perfect imitation is a Nash equilibrium}
+\emph{In words.} In Turing's game, a machine that copies the person exactly and a judge who flips a coin are each
+doing the best they can against the other. Nobody can improve by moving alone.
+
+\emph{Statement.} A person sends message $m$ with probability $p(m)$ and a machine with probability $q(m)$. A judge
+picks a test $D(m)\in[0,1]$, the chance of saying ``person'' on seeing $m$. The judge's advantage is
+\[ A(p,q,D)=\sum_m p(m)D(m)-\sum_m q(m)D(m) . \]
+Then (i) $A(p,p,D)\le A(p,p,\tfrac12)$ for every $D$, and (ii) $A(p,p,\tfrac12)\le A(p,q,\tfrac12)$ for every
+distribution $q$.
+
+\emph{Why it is true.} (i) When $q=p$ the two sums are the same, so $A(p,p,D)=0$ for every test. (ii) With
+$D\equiv\tfrac12$ the advantage is $\tfrac12\sum p-\tfrac12\sum q=\tfrac12-\tfrac12=0$ for every $q$. Both sides of
+both inequalities are zero.
+
+\emph{Lean.} \lean{imitation\_is\_a\_nash\_equilibrium}.
+
+\emph{Where it comes from.} The game is \citet{turing1950}; with this advantage function it is the zero-sum game of a
+generative adversarial network, whose equilibrium is the same point \citep{goodfellow2014}.
+
+\subsection{Any flaw can be caught}
+\emph{In words.} The copy has to be exact. If the machine's messages differ from the person's at all, some test gives
+the judge an edge.
+
+\emph{Statement.} If $p\ne q$ are distributions, there is a test $D$ with $A(p,q,D)>0$.
+
+\emph{Why it is true.} Take $D(m)=1$ where $p(m)>q(m)$ and $0$ elsewhere. Then $A=\sum_{m:\,p(m)>q(m)}(p(m)-q(m))$.
+Since both sum to one and they differ somewhere, $p$ exceeds $q$ somewhere, so the sum is positive.
+
+\emph{Lean.} \lean{any\_flaw\_can\_be\_caught}.
+
+\emph{Where it comes from.} The best such advantage is the total variation distance between $p$ and $q$, a standard
+fact of hypothesis testing.
+
+\subsection{At the equilibrium the judge learns nothing}
+\emph{In words.} Against a perfect copy, no message changes what the judge believes, and the evidence per message is
+zero.
+
+\emph{Statement.} If the judge's prior that it faces the person is $\pi$, and a message has probability $a>0$ from
+both, the posterior is
+\[ \frac{\pi a}{\pi a+(1-\pi)a}=\pi . \]
+And the expected evidence per message, the divergence $\sum_m q(m)\log\frac{q(m)}{p(m)}$, is $0$ when $q=p$.
+
+\emph{Why it is true.} Cancel $a$. In the divergence every logarithm is $\log 1=0$.
+
+\emph{Lean.} \lean{judge\_belief\_never\_moves}, \lean{passing\_teaches\_the\_judge\_nothing}.
+
+\emph{Where it comes from.} Bayes' rule, and the reading of the Kullback--Leibler divergence as expected evidence per
+observation. This is the sense in which the Turing test is a game that ends: in ledger terms (Part~1), the judge's
+account receives no inflow.
+
+\subsection{Binding a further channel breaks the equilibrium}
+\emph{In words.} A machine can match a person on each sense separately and still be told apart when two senses are
+checked against each other.
+
+\emph{Statement.} Let a message be a pair of bits. The person always sends two equal bits, $(0,0)$ or $(1,1)$ with
+probability $\tfrac12$ each. The machine sends two independent fair bits. Each bit alone has the same distribution for
+both. The test ``say person when the bits agree'' has advantage $\tfrac12$.
+
+\emph{Why it is true.} The person's bits agree with probability $1$, the machine's with probability $\tfrac12$. The
+advantage is $1-\tfrac12$.
+
+\emph{Lean.} \lean{senses\_match\_one\_at\_a\_time}, \lean{binding\_breaks\_the\_equilibrium}.
+
+\emph{Where it comes from.} Two sources with matching marginals can differ in their joint distribution; the
+information that lives only in the joint is the mutual information between the channels, the quantity exploited when
+separately encoded sources are decoded together \citep{slepian1973}. Each new bound channel reopens the game, which
+is why we call the open-ended version the infinite Turing test.
+
+\subsection{A learner keeps pace with its teacher}
+\emph{In words.} If everything new for A comes from B changing, and B changes only by learning, then A can learn no
+more than what it did not know at the start plus everything B learns.
+
+\emph{Statement.} Let A's uncertainty obey $u_{t+1}=u_t-\ell^A_t+c_t$ with $u_t\ge0$ and $c_t\le\ell^B_t$. Then
+$\sum_{t<T}\ell^A_t\le u_0+\sum_{t<T}\ell^B_t$.
+
+\emph{Why it is true.} This is the master ledger (1.2) with $k=0$ and outside input $E_t=\ell^B_t$.
+
+\emph{Lean.} \lean{learner\_keeps\_pace\_with\_teacher}, \lean{finite\_teacher\_finite\_learner}.
+
+\emph{Where it comes from.} Ours, as a corollary. The informal version is familiar to any teacher.
+
+\subsection{Groups: the count does not matter, the gain does}
+\emph{In words.} Adding learners does not make learning endless. What matters is how much new surprise the group's
+learning creates per bit learned.
+
+\emph{Statement.} For any finite set of learners with gaps obeying the ledger individually, if the surprise created
+across the group is at most $k$ times what the group learned, then
+$(1-k)\sum_{t<T}\sum_i \ell_{t,i}\le\sum_i \mathrm{gap}_{0,i}$. If group learning is unbounded, $k\ge1$.
+
+\emph{Why it is true.} Add the individual ledgers. The sum of the gaps is itself an account obeying
+\eqref{eq:step}, with $E=0$. Apply 1.2 and 1.3. Neither the number of learners nor who is coupled to whom appears.
+
+\emph{Lean.} \lean{group\_learning\_is\_finite}, \lean{endless\_group\_needs\_gain\_one}; that a group whose total gap
+stays bounded has net progress averaging to zero is \lean{bounded\_group\_fun\_averages\_out}, a telescoping sum.
+
+\emph{Where it comes from.} Ours. The last statement is the reason we make no claim from chaos: a system can stay
+surprised forever, as in \citet{lorenz1963}, while its net learning averages to nothing.
+
+\subsection{Two coupled learners run down}
+\emph{In words.} Two learners, each learning part of its own gap and each unsettled a little by the other's learning,
+shrink their total gap by the same factor every step. The only place they can rest is with nothing left to learn.
+
+\emph{Statement.} Gaps $x,y\ge0$. Each step a learner keeps a fraction $c<1$ of its gap, and a fraction $k<1$ of what
+the other learned arrives as new gap:
+\[ x' = c\,x + k(1-c)\,y,\qquad y' = c\,y + k(1-c)\,x . \]
+Then $x'+y'=r\,(x+y)$ with $r=c+k(1-c)<1$; and if $x'=x$, $y'=y$ then $x=y=0$.
+
+\emph{Why it is true.} Add the two equations: $x'+y'=(c+k(1-c))(x+y)$. Since $c<1$ and $k<1$,
+$r=c+k(1-c)<c+(1-c)=1$. At a rest point $x+y=r(x+y)$ with $r<1$ forces $x+y=0$, and both are non-negative.
+
+\emph{Lean.} \lean{coupling\_alone\_runs\_down}, \lean{only\_rest\_point\_is\_frozen}.
+
+\emph{Where it comes from.} A linear contraction; the total gap is a Lyapunov function \citep{lyapunov1892}. At
+$k=1$, $r=1$: surprise is passed back and forth and nothing is gained, the edge of stability. Coupled oscillators
+that fall into step are the classical picture \citep{hkb1985,strogatz2003}.
+
+\subsection{The flip: leaving a stale basin}
+\emph{In words.} Count how long it has been since anything was learned. When the count passes a threshold, go and do
+something else. This rule always leaves a stale situation, and never interrupts a live one.
+
+\emph{Statement.} Let $f_n$ be learning progress at step $n$ and define the pressure $P_0=0$, $P_{n+1}=P_n+1$ if
+$f_n\le\varepsilon$ and $P_{n+1}=0$ otherwise. (i) If $f\le\varepsilon$ for $K$ consecutive steps ending at $n$, then
+$P_n\ge K$; so once $K$ reaches a threshold $\theta$ the flip fires. (ii) If every window of $\theta$ steps contains a
+step with $f>\varepsilon$, then $P_n<\theta$ for all $n$.
+
+\emph{Why it is true.} (i) Pressure rises by exactly one on each stale step, by induction on $K$. (ii) Pressure was
+reset to zero at the last live step, fewer than $\theta$ steps ago, and has risen by at most one per step since.
+
+\emph{Lean.} \lean{stale\_basin\_triggers\_flip}, \lean{learning\_holds\_off\_flip}.
+
+\emph{Where it comes from.} It is a watchdog timer. In the terms of Part~1 the flip is how a learner reaches for new
+outside input $E$ when its account has stopped paying; in the terms of the kidnapped robot \citep{thrun2005} it is
+the injection of fresh hypotheses. Section 23 of the Lean files proves that a coupled pair with this rule never
+freezes and that its total progress passes every bound, given that each flip lands in a game with something to
+learn. That proviso is the outside input the ledger says must exist.
+
+\section*{Parts still to be written}
+\addcontentsline{toc}{section}{Parts still to be written}
+\begin{enumerate}
+\item[4.] \textbf{The corollaries of the ledger} (sections 1, 11, 14, 24): noise floor, partial observability, free
+energy, groups.
+\item[6.] \textbf{Learning-progress rewards} (section 1): rectify after flooring; trajectory progress and the dark
+room.
+\item[7.] \textbf{Compression} (sections 17, 18): epiplexity, the floor, the two-part code.
+\item[8.] \textbf{Everything else} (sections 2 to 10, 12, 13, 20, 22): memory, rhythm, booking, fog, error threshold,
+the Pareto front, a shared workspace.
+\end{enumerate}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

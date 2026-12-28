@@ -18,6 +18,7 @@ enwik8  xz -9e                                                                24
 enwik8  zstd --ultra -22 --long=27                                            25,333,645     123         0         0.78
 enwik9  autocomplete-cm (both laws on, m24)                                  171,359,839     878       997         4.30
 enwik9  ac3 deep end (pay rule, grace, stream gating, 25 pools, m23)         152,150,023   7,726     7,797         7.80
+enwik9  ac5: ac4 + self-formed tree of repeats and stream types (m22)       149,693,011  94,680    95,040         8.98
 (ac4 on enwik9 was stopped at 548 MB read, 83.7 MB written; no full result.)
 
 Changes to fx2-cmix-transformer-v1, 10 MB slice of its preprocessed enwik9, archive bytes
@@ -32,3 +33,7 @@ XSSC      original       870,069   1,506     1,552         5.74
 CELL2     original       879,226   1,791     1,889         5.71
 xs_cv     fixed          822,110   1,882     2,974         5.71
 base_cv   fixed          822,313   (round trip not finished; not a verified result)
+
+fx2-cmix-transformer-v1, full enwik9, built and packed on the same machine:
+  unmodified (83f2603 + -fwrapv)   100,404,064 bytes (compress only)
+  with our additions               101,041,341 bytes (round trip passed; 0.63% worse; about 60 h)

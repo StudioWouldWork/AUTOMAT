@@ -628,6 +628,7 @@ Compressor & enwik8 bytes & enwik9 bytes & enwik9 bits/byte \\
 ac & 20{,}455{,}945 & 171{,}359{,}839 & 1.371\\
 ac3 & 18{,}780{,}637 & 152{,}150{,}023 & 1.217\\
 ac4 & 18{,}240{,}766 & stopped at 55\% & ---\\
+ac5 & --- & 149{,}693{,}011 & 1.198\\
 \texttt{xz -9e} & 24{,}831{,}648 & --- & ---\\
 cmix v21 (published) & 14{,}623{,}723 & --- & ---\\
 Hutter Prize record & --- & 100{,}424{,}672 & 0.803\\
@@ -635,7 +636,7 @@ Hutter Prize record & --- & 100{,}424{,}672 & 0.803\\
 \end{tabular}
 
 \smallskip
-{\small ac3 on enwik9: 2.1\,h each way, 7.8\,GB peak. ac4 on enwik8: 3.2\,h to compress (65\% of the prorated budget), 4.1\,GB peak.}
+{\small ac5 is ac4 plus a suffix tree of repeats and stream types the learner forms itself (no hand-written markup rules); on enwik9 it took 26.3\,h to compress and 26.4\,h to decompress on one core, 9.0\,GB peak, round trip verified. ac3 on enwik9: 2.1\,h each way, 7.8\,GB peak. ac4 on enwik8: 3.2\,h to compress (65\% of the prorated budget), 4.1\,GB peak.}
 \end{center}
 
 Single changes on the first 10\,MB of enwik8 (relative to the version before them): keeping slots by bits saved
@@ -648,7 +649,7 @@ context models already predict; reordering articles by similarity was 0.1\% wors
 permutation; raising the learning rate of models whose loss was still falling did nothing; and the model law,
 applied pool by pool, dropped 16 of 25 pools and made the result 1.3\% \emph{worse}. The last failure is the
 additivity assumption of Theorem~\ref{thm:mdl} breaking: each pool looked redundant given the others, but together
-they paid, so the gate must judge groups when savings interact. We remain about 52\% above the record and have
+they paid, so the gate must judge groups when savings interact. Our best own learner, ac5, remains about 49\% above the record and have
 not entered.
 
 \paragraph{On the record's own code.} We then built the record holder's program (fx2-cmix-transformer, GPL-3) and
@@ -677,7 +678,23 @@ network. A longer run with a decaying step size reached $0.20\%$ there ($873{,}6
 adding the contexts found by the search $0.23\%$ ($873{,}385$), at unchanged memory (5.9\,GB) and time within
 measurement noise. Letting the final mixer use the network's confidence did not help on that build. Stored at 4
 bits the tables cost about 41\,KB. Net of the tables and code we project about $0.17\%$ on enwik9, a total near
-$100.25$\,MB, below the record's $100.42$\,MB but short of the $99.42$\,MB a new record needs. This does not win the prize, and it is a projection, not a full-file run. A full-file run of this build was 88\% done when this draft was written, with 89.3\,MB written; the stream is far from uniform (its last part is machine-generated town articles that compress several times better than the rest), so no figure should be quoted for it until the archive exists and has been decompressed. That run also exceeded the time limit on our machine, for lack of memory beside other jobs. The published network
+$100.25$\,MB, below the record's $100.42$\,MB but short of the $99.42$\,MB a new record needs. This does not win the prize, and it is a projection, not a full-file run. The full-file run then settled it. On all of enwik9 this build produced a self-extracting archive of
+$97{,}824{,}021$ bytes that decompressed to a file identical to enwik9; with the zipped compressor the contest
+total is $101{,}332{,}175$ bytes as built on our machine, $0.9\%$ \emph{above} the record of $100{,}424{,}672$. The
+projection from the 10\,MB block was therefore wrong in sign. Packing the program with the same executable packer the record used brings the total to $101{,}041{,}341$
+bytes, still $0.61\%$ above the record (the packed archive decompressed to a file identical to enwik9, in 28 hours). The fair comparison is the published program itself, built on the same machine with one compiler flag
+added to pin down a signed overflow in its preprocessor and nothing else changed. On all of enwik9 it gives
+$100{,}404{,}064$ bytes (compression only; we did not decompress it), within $0.02\%$ of the reported record. Our
+build is therefore $637{,}277$ bytes ($0.63\%$) \emph{worse} than the program it started from: $504{,}449$ bytes in
+the compressed text and $132{,}828$ in fixed parts. The loss is uniform: in every tenth of the file our build
+wrote more than the published one, by 50 to 70\,KB per tenth through the articles, and it was never ahead. Two
+cautions about the short-section numbers above follow. First, their baseline was our own binary with the tree
+messages switched off, not the untouched published program, so they measured the messages against a build that
+already carried our retrained weights; those weights were rounded to four bits after training, where the published
+ones were trained to tolerate that rounding. Second, gains measured on short sections did not carry to the full
+file. The honest summary is that our additions to the record's code made it worse, and that the short tests that
+said otherwise were measuring the wrong thing. The run also took 60 hours to
+compress, over the limit, for lack of memory beside other jobs. We claim no improvement on the record. The published network
 took 26 hours on eight GPUs; one trained from the start with these inputs is the experiment this leaves open. While
 building it we found that the published preprocessor relies on signed-integer overflow, so a compiler at
 \texttt{-O3} silently produces a different stream unless built with \texttt{-fwrapv}.

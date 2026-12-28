@@ -99,8 +99,9 @@ table. ac is the `ac.c` in this folder; ac3 and ac4 are its later versions, desc
 | | enwik9 bytes |
 | --- | --- |
 | ac (this folder's `ac.c`, 3.3 GB of tables) | **171,359,839** |
-| ac3 | **152,150,023**, the best measured result, about 52% above the record |
+| ac3 | **152,150,023**, about 52% above the record |
 | ac4 | Not measured: the run was stopped at 55% of the file. Measured on enwik8 only (18,240,766) |
+| ac5 | **149,693,011**, the best measured result (archive 149,678,287 plus zipped source 14,724; 26.3 h to compress, 26.4 h to decompress, 8.98 GB peak) |
 | Record (July 2026) | 100,424,672 |
 | Needed to win | under 99.4 MB |
 
@@ -112,6 +113,7 @@ table. ac is the `ac.c` in this folder; ac3 and ac4 are its later versions, desc
 | `ac3.c` | ac3, the 152 MB result: same build line. Run with `-m 23` for enwik9 |
 | `ac2.c` | The working source that ac3 and ac4 grew from. Its later features (cross-stream pools `XS`, the LSTM, fused inputs) are compile switches, and with them off it gives the same output as `ac3.c`. The earlier ac2 behind the 19,181,035-byte enwik8 row was not kept separately |
 | `ac4.c` | `ac2.c` with the ac4 switches set at the top. Build with `-mavx2 -mfma` added; it needs a CPU with AVX2 |
+| `ac5.c` | ac5: ac4 plus a tree of repeats and stream types that the learner forms itself. Build like ac4, adding `-DTREE -DLSTYPE -DLRATE=8.f`; run with `-m 22`. About 49% above the record |
 | `lstm.h` | The online LSTM that ac4 uses, written from scratch after Byron Knoll's lstm-compress and cmix LSTM |
 | `prep.py` | The reversible transforms that were tried and failed (article reordering, keep-what-pays dictionary) |
 | `harness.py`, `run_local.sh` | Prize-limit checks and the run script |

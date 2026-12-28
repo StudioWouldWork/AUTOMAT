@@ -18,7 +18,7 @@ Every change is a compile switch: `PAYPRI`, `GUEST`, `CELL`, `CELLD`, `XSCTX`, `
 `CANONVOCAB`, and `TFCACHE` (set through the environment), plus the transformer's message inputs and
 the FFT, recency and word-class contexts.
 
-## What we measured: pruning hurt, messages to the network helped a little
+## What we measured: nothing here improves the record code
 
 All numbers are on a 10 MB slice of the preprocessed enwik9, every one an exact round trip. The
 table is in `../results.txt`.
@@ -36,17 +36,16 @@ table is in `../results.txt`.
 
 `RCTX` and `TFCACHE` have no results.
 
-4. **Messages into the transformer helped a little.** The record's network sees only the current
-   article. We gave it four inputs that the context-mixing side already computes: the match model's
-   expected byte, the match length, the kind of line, and a hash of the article title. On a 10 MB
-   block, against 875,402 bytes for the published network, this gave 873,682 bytes (0.20%), and
-   873,385 (0.23%) with the contexts found by search. Both passed an exact round trip in a fresh
-   process. Feeding the network's confidence to the final mixer made things worse and was dropped.
-   **No full-file figure yet.** A full enwik9 run of this build was in progress at the time of
-   writing. Partial output has pointed in both directions, because the file is far from uniform
-   (its last part compresses several times better than the rest). We quote no full-file size until
-   the archive exists and decompresses exactly. On this machine the run was also over the contest's
-   time limit.
+4. **Messages into the transformer made the full file worse.** We gave the record's network four
+   inputs that the context-mixing side already computes. Short-section tests looked like gains, but
+   they were measured against the wrong baseline. On full enwik9, built and packed on the same
+   machine:
+   - unmodified program (`83f2603` plus `-fwrapv` only): **100,404,064 bytes** (compression only,
+     within 0.02% of the published record);
+   - with our additions: **101,041,341 bytes**, full round trip verified.
 
-We did not finish a full enwik9 run with any of these changes, so none of them is a claim about the
-prize.
+   So our additions cost **637,277 bytes (0.63%)**, spread evenly across the file. **None of the
+   changes in this folder is an improvement.** The run with our additions also took about 60 hours
+   because of memory pressure, far over the time limit.
+
+The useful finding for others is item 3: build the published preprocessor with `-fwrapv`.

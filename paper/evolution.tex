@@ -1,0 +1,603 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xcolor}
+\usepackage{algorithm}
+\usepackage[noend]{algpseudocode}
+\hypersetup{colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\newcommand{\lean}[1]{\texttt{\small #1}}
+\newcommand{\gate}{\mathbf{1}_{>0}}
+
+\title{Evolution\\\large Keep What Pays: A Machine-Checked Account of How Information Is Selected, Grounded and Kept}
+\author{Dominic Zerillo\\ \small\url{https://github.com/StudioWouldWork/AUTOMAT}}
+\date{Preprint draft, 28 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Information evolves the way organisms do: variants are produced, tested against the world, and kept or dropped. We
+give a small formal account of that selection for learning machines, checked in Lean~4 with Mathlib, and use it to say
+what a hallucination is and what removes it. The account has one rule and one constraint. The rule, \emph{keep what
+pays}, retains an item (a memory, a rule, a symbol, or a message) exactly when its estimated net value is positive; we
+prove it dominates every fractional weighting and that the usual minimum-description-length threshold is its switch
+point. The constraint is a ledger: learning draws down a non-negative account of learnable surprise, replenished by
+feedback with gain $k$ and by outside input $E$, so that $(1-k)\sum_t L_t \le \Phi_0 + \sum_t E_t$. The rule cannot
+supply the constraint, and endless learning requires $k\ge 1$ or unbounded outside input.
+
+A hallucination, in this account, is a statement that was kept without having paid. We prove that talk independent of
+the world carries no grounded information, however fluent it is; that a listener who keeps only what has been checked
+retains its gain while an ungated listener can be driven below break-even; that a selective liar earns the same trust
+as an honest speaker until checks are made at random; that each yes-or-no check carries at most one bit; and that
+under gated replicator dynamics ungrounded strategies die out. This is the symbol grounding problem stated as
+bookkeeping: a symbol is grounded to the extent that something checked it. The gate reduces hallucination and puts a
+price on it; it does not make it impossible, because checks cost bits and energy. We also prove two cautions for
+learning-progress rewards.
+
+All proofs are elementary; the contribution is the structure and its machine-checked statement (more than 200
+theorems, no \texttt{sorry}, standard axioms only). Small experiments are mixed and reported as such: an agent playing
+a Game Boy game from pixels alone outperformed scaffolded versions, keep-or-drop scoring helped KV-cache eviction,
+surprise only weakly predicted audience laughter, and a trust-gated router found no edge in prediction markets.
+Partners, the Turing test and endless learning are treated in a companion paper, \emph{The Infinite Turing Test}.
+\end{abstract}
+
+\section{Introduction}
+
+Information evolves the way organisms do. Variants appear, meet the world, and are kept or dropped, and what
+is kept is what paid for itself. A learning machine is such a population: its memories, rules, symbols and the
+messages it is told are variants, and its training is the selection. Seen this way, a \emph{hallucination} is not a
+strange malfunction. It is a variant that was kept without ever having been tested, a statement that never paid. The
+old name for the same gap is the symbol grounding problem \citep{harnad1990}: a symbol that nothing has checked
+against the world means nothing yet.
+
+Most learning systems are also built to converge. A curious agent that is rewarded for reducing its own
+surprise will, if it succeeds, eventually stop: either the world is learned, or the agent finds a
+corner where nothing happens (the \emph{dark room} of \citet{friston2012darkroom}). We want to know what selection
+rule a learner should use, what budget it runs on, and what it should believe when another party tells it something.
+A companion paper \citep{zerillo2026itt} takes up the further question of partners who keep each other learning.
+
+Our answer is a small theory with a single spine. We prove in Lean~4 \citep{demoura2021lean4} with
+Mathlib \citep{mathlib2020} that:
+\begin{enumerate}
+\item One rule, \emph{keep what pays}, is optimal among fractional weightings, and the MDL nucleation
+threshold, symbol grounding, meta-learning, spot-check deterrence and Nowak's reciprocity condition are
+all instances of its switch point (Section~\ref{sec:root}).
+\item A ledger bounds all learning by initial learnable surprise plus outside input, scaled by the
+loop gain; the rule cannot replace this law; and endless learning needs gain at least one or
+unbounded outside input, for any group size or coupling network (Section~\ref{sec:ledger}).
+\item Learning-progress rewards have two specific failure modes, with the order of operations and the
+measurement unit that avoid them (Section~\ref{sec:lp}).
+\item A trust gate on checked value preserves a listener's gain, check-based gates cannot detect
+selective liars, random spot checks deter them at rate $q\ge b/F$, and gated replicator dynamics
+eliminate ungrounded strategies (Section~\ref{sec:trust}).
+\end{enumerate}
+We also give the agent we currently run as pseudocode (Algorithm~\ref{alg:automat}). Each proof is derived by hand, with
+its sources, in the walkthrough \citep{zerillo2026lean}. Partners and the Turing test \citep{zerillo2026itt}, the
+Hutter compression test \citep{zerillo2026hutter}, and designs and conjectures \citep{zerillo2026whatifs} are in
+companion papers.
+We then report a set of small experiments (Section~\ref{sec:exp}) and list the results that do not
+reduce to the spine and the limits of the whole account (Sections~\ref{sec:outside}--\ref{sec:limits}).
+
+\paragraph{Why ``evolution''.} Evolution by natural selection is the oldest instance of the rule in this paper:
+variants appear, each is tested against the world, and what pays is kept while the rest is let go
+\citep{darwin1859}. It has no overseer and no foresight, and its work is done by removal. Our gate is that step
+written for one learner, and Theorem~\ref{thm:replicator} is the population form: under replicator dynamics with a
+gate, the strategies that do not pay on checked value die out. We use the word for the rule and its dynamics, not
+as a claim about biology; we prove nothing about genes or species. The ledger is the other half, and an image from
+games fits it. In many role-playing games a character that has used up every move can still act, but only by
+\emph{struggling}: each action costs it its own health, until it returns to a place that restores it. Once the
+learnable surprise a learner started with is spent and nothing comes in from outside, further ``learning'' can only
+be drawn from its own reserve, and it ends; what restores it is a return to outside input, the world or a partner,
+the term $E_t$. In reinforcement learning the \emph{return} is accumulated reward; here it is accumulated learning,
+bounded by what the world gives back. Selection without new variation stops for the same reason.
+
+\paragraph{The pool party (metaphors, not claims).} A companion explainer tells the same account as a pool party
+that never ends, and we keep its vocabulary where it helps; each term maps to a defined quantity.
+\begin{center}\small
+\begin{tabular}{@{}p{0.2\linewidth}p{0.72\linewidth}@{}}
+\toprule
+Metaphor & Formal counterpart \\
+\midrule
+The pool & $\Phi_t$: the surprise that can still be resolved, surprise above the floor added up over everything the learner watches (\lean{pool}, \lean{partyPool}) \\
+The party & The world and the partners in it: the source of outside input $E_t$, which refills the pool \\
+Surprise & $s_n=-\log_2 p(o_n\mid b_n)$ (Section~\ref{sec:setting}) \\
+The surprise party & A surprise that resolves: high surprise followed by a model update that removes it \\
+Fun & What leaves the pool: resolved surprise, the fall of surprise above the floor ($L_t$, learning progress; \lean{funAt}) \\
+Static on the TV & The floor: surprise this learner cannot remove at its budget \\
+The guest list & The gate: keep an item while it pays more than its upkeep (Section~\ref{sec:root}) \\
+A guest & One predictor: an observer of one context, betting on the next bit \\
+The host (the stem) & Whoever applies the gate: the single channel every guest's bet passes through (a mixer; a party's trust gate). Each pool has a host, and a host is a guest one level up \\
+Out of moves, return & The pool running dry; refilling by $E_t$ \\
+Learning in the deep end & Learning with no scaffolding: raw observations in, raw actions out, nothing handed over (no map, planner, reader or reward from game memory), with optional partners (Section~\ref{sec:exp}, Algorithm~\ref{alg:automat}) \\
+Walk, don't run & Search by diffusion: small random steps, each kept only if it pays, cover ground as $\sqrt{t}$ and do not overshoot (the Hutter paper \citep{zerillo2026hutter}) \\
+Love & Positive-sum attraction: partners paid in each other's learning, each the other's outside input (the what-ifs paper \citep{zerillo2026whatifs}) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{What is and is not claimed.} Every proof here is short: telescoping sums, Gibbs' inequality,
+case splits and linear inequalities. None is new mathematics, and several restate textbook results.
+The claims are about idealised models. Whether real agents obey these models is an empirical question,
+and our experiments so far support only parts of it. We mark assumptions explicitly; Landauer's principle,
+the Grover lower bound and Shannon's coding theorem enter only as stated hypotheses or citations.
+
+\section{Setting}\label{sec:setting}
+
+\begin{definition}[Surprise, floor, fun]
+An agent's \emph{surprise} at step $n$ is $s_n=-\log_2 p(o_n\mid b_n)$ for observation $o_n$ under belief
+$b_n$ (in a POMDP, the belief state). A \emph{floor} $f_n$ is a lower bound on achievable expected surprise for
+the agent's model class and budget. \emph{Fun} (learning progress) over a span is the decrease of surprise
+above the floor, $\sum_n\big((s_n-f_n)-(s_{n+1}-f_{n+1})\big)$.
+\end{definition}
+
+\begin{definition}[Gate]
+For an estimated net value $v$, the gate is $\gate(v)=1$ if $v>0$ and $0$ otherwise. An item with value $v$
+contributes $\gate(v)\,v=\max(0,v)$ when gated.
+\end{definition}
+
+\begin{definition}[Ledger]
+A ledger is a sequence $\Phi_t\ge 0$ (the \emph{pool}: learnable surprise remaining) with
+$\Phi_{t+1}=\Phi_t-L_t+C_t$, where $L_t$ is learning and $C_t$ is newly created surprise, constrained by
+$C_t\le k\,L_t+E_t$: a fraction $k$ (the \emph{gain}) of learning feeds back as new surprise and $E_t$ comes
+from outside the loop.
+\end{definition}
+
+\paragraph{The loop as a filter.} The cycle behind these definitions (predict, meet the world, pay for the
+surprise, keep what paid) is the cycle of a recursive estimator, and the cleanest way to write it is the Kalman
+filter \citep{kalman1960} in information form. Let $Y$ be the information (inverse covariance) the agent holds
+about a state and $y$ the matching information vector. With dynamics $F$, process noise $Q$, measurement $z$, and
+measurement model $H$ with noise $R$:
+\begin{center}
+\fbox{\begin{minipage}{0.9\linewidth}
+\begin{align*}
+\text{predict:}\quad & Y^{-}=\big(F\,Y^{-1}F^{\top}+Q\big)^{-1}\\
+\text{update:}\quad & Y^{+}=Y^{-}+H^{\top}R^{-1}H,\qquad y^{+}=y^{-}+H^{\top}R^{-1}z
+\end{align*}
+{\small Predict: knowledge decays as the world moves. Update: a measurement adds what it brought.}
+\end{minipage}}
+\end{center}
+In this form the update is addition: new knowledge is old knowledge plus what the measurement brought, and
+independent measurements simply sum, which is the rule ``do not count the same news twice'' used in
+Section~\ref{sec:trust}. The $g$--$h$ filter is the simplest case, a scalar level and rate corrected by fixed
+fractions of the residual: $\hat x\leftarrow \hat x^{-}+g\,(z-\hat x^{-})$,
+$\hat v\leftarrow \hat v^{-}+(h/\Delta t)\,(z-\hat x^{-})$. The ledger of the last definition has the same two
+moves, with $L_t$ what an update removes and $C_t$ what the moving world puts back.
+
+The equation is the shape of the loop and not its content. In Bayes' rule, $p(x\mid z)\propto p(z\mid x)\,p(x)$,
+the prior and the posterior are both inside the agent; the only term that touches the world is the likelihood,
+evaluated at a measurement $z$ that cannot be written down in advance. That is where grounding happens
+\citep{harnad1990}. In Peirce's terms \citep{peirce1931} the measurement is the sign, the world is its object, and
+the update is the interpretant. The Hutter test (the Hutter paper \citep{zerillo2026hutter}) has the same structure: a compressor is
+only code, and the bits it saves on a file it did not write are the world's verdict on that code.
+
+\paragraph{What we assume, and what we change.} The information filter as it is used in robotics
+\citep{thrun2005} assumes linear dynamics, Gaussian noise, and noise levels $Q$ and $R$ that are given. We keep only
+its shape. \emph{Kept:} information adds, and independent measurements sum; independence is a real assumption, and
+Section~\ref{sec:trust} is about what goes wrong when it fails. \emph{Changed:} the noise is not given. What the
+learner calls noise is whatever it cannot yet model, so the floor is estimated and can fall. \emph{A tension worth
+naming:} the filter blends each measurement in by a fraction, and for Gaussian noise that fraction is optimal, while
+Theorem~\ref{thm:gate} says all-or-nothing is optimal. They answer different questions. The gate decides which
+sources and models are in the filter at all; inside it, weighting by precision stands. \emph{Forgetting:} the filter
+forgets at a fixed rate through $Q$; the gate forgets what has stopped paying, which is what the next case needs.
+
+\paragraph{The kidnapped robot.} The filter above fails in one well-known case. A robot that is certain of its
+position and is then carried elsewhere without being told \citep{engelson1992} keeps a large $Y$ and discounts
+every measurement that disagrees, so it never recovers. The standard remedy is to watch the measurement likelihood
+and, when its short-term average falls below its long-term average, inject fresh hypotheses
+\citep{thrun2005}. The quantities of this section give a principled account of that remedy rather than a new one.
+The detector is the surprise itself: a fast average of $s_n$ rising above a slow one is the signal that the world
+moved. Recovery is the gate applied in both directions: beliefs that stop paying lose their place, which removes
+the false certainty, and candidates held back by the break-even count of Theorem~2 are admitted again as soon as
+they pay. In ledger terms a kidnapping is a burst of outside input $E_t$, and an agent that cannot forget cannot
+spend it. Our compressors do exactly this with a fast and a slow average of their own code length and with periodic
+probes of dropped models (the Hutter paper \citep{zerillo2026hutter}). We have no theorem for recovery time and claim none.
+
+\section{The root: keep what pays}\label{sec:root}
+
+\begin{theorem}[Gate optimality; Walkthrough 2.2; \lean{keep\_what\_pays\_is\_best}]\label{thm:gate}
+For any finite set $S$, values $v_i$ and weights $w_i\in[0,1]$,
+$\sum_{i\in S} w_i v_i \le \sum_{i\in S}\gate(v_i)\,v_i$.
+\end{theorem}
+
+\begin{theorem}[The threshold is the gate's switch point; Walkthrough 2.3; \lean{break\_even}, \lean{nucleation\_is\_the\_gate}]
+For $a>0$: $\textit{floor} < n a - u \iff (u+\textit{floor})/a < n$. Equivalently, with MDL gain
+$n\cdot\textit{saved}-\textit{upkeep}$, the gate opens on the gain above the floor exactly when
+$n > (\textit{upkeep}+\textit{floor})/\textit{saved}$.
+\end{theorem}
+
+\begin{corollary}[Instances; re-derived verbatim in Lean]
+The following earlier statements are instances, with $(n,a,u)$ read as indicated: pattern nucleation
+(uses, bits saved, upkeep); cross-task rules and meta-learning ($K>1+\textit{upkeep}/\textit{shared}$);
+symbol grounding (bite rate, casts$\times$bits, upkeep); rule versus context (reuses, per-use cost
+difference, upkeep); spot-check deterrence ($b-qF\le 0 \iff q\ge b/F$, \lean{spot\_checks\_deter\_lies});
+and reciprocity ($w\ge c/b$). The trust gate, the optimality of discovered over hand-picked libraries,
+shortest two-part code, and gated broadcast follow from Theorem~1.
+\end{corollary}
+
+\begin{remark}
+The trust gate applied to a partner's messages and the keep-or-drop rule applied to one's own patterns are
+the same switch (\lean{nucleation\_is\_the\_gate}). With an estimate within $\delta$ of the true value, the
+gate loses at most $\delta$: $\max(0,v)-\delta\le\gate(\hat v)\,v$ (\lean{gate\_with\_error}).
+\end{remark}
+
+\paragraph{In what sense optimal.} It is tempting to call an agent that keeps what pays the optimal online learner.
+What is proved is narrower, and we state it exactly. (i) \emph{Selection given values.} For known net values, no
+weighting of the items in $[0,1]$ beats the gate (Theorem~1), and with values known only to within $\delta$ the gate
+loses at most $\delta$ per item (the remark above). (ii) \emph{Code length.} When savings add across items, keeping
+exactly the items that pay gives the shortest two-part code (the code-length theorem of the Hutter paper \citep{zerillo2026hutter}), and no coder goes below the
+floor of its model class (the floor theorem of the Hutter paper \citep{zerillo2026hutter}). (iii) \emph{Persistence.} The ledger says when learning can
+continue at all (Section~\ref{sec:ledger}). What is not proved: a regret bound against a comparison class when
+values must be estimated online from the same stream, which is the usual meaning of optimal in online learning
+\citep{cesabianchi2006}; and universality in the sense of Solomonoff induction or AIXI \citep{hutter2005}, which are
+optimal over all computable environments and not computable. The additivity in (ii) also fails in practice:
+the Hutter paper \citep{zerillo2026hutter} reports pools that looked useless alone and paid together, and a record compressor that our
+rule did not improve by pruning. So the supported statement is that keep-what-pays is the optimal \emph{selection
+rule} for given values and additive savings, and a necessary accounting for open-ended learning; it is not a claim
+to be the best learner or the best compressor.
+
+\paragraph{In LSTM terms.} Readers who know the long short-term memory cell \citep{hochreiter1997,gers2000} will
+recognise the shape, and the correspondence is close enough to state. The \emph{forget gate} decides what stays in
+the cell: that is keep-or-drop. The \emph{input gate} decides what enters: that is admission of an item that is
+expected to pay. The \emph{cell state} is the kept memory, and the \emph{output gate} decides how much of it is
+exposed to the next layer: that is what a learner shares with a partner. Three differences matter. First, an LSTM
+gate is a learned sigmoid, a soft value in $(0,1)$ fitted by gradient descent for whatever lowers the loss; our gate
+is a rule with a price, keep iff the measured saving exceeds the upkeep, and the code-length theorem of the Hutter paper \citep{zerillo2026hutter} says when that
+rule is optimal rather than leaving it to training. Second, an LSTM has no ledger: nothing in it says where new
+information comes from or what happens when it stops, which is the subject of Section~\ref{sec:ledger}. Third, its
+memory is a fixed-length vector, while ours is a set of addressable items (contexts, pools, a tree), each kept or
+dropped on its own account. The two also compose: our compressor ac4 in the Hutter paper \citep{zerillo2026hutter} contains an LSTM as one
+guest among many, and the mixer weighs its output like every other guest's.
+
+\paragraph{Learning to let go.} The history of that cell makes a point the theorems share. The first LSTM could
+only add to its memory; the forget gate came three years later, in a paper titled \emph{Learning to forget}
+\citep{gers2000}, and the cell did not work on continuing streams without it. Keeping is the easy half of the
+rule. The gate of Theorem~\ref{thm:gate} is optimal only because it drops: any weight left on an item whose value
+is now negative is a loss, however much that item once paid. The same move recurs through the paper. A pair that has mastered its
+game keeps learning only by leaving it (the flip, \emph{The Infinite Turing Test} \citep{zerillo2026itt}); a robot that has been moved must give
+up a belief it was certain of (Section~\ref{sec:setting}); a listener keeps its gain by dropping a partner's
+unchecked message (Section~\ref{sec:trust}); and a machine that is safe to be near must be able to stop
+(the what-ifs paper \citep{zerillo2026whatifs}). We put it as a slogan and not as a theorem: true intelligence is learning to let go.
+
+\section{The ground: the ledger}\label{sec:ledger}
+
+\begin{theorem}[Master ledger, or the refilled pool; Walkthrough 1.2; \lean{master\_ledger\_bound}, \lean{refilled\_pool\_bound}]
+Under the ledger definition with $\Phi_t\ge 0$, for every $T$,
+$(1-k)\sum_{t<T}L_t \le \Phi_0+\sum_{t<T}E_t$.
+\end{theorem}
+
+\begin{theorem}[Endless learning; Walkthrough 1.3; \lean{endless\_needs\_gain\_or\_ground}]
+If $\sum_{t<T}L_t$ is unbounded in $T$, then $k\ge 1$ or $\sum_{t<T}E_t$ is unbounded.
+\end{theorem}
+
+The bound on total learning progress by initial reducible surprise, the uncertainty ledger, learning at
+equilibrium, and the teacher and group bounds of the companion paper \citep{zerillo2026itt} are re-derived
+from Theorem~3 in Lean, statement for statement (27 re-derivations in all, across the masters).
+
+\begin{theorem}[One trunk; \lean{keep\_what\_pays\_into\_the\_ledger}]
+If the gate's kept value is what is learned, $k\le1$, and the ledger holds, then for any weights
+$w_t\in[0,1]$: $(1-k)\sum_t w_t v_t \le (1-k)\sum_t\gate(v_t)v_t\le\Phi_0+\sum_t E_t$.
+\end{theorem}
+
+\begin{proposition}[The rule does not imply the law; \lean{ledger\_needs\_a\_world\_law}]
+There exist $\Phi_t\ge0$ and values $v_t$ with $\gate(v_t)v_t=1$ for all $t$, so that gated learning is
+unbounded. Hence the ledger's constraint linking $\Phi$ to learning is an assumption about the world, not a
+consequence of keep-what-pays.
+\end{proposition}
+
+
+\section{Grounding and trust}\label{sec:trust}
+
+\begin{theorem}[Independent talk; Walkthrough 3.1; \lean{independent\_talk\_carries\_no\_ground}]
+If messages are independent of the world state, their mutual information with it (a KL divergence of the joint
+from the product) is zero.
+\end{theorem}
+
+\begin{theorem}[Gated and ungated listeners; Walkthrough 3.5; \lean{gated\_judge\_keeps\_gain}, \lean{ungated\_listener\_can\_freeze}]
+If the world alone gives gain $g_W\ge1$ and a partner's net value per bit is $v$, a gated listener has gain
+$g_W+k\max(0,v)\ge1$; an ungated listener has gain $g_W+kv<1$ whenever $v<(1-g_W)/k$.
+\end{theorem}
+
+\begin{theorem}[Selective liars and spot checks; Walkthrough 3.6--3.7; \lean{selective\_liar\_gets\_same\_trust}, \lean{spot\_checks\_deter\_lies}, \lean{aligned\_partner\_tells\_the\_truth}]
+Any trust function that depends only on checkable messages assigns equal trust to an honest partner and one that
+agrees with it on every checkable message. If a lie gains the sender $b$, each message is checked independently
+with probability $q$, and detection costs the sender $F>0$, lying does not pay iff $q\ge b/F$. A sender paid in
+the listener's grounded learning never gains by sending noise.
+\end{theorem}
+
+\paragraph{Hallucination.} These three results are an account of what is usually called hallucination in language
+models: fluent output with no support in the world. By the first, text that is independent of the world carries
+zero information about it, however confident or however often repeated, so agreement among models that share a
+source adds nothing. By the second, a listener that keeps only what pays against a checked outcome cannot be made
+worse by such text, while one that keeps everything can be frozen by it. By the third, no trust rule built only on
+what can be checked separates an honest source from one that is right exactly where it is checked, so unchecked
+claims have to be priced rather than believed, and a check rate $q\ge b/F$ makes inventing them unprofitable. The
+remedy this implies is not a better detector of falsehood inside the model; it is a gate at the point of use, where
+a claim is kept only after it has paid against an outside check, and a ledger that records which sources did. This
+reduces and prices hallucination. It does not remove it: where nothing can be checked, the theorems say only that
+nothing is known.
+
+\begin{theorem}[Gated replicator dynamics; Walkthrough 3.10; \lean{gated\_replicator\_drops\_the\_ungrounded}, \lean{ungated\_replicator\_feeds\_the\_mimic}]\label{thm:replicator}
+Under discrete replicator dynamics with fitness $b+\gate(v_i)v_i$, $b>0$, if some strategy with $v_j=g>0$ has
+positive initial share, every strategy with $v_i\le0$ eventually has share below any $\varepsilon>0$. With fitness
+equal to claimed value instead, a mimic claiming more than an honest strategy grows relative to it.
+\end{theorem}
+
+\begin{theorem}[Bits per check; Walkthrough 3.9; \lean{yes\_no\_checks\_carry\_at\_most\_one\_bit}, \lean{blind\_checks\_carry\_little}]
+Any adaptive strategy of $k$ yes/no checks that identifies one of $N$ alternatives has $N\le2^k$; with blind
+membership checks, $N\le k+1$.
+\end{theorem}
+
+\paragraph{Energy (assumed).} If each check erases at least $b$ bits and Landauer's bound holds as a hypothesis,
+energy is at least linear in the number of checks: $(N-1)\,b\,k_BT\ln2$ for blind search, $\lceil\log_2N\rceil\,b\,k_BT\ln2$
+when checks are yes/no and well chosen. No theorem here links $k_BT$ to the surprise floor.
+
+\section{Two failure modes of learning-progress rewards}\label{sec:lp}
+
+\begin{theorem}[Rectification before flooring is farmable; \lean{jitter\_earns\_resolution\_strokes}]
+For the signal that alternates $f, f+1, f, f+1,\dots$, never below its floor $f$, the sum of positive parts
+of its decreases over $2N$ steps equals $N$. Hence rectified learning progress must be computed after the
+floor (or precision weighting) is removed, not before.
+\end{theorem}
+
+\begin{theorem}[Trajectory progress pays for the dark room; \lean{trajectory\_fun\_splits}, \lean{dark\_room\_pays}]
+For any surprise sequence $s_n$ and floor sequence $f_n$,
+$\sum_{n<N}(s_n-s_{n+1})=\sum_{n<N}\big((s_n-f_n)-(s_{n+1}-f_{n+1})\big)+(f_0-f_N)$.
+An agent that learns nothing but moves from a high-floor region to a low-floor one is paid $f_0-f_N$.
+\end{theorem}
+
+Measured per region, on a fixed probe, or as information gain about fixed unknowns, learning progress avoids
+this term; per-region progress is bounded by the summed reducible surprise of the regions visited
+(\lean{fun\_bounded\_by\_regions}).
+
+\section{Experiments}\label{sec:exp}
+
+All experiments are small and several are negative. For each one, the repository README gives the command that
+reruns it and the expected output.
+
+\paragraph{Game playing from pixels (Pok\'emon Red).} An agent with a small JEPA-style world model \citep{balestriero2025lejepa} plays via
+an emulator. In earlier configurations it was given scaffolding (a RAM-derived map, a planner, button macros,
+a text reader). Two flip variants were compared there: a flip that deleted 30\% of learned map structure reduced
+runs reaching the second town from 5/6 to 0/17, consistent with the result that forgetting creates no real
+progress; a flip that retargeted exploration avoided freezing but, with the planner off, never passed the first
+route. In the latest configuration, \emph{learning in the deep end},
+every piece of scaffolding is removed: the agent starts at power-on with randomly initialised networks and receives
+only pixels and button presses; nothing is read from the game's memory except, afterwards, to score the run. Its
+world model and its sense of its own surprise must be learned while it plays. All runs reached Route~1, where the
+scaffolded configurations managed 0--2 of 3; alone, the mean was about 66k steps over 3 seeds. The same runs with a
+partner sending messages, and what became of those messages, are reported in \citep{zerillo2026itt}. These are
+cross-configuration comparisons with 3 seeds, not a controlled ablation.
+
+\paragraph{The agent we run now.} Algorithm~\ref{alg:automat} is the current deep-end agent. A pretrained
+vision-language model (MiniCPM-o~4.5) can press buttons; a small learner (AUTOMAT) learns a world model from pixels
+online. A \emph{ground filter}, driven only by AUTOMAT's own surprise, gates two things: when the pretrained model
+gets control (always every $d$ steps, and continuously after a cry until AUTOMAT's fun recovers) and what it
+remembers (a short note read off the screen at each surprise spike). AUTOMAT's own memory follows the root rule: a
+stored step is replayed in proportion to its realised learning progress (how far its error fell the last time it
+was replayed, the per-item fun of Section~\ref{sec:setting}, so unlearnable noise fades), and when memory is full
+the dullest of a few random steps is dropped rather than the oldest. In ledger terms the pretrained model is
+outside input $E_t$ and the cry is the flip's pressure counter. The run now under way uses $d=1$ (the pretrained
+model presses every step and AUTOMAT learns by watching) and ends only on a gym badge or on finishing the game;
+it has no result yet, so we report the algorithm as design, not as a finding.
+
+\begin{algorithm}[t]
+\caption{AUTOMAT in the deep end, with a pretrained partner behind a ground filter}\label{alg:automat}
+\small
+\begin{algorithmic}[1]
+\Require emulator; pretrained model $\mathcal{M}$; memory size $B$; drive period $d$; help window $W$; notes kept $K$
+\State encoder $E$ (random init), target $\bar E\gets E$, predictor $P$, self-model $S$, slow copy $\bar S\gets S$
+\State memory $\mathcal{D}\gets\emptyset$; notes $N\gets[\,]$; help left $h\gets 0$
+\For{$t=0,1,2,\dots$ until a badge or the Hall of Fame (scored from RAM, never shown to the agent)}
+  \State $x_t\gets$ screen
+  \If{news} \Comment{filter: what to remember}
+    \State $n\gets\mathcal{M}.\textsc{read}(x_t)$; \textbf{if} $n\neq$ none \textbf{then} append $n$ to $N$, keep the last $K$
+  \EndIf
+  \State \textbf{if} cry \textbf{then} $h\gets W$ \Comment{filter: when to get help}
+  \If{$h>0$ \textbf{or} $t \bmod d=0$}
+    \State $a_t\sim\mathcal{M}.\textsc{choose}(x_t,N)$; $h\gets h-1$; \textbf{if} fun has recovered \textbf{then} $h\gets 0$
+  \Else \Comment{curiosity: expected learning progress}
+    \State $a_t\sim\operatorname{softmax}_\tau\big(\operatorname{z}(\bar S(E x_t)-S(E x_t))\big)$, uniform with prob.\ $\epsilon$
+  \EndIf
+  \State $x_{t+1}\gets$ emulator$(a_t)$
+  \State $e_t\gets\lVert P(Ex_t,a_t)-\bar E x_{t+1}\rVert^2$ \Comment{surprise}
+  \State \textbf{if} $|\mathcal{D}|=B$ \textbf{then} drop $\arg\min_{j\in R} p_j$, $R$: 32 random steps \Comment{forget the dullest}
+  \State store $(x_t,a_t,x_{t+1})$ with priority $p\gets\max_j p_j$ and last error $e_t$ \Comment{new steps first}
+  \If{$t\bmod 4=0$}
+    \State sample a batch $J$ with probability $\propto p_j$; minimise prediction error $+$ variance term
+    \Statex \hspace{\algorithmicindent} $+\;(S(Ex_j)[a_j]-e_j)^2$ \Comment{self-model predicts its own surprise}
+    \State $p_j\gets\max(0,\,e_j^{\text{last}}-e_j^{\text{now}})$, $e_j^{\text{last}}\gets e_j^{\text{now}}$ for $j\in J$ \Comment{replay by learning progress}
+    \State EMA updates of $\bar E$ and $\bar S$
+  \EndIf
+  \State fun$_t\gets\max(0,\bar e^{\text{slow}}_t-\bar e^{\text{fast}}_t)$
+  \State cry if smoothed fun $<\tfrac12$ its long-run level for 300 steps; news if $\operatorname{z}(e_t)>3$
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+\paragraph{KV-cache eviction.} On Qwen3-0.6B, 8 documents of up to 2048 tokens, we compared eviction policies at
+equal budgets (bits per token after the cache fills; lower is better):
+
+\begin{center}
+\begin{tabular}{lccccc}
+\toprule
+Budget & recent & H$_2$O & surprise & keep-or-drop & full \\
+\midrule
+128 & 5.220 & 5.179 & 5.140 & \textbf{5.065} & 4.943\\
+256 & 5.095 & 5.031 & 5.003 & \textbf{4.976} & 4.934\\
+512 & 5.007 & 4.968 & \textbf{4.915} & 4.918 & 4.924\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The keep-or-drop score (surprise rank averaged with decayed-use rank) closed 56\% of the gap to the full cache at
+128 slots (H$_2$O 15\%). No policy retained an exact passkey.
+
+\paragraph{Audience laughter.} With Qwen3-0.6B word surprise on 120 StandUp4AI sets and 80 TED talks, plain
+surprise added $+0.012$ [$+0.007$, $+0.018$] cross-validated AUC over baselines (position, length, punctuation,
+recent laughter) on stand-up and $+0.063$ [$+0.040$, $+0.094$] on TED. Three ``resolved surprise'' features added
+nothing, and laugh lines received less help from their setups than other lines. Recent laughter was the strongest
+single cue. This counts against an earlier hypothesis of ours that laughter marks resolved surprise.
+
+\paragraph{Prediction markets (paper trading).} A trust-gated router over traders on 4,795 resolved Manifold
+markets, evaluated walk-forward on 1,762 test markets at mid-life, scored $-0.0004$ [$-0.0038$, $+0.0029$] bits of
+log loss against the market price: no edge. The gate's exploration worked mechanically, but trusted traders had
+already moved prices.
+
+\paragraph{Story memory and compression.} Keeping the episodes that paid off on later text (``dreaming'') was worth
+twice random selection and recovered 60\% of the full-context benefit from 10\% of the words (4 stories $\times$ 3
+splits). Compression results are in the Hutter paper \citep{zerillo2026hutter}.
+
+\section{Related work}\label{sec:related}
+
+\paragraph{Curiosity and learning progress.} Rewarding the reduction of prediction error, or compression
+progress, goes back to \citet{schmidhuber1991,schmidhuber2010}; learning progress measured per region
+is \citet{oudeyer2007}. The noisy-TV failure of raw prediction-error rewards is well known
+\citep{pathak2017,burda2019}. Our Section~\ref{sec:lp} adds an ordering constraint (floor before
+rectification) and an exact decomposition of trajectory-level progress.
+
+\paragraph{Free energy and the dark room.} The free-energy principle \citep{friston2010} and its dark-room
+objection \citep{friston2012darkroom} motivate our ledger. A Lean formalisation of the free-energy bound
+already exists \citep{fep_lean}; we re-prove the bound only as context. Two agents converging on a shared
+generative model is \citet{friston2015duet}; our result is that without outside input such convergence
+is also a freeze.
+
+\paragraph{Compression and MDL.} The keep-or-drop threshold is the two-part MDL trade-off
+\citep{rissanen1978,grunwald2007}; compression as a measure of intelligence is \citet{hutter2005}. The
+closest modern work is epiplexity \citep{finzi2026}, which splits data into structure learnable by a bounded
+observer and time-bounded entropy; our noise floor plays the role of the latter, and our rule is an online,
+per-item version of their optimal program choice. Cross-task nucleation follows \citet{baxter2000}.
+
+\paragraph{Open-endedness.} That open-ended learning needs a stream of new problems is a theme of
+\citet{stanley2015}, POET \citep{wang2019poet} and \citet{hughes2024}. Our endless-game theorem gives a
+minimal quantitative version: gain at least one, or unbounded outside input.
+
+\paragraph{Joint-embedding prediction and collapse.} A model trained only to predict its own embeddings can
+succeed by mapping every input to one point. LeJEPA \citep{balestriero2025lejepa} prevents this with a single
+regulariser that pushes embeddings toward an isotropic Gaussian, which the authors prove minimises worst-case
+downstream risk, and which replaces the stop-gradients and teacher copies used before. Two points of contact with this
+paper. First, collapse is the dark room in representation space, and their fix is a constraint from outside the
+prediction loss, in line with our result that the rule cannot supply the constraint. Second, their optimum is an even
+spread and ours is a corner; these do not conflict, since they shape a representation before its use is known and we
+select within one once value can be estimated. A scaling study of a video model in the same family
+\citep{levjepa2026scaling} reports that fresh data reduces loss more than the same amount of repeated data, with each
+repeat worth less, which is what the ledger predicts for outside input against a closed loop. That model has no
+predictor and so cannot measure surprise by itself.
+
+\paragraph{Cheap talk, vigilance and grounding.} Strategic communication \citep{crawford1982}, persuasion with
+verifiable signals \citep{kamenica2011}, epistemic vigilance \citep{sperber2010} and language games for
+symbol grounding \citep{steels2003} are the background for Section~\ref{sec:trust}. Reciprocity and replicator
+dynamics follow \citet{nowak2006}.
+
+\paragraph{Information dynamics and physics.} Our ledger is close to information storage and transfer
+\citep{lizier2008}, and to the thermodynamics of prediction \citep{still2012}. Landauer's bound
+\citep{landauer1961,bennett1982} and the quantum search lower bound \citep{bbbv1997} appear only as assumptions.
+Shared decoding of separately encoded sources is \citet{slepian1973}.
+
+\paragraph{Wider reading.} Several books and papers shaped the framing without supplying a theorem, and we name them
+so a reader can see where the ideas came from. The statement that information is ``a difference which makes a
+difference'' is Bateson's \citep{bateson1972}, and it is our gate in one line: a difference that changes nothing
+downstream is not kept; his ``pattern which connects'' \citep{bateson1979} is what the pools of
+the Hutter paper \citep{zerillo2026hutter} look for. The entropy of a source and the experiment of predicting printed English are
+Shannon's \citep{shannon1948,shannon1951}; \citet{liu2010} gives a history of how that experiment turned writing
+into a machine's object. Statistical complexity, the least memory a predictor needs, is
+\citet{crutchfield1989}, and it is the formal relative of our kept memory. Self-organisation by a few slow
+variables that enslave the fast ones is Haken's synergetics \citep{haken1977}; Fuller's book of the same name
+\citep{fuller1975} is a geometry of minimal systems and closest packing, which we use only as an image. Complexity
+arising at the edge between order and disorder is told for a general reader by \citet{theise2023}. That every
+animal lives inside the slice of the world its senses admit is \citet{yong2022}; in our terms each has its own
+floor. That what an animal perceives is first of all what its surroundings let it do, their \emph{affordances}, is
+\citet{gibson1979}; a kept item, in our terms, is one that affords a better prediction or action. Synchrony between people, the informal side of \emph{The Infinite Turing Test} \citep{zerillo2026itt}, is surveyed by
+\citet{murphy2026}, and breathing as a rhythm one can train by \citet{nestor2020}. On consciousness we claim
+nothing, but the view that feeling is the experienced side of homeostatic prediction error is argued by
+\citet{solms2021} within the free-energy tradition, and \citet{pollan2026} is a recent survey of the question. The
+ambition of deriving a subject from a few checked statements has its monument in \citet{whitehead1910}; our Lean
+files are a small instance of that habit with a machine doing the checking. Prediction as compression begins with \citet{solomonoff1964}, of which the universal agent of \citet{hutter2005}
+is the decision-making form. Feedback as the common subject of machines and animals is \citet{wiener1948}, and
+\citet{ashby1952} built it: his homeostat, on leaving its safe range, changes its own wiring at random until it
+settles, which is our flip in hardware. The word for the animal's own world, \emph{Umwelt}, that Yong builds on is
+von Uexk\"ull's \citep{uexkull1934}. A system that keeps producing the parts that produce it is the autopoiesis of
+\citet{maturana1980}; our ledger says what such a system must take in to go on. Coupled rhythms that fall into step
+are treated for the general reader by \citet{strogatz2003} and, for coordination between people and limbs, by
+\citet{kelso1995}. We borrow the word \emph{return} from reinforcement learning \citep{sutton2018}. And a rule
+applied to its own keeping, a learner deciding what of its own memory to keep, is a small strange loop in the sense
+of \citet{hofstadter1979}. Selection that acts on groups as well as on their members, and so turns cooperating parts into a new
+individual, is the subject of \citet{michod1999}; it is the biological form of the question our group and party
+results ask, and we prove nothing about it. That a formal system rich enough for arithmetic contains true statements
+it cannot prove is \citet{godel1931}. We use it only as a caution and an image: our theorems are checked inside one
+system and say nothing of what lies outside it, and a learner whose every question could be settled from within
+would have no need of the outside input $E_t$. No result here depends on incompleteness. That a machine can build a
+copy of itself from a description, and that such machines can evolve, is von Neumann's
+\citep{vonneumann1966}; his cellular automata are the ancestors of the Game of Life in
+the what-ifs paper \citep{zerillo2026whatifs}, and his comparison of computer and brain \citep{vonneumann1958} already asks how much
+precision a nervous system needs, which is the question of our one-bit conjecture. For localisation, filtering and the
+robotics referred to in Section~\ref{sec:setting}, the standard reference is \citet{siciliano2016}.
+
+\paragraph{Ledgers and blockchains.} We use ``ledger'' for an account of information, and the best-known ledger
+in computing is Nakamoto's \citep{nakamoto2008}, so the relation should be stated. Three things carry over. An
+agreed order is what keeps both honest: there it prevents double spending, here it prevents a gate from seeing an
+outcome before the bet. Replay gives agreement without talk: a node re-runs the rules over the chain and reaches
+the same state, and a decompressor re-runs every keep-or-drop decision from past data alone and rebuilds the same
+tables, with the archive in the chain's role. And both price cheating rather than forbid it, there by making honest
+mining pay more, here by the spot-check condition $q\ge b/F$ of Section~\ref{sec:trust}. Three things do not carry
+over. Proof of work is costly and structureless on purpose (in our terms, the noisy TV put to use), whereas a checked
+bit is useful work that a stranger cannot verify cheaply; spot checks are the cheaper alternative, closer in spirit
+to proof of stake and optimistic rollups. A blockchain reaches agreement among adversaries with no outside truth,
+while our ledger has one writer and an outside check, and in our results agreement without a check carries no
+information about the world. And a chain is built never to forget, where our rule is to forget what does not pay.
+
+\paragraph{Memory in language models.} Our KV-cache experiment compares against StreamingLLM
+\citep{xiao2024streaming} and H$_2$O \citep{zhang2023h2o}. Direct cache-level communication between models
+\citep{fu2025c2c} is related to our multi-channel argument in \emph{The Infinite Turing Test} \citep{zerillo2026itt}.
+
+\section{What does not reduce to the spine}\label{sec:outside}
+
+The following are proved but are not instances of the gate or the ledger: the flip's pressure counter, HKB
+coordination dynamics \citep{hkb1985}, the two-partner dance (which uses the ledger internally but whose endlessness
+comes from the flip), replicator and Moran dynamics as such, the Pareto front of cost against surprise (one price
+selects only its convex hull), epiplexity as time-weighted progress, the global workspace, cheap-talk equilibria
+and the selective liar, privacy (``fog'') bounds, booking, the four-way classification of shared resolution,
+consensus release, and the search lower bounds. Most concern timing and dynamics; the spine concerns retention and
+accounting.
+
+\section{Limitations}\label{sec:limits}
+
+The models are linear or finite and deliberately simple; nonlinear learners, continuous time, noise in the dance
+model, and learned flips are not covered. We do not prove that the gate's value estimate converges (a concentration
+bound would supply $\delta$). A partner that is correct only where it cannot be checked defeats every check-based
+gate. Landauer's principle, the quantum lower bound and Shannon's theorem are assumed or cited, not formalised.
+Outside the what-ifs paper \citep{zerillo2026whatifs}, which is labelled speculation, nothing here concerns consciousness or quantum physics. The experiments are small, several are cross-configuration
+comparisons, and two (laughter, markets) are partly or wholly negative.
+
+\section{Conclusion}
+
+Information is selected the way organisms are. A learner needs one rule and one fact: keep what pays, and you cannot
+learn more than the world gives. From these, a learner alone runs down, and a statement that was never checked
+against the world is carried at the learner's own risk, however fluent it sounds. Hallucination is not removed by a
+better generator. It is reduced, at a price in checks, by a gate on what has paid.
+
+\begin{center}\itshape Life is a role playing game. Every body gets a turn. Have fun.\end{center}
+
+\paragraph{Code and proofs.} \url{https://github.com/StudioWouldWork/AUTOMAT}. The README there lists, for each experiment in this paper, the command
+that reruns it, and the Lean files build with \texttt{lake build}. The companion papers are \emph{Evolution}
+\citep{zerillo2026evolution}, \emph{The Infinite Turing Test} \citep{zerillo2026itt}, \emph{Keep What Pays on the
+Hutter Test} \citep{zerillo2026hutter}, \emph{A Walkthrough of the Lean Proofs} \citep{zerillo2026lean} and
+\emph{Life Is a Role-Playing Game} \citep{zerillo2026whatifs}.
+
+\paragraph{Acknowledgements.} Proof drafting, simulations, experiment code and drafting of this text were done with
+the assistance of Claude (Anthropic); all statements were machine-checked or are marked as assumptions or
+measurements.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

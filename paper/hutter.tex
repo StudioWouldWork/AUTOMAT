@@ -1,0 +1,249 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xcolor}
+\usepackage{algorithm}
+\usepackage[noend]{algpseudocode}
+\hypersetup{colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\newcommand{\lean}[1]{\texttt{\small #1}}
+\newcommand{\gate}{\mathbf{1}_{>0}}
+
+\title{Keep What Pays on the Hutter Test\\\large One rule, one benchmark, and a negative result}
+\author{Dominic Zerillo\\ \small\url{https://github.com/StudioWouldWork/AUTOMAT}}
+\date{Preprint draft, 28 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The Hutter Prize asks for the smallest program that reproduces one gigabyte of Wikipedia. We restate the test in the
+terms of a companion paper, \emph{Evolution}: the score is a ledger of surprise read once, no compressor beats the
+floor set by its own model class, and the rule \emph{keep what pays} minimises code length. We then report what the
+rule did in practice, with exact byte counts. Our own one-core learner, built only from pools that are kept while they
+save bits, a tree of repeats and stream types it forms itself, compresses enwik9 to $149{,}693{,}011$ bytes with the
+round trip verified; the record is $100{,}424{,}672$. We also modified the record holder's published program, feeding
+its network messages from our tree. On short sections this looked like a gain. On the full file it was a loss: the
+untouched published program, rebuilt on our machine, gives $100{,}404{,}064$ bytes, and our modified build gives
+$101{,}041{,}341$, worse by $0.63\%$ and behind in every tenth of the file. We explain how the short tests misled us.
+We claim no improvement on the record. We do report a reproducibility finding: the published code relies on signed
+integer overflow and needs one compiler flag to build correctly with a newer compiler.
+\end{abstract}
+
+\section{Introduction}
+
+A compression benchmark is a good place to be wrong in public. The file is fixed, the score is a single number of
+bytes, and decompression either reproduces the file or it does not. We came to the Hutter Prize \citep{hutterprize}
+with a rule proved elsewhere, \emph{keep what pays} \citep{zerillo2026evolution}, and the hope that a compressor built
+from it would do well. This paper reports what happened, including the part where our changes to the best existing
+program made it worse. We think the negative result is worth having on the record, together with the mistake in test
+design that hid it for a week.
+
+\section{The Hutter test, restated}\label{sec:hutter}
+
+The Hutter Prize \citep{hutterprize} scores a lossless compressor of the first $10^9$ bytes of English Wikipedia
+(\emph{enwik9}) by one number: the size of the decompressor plus the size of the archive, under fixed limits
+(one CPU core, under 10\,GB of memory, no GPU, a time budget of roughly 50 hours). Its premise, following
+\citet{hutter2005}, is that compressing well is predicting well, and predicting well is understanding.
+\footnote{The test has a popular cousin: the fictional ``middle-out'' compression of Pied Piper in Mike Judge's
+television series \emph{Silicon Valley} (HBO, 2014--2019), judged by a ``Weissman score'' devised for the show.
+We mention it as a pop-culture reference only, not as prior work.}
+In the terms of \emph{Evolution} \citep{zerillo2026evolution} the test reads as follows.
+
+\paragraph{The score is a ledger read once.} An online compressor that codes symbol $i$ with probability
+$p_i$ spends $s_i=-\log_2 p_i$ bits on it (arithmetic coding is within two bits of this in total), so the
+archive is its summed surprise: the prequential code \citep{grunwald2007}. With a decompressor of $|\pi|$ bits,
+for any reference step $M$,
+\begin{equation}\label{eq:hutter}
+\underbrace{|\pi|+\sum_{i<M}s_i}_{\text{Hutter score}}
+\;=\;\underbrace{|\pi|}_{\text{program}}\;+\;\underbrace{M\,s_M}_{\text{floor}\times\text{symbols}}
+\;+\;\underbrace{\sum_{i<M}(s_i-s_M)}_{\text{structure learned}}
+\end{equation}
+(\lean{hutter\_score\_splits}). The last term is the area of the learning curve above its final level: the fun
+of \emph{Evolution} \citep{zerillo2026evolution}, summed. It is the prequential estimate of epiplexity in \citet{finzi2026}, who
+split information into the structure a computationally bounded observer can learn and the time-bounded
+entropy it cannot; our floor plays the role of the latter.
+
+\begin{theorem}[No compressor beats the floor]\label{thm:floor}
+If a bounded learner's surprise is never below $f$ on any symbol, its archive has at least $Mf$ bits,
+whatever it learns (\lean{no\_compressor\_beats\_the\_floor}).
+\end{theorem}
+
+The time and memory limits fix the floor; only a larger budget lowers it. What the entrant controls is the
+program term and how fast the learned-structure term is earned.
+
+\begin{theorem}[Keep what pays minimises code length]\label{thm:mdl}
+Let each candidate rule $c$ add $\mathrm{cost}(c)$ bits to the program and save $\mathrm{saves}(c)$ bits on the
+data, with savings additive. Among all subsets of rules, keeping exactly those with
+$\mathrm{saves}(c)-\mathrm{cost}(c)>0$ gives the shortest total\newline(\lean{keep\_or\_drop\_minimizes\_code\_length}).
+\end{theorem}
+
+This is the gate of \emph{Evolution} \citep{zerillo2026evolution} with value $v=\mathrm{saves}-\mathrm{cost}$, and the two-part MDL
+trade-off of \citet{rissanen1978}. The same rule applies inside the compressor, to memory: when two contexts
+compete for one table slot, keep the one that has paid more.
+
+\paragraph{What the test leaves out.} The Hutter test is a \emph{finite} game: the data are fixed, the
+compressor cannot choose what to read next, and the score is read once at the end. In ledger terms the outside
+input $E_t$ is a fixed file and the gain $k$ is zero, so by the endless-game theorem the learning it measures
+must end; the floor is where it ends. The infinite Turing test asks for the other case: partners who choose
+what to look at and keep supplying each other with checkable surprise. A good Hutter score is evidence of a good
+predictor; it is not evidence of a partner that keeps learning.
+
+\paragraph{Diffusion as compression, and whether noise exists.} A diffusion model's evidence bound is a sum of
+per-step code lengths across noise levels, so with bits-back coding \citep{townsend2019} it is a lossless code
+\citep{kingma2021vdm}, and Equation~\eqref{eq:hutter} applies level by level. For discrete data an absorbing
+(masking) diffusion is exactly an autoregressive model averaged over generation orders \citep{hoogeboom2022ardm},
+which turns ``choose what to read'' into ``choose what to decode next''; a recent preprint applies diffusion language
+models to lossless compression of enwik8 \citep{nardone2026}. On the second point: enwik9 contains no randomness, so
+the floor is not noise in the file but structure the coder cannot yet see; in a diffusion coder the injected noise is
+itself pseudo-random and can be drawn from a fixed seeded codebook \citep{ohayon2025ddcm}. The floor in
+Theorem~\ref{thm:floor} is therefore always relative to a model class and budget, as in the Setting. We have not
+built a diffusion coder: under the prize's limits (one CPU core, no GPU, model weights counted in the program) we
+expect it to lose to context mixing, and we treat it as theory only.
+
+\paragraph{Walk, don't run.} The sign at every pool also describes how we search for a better compressor. A
+design is a point in a large space and its compressed size is a height $U$. A dash in one chosen direction is fast
+and commits to a guess; a random walk moves only as $\sqrt{t}$ but tests every step. With acceptance probability
+$\min(1,e^{-\Delta U/T})$ the walkers' density obeys a drift--diffusion equation whose stationary law is
+$\propto e^{-U/T}$, and the gate of \emph{Evolution} \citep{zerillo2026evolution} (keep a step iff it pays) is its limit $T\to 0$.
+Adding birth and death in proportion to $U$ gives the imaginary-time Schr\"odinger equation, simulated classically
+as a population of walkers (diffusion Monte Carlo), and keeping only the best $N$ of a branching walk gives a
+selection front. Section~\ref{sec:hutter}'s measurements compare the four on the same budget of trials. None of
+this is a claim about quantum mechanics.
+
+\paragraph{What we measured.} We built a small context-mixing compressor in the PAQ design \citep{mahoney2005}
+and then extended it step by step with the rules of this paper. A harness enforces the prize's limits on one core
+of an AMD Ryzen~5 7600X, with the time budget prorated linearly to the file size (an assumption) at Geekbench~1400,
+and checks a SHA-1 round trip; sizes include the zipped decompressor source. Versions: \emph{ac}, seven context
+predictors, a match model and two mixers, with a memory law (on a slot collision the context with more uses keeps the
+slot); \emph{ac3}, memory as pools in which a slot's value is the bits it has saved against a coin flip, new slots
+get a grace period before they can be evicted (the floor is relative, so ``not paying yet'' is not ``worthless''),
+six further pools (indirect, skip-word and sparse contexts) and mixer weights selected by stream type (prose,
+markup, links, tables); \emph{ac4}, ac3 plus a 256-cell LSTM trained online, fed the other models' guesses and
+the stream type (fused input), and pools hashing the current word with the article title, section, enclosing
+template and stream type.
+
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+Compressor & enwik8 bytes & enwik9 bytes & enwik9 bits/byte \\
+\midrule
+ac & 20{,}455{,}945 & 171{,}359{,}839 & 1.371\\
+ac3 & 18{,}780{,}637 & 152{,}150{,}023 & 1.217\\
+ac4 & 18{,}240{,}766 & stopped at 55\% & ---\\
+ac5 & --- & 149{,}693{,}011 & 1.198\\
+\texttt{xz -9e} & 24{,}831{,}648 & --- & ---\\
+cmix v21 (published) & 14{,}623{,}723 & --- & ---\\
+Hutter Prize record & --- & 100{,}424{,}672 & 0.803\\
+\bottomrule
+\end{tabular}
+
+\smallskip
+{\small ac5 is ac4 plus a suffix tree of repeats and stream types the learner forms itself (no hand-written markup rules); on enwik9 it took 26.3\,h to compress and 26.4\,h to decompress on one core, 9.0\,GB peak, round trip verified. ac3 on enwik9: 2.1\,h each way, 7.8\,GB peak. ac4 on enwik8: 3.2\,h to compress (65\% of the prorated budget), 4.1\,GB peak.}
+\end{center}
+
+Single changes on the first 10\,MB of enwik8 (relative to the version before them): keeping slots by bits saved
+rather than by use count, $-1.6\%$ (use count did worse than random eviction); the grace period, $-0.4\%$; more
+pools, $-1.3\%$; stream-selected mixing, $-0.25\%$; the online LSTM, $-1.1\%$ to $-2.1\%$ for 128 to 384 cells; fused
+input into the LSTM, a further $-0.66\%$ (letting the LSTM select the others' weights added $-0.06\%$); cross-stream
+pools, $-1.65\%$ together, the article title being the best single one ($-0.94\%$). Negative results: a dictionary
+transform was worse by 2.5--2.9\% even when entries were kept only if they paid, because it hides letters the
+context models already predict; reordering articles by similarity was 0.1\% worse on full enwik8 after counting the
+permutation; raising the learning rate of models whose loss was still falling did nothing; and the model law,
+applied pool by pool, dropped 16 of 25 pools and made the result 1.3\% \emph{worse}. The last failure is the
+additivity assumption of Theorem~\ref{thm:mdl} breaking: each pool looked redundant given the others, but together
+they paid, so the gate must judge groups when savings interact. Our best own learner, ac5, remains about 49\% above the record and have
+not entered.
+
+\paragraph{On the record's own code.} We then built the record holder's program (fx2-cmix-transformer, GPL-3) and
+tested our ideas inside it. All numbers are archive bytes on four 1\,MB sections taken from different parts of
+its preprocessed enwik9 (449{,}585 bytes unchanged) unless a 10\,MB block is named, and none is a full-file result.
+The pruning and search numbers are exact round trips. The network numbers on the short sections are from compression alone; the best network build was then put
+through a full round trip on a 10\,MB block, where a freshly started process decompressed the archive to a file
+identical to the input.
+\emph{Pruning hurt.} Host cells that switch off contexts or mixers that have not paid made the archive larger in
+every variant ($+18$ to $+7{,}888$ bytes on a 10\,MB slice of 871{,}338). The prize prices time as a limit, not per
+unit, and the record already runs at the limit with everything switched on, so a skipped lookup saves nothing that
+can be spent. \emph{Search found little.} Proposing new contexts at random and keeping them by four rules (greedy
+keep-what-pays, annealing, a diffusion Monte Carlo population, a branching walk with selection), about 27 trials
+each, gave $-122$, $-89$, $-53$ and $-96$ bytes: greedy led, and all of it is about $0.03\%$. Contexts at the repeat
+distances found by an FFT autocorrelation, a recency context and online word classes were each within $50$ bytes of
+nothing. Reordering articles is worth $0.7$--$0.8\%$ against the original order, but the record's frozen order
+already takes it; a min-hash chain beat it by $0.003\%$. \emph{Messages into the partner network paid.} The
+record's transformer sees only the current article. Giving it four inputs the context-mixing side already computes
+(the match model's expected byte, the match length, the kind of line, a hash of the article title), as small added
+input tables with the published network frozen, saved $874$ bytes ($0.19\%$); with 13 minutes of further training
+on one GPU, $1{,}571$ bytes ($0.35\%$) at unchanged time and memory. Training instead on samples from the whole
+file gave $1{,}423$ bytes ($0.32\%$), spread evenly over the four sections, and further training passes made the
+archive worse. Short sections overstate the gain by about a factor of two: on a 10\,MB block the same network
+saved $0.15\%$, because over a longer run the context-mixing side learns much of what the messages tell the
+network. A longer run with a decaying step size reached $0.20\%$ there ($873{,}682$ against $875{,}402$ bytes), and
+adding the contexts found by the search $0.23\%$ ($873{,}385$), at unchanged memory (5.9\,GB) and time within
+measurement noise. Letting the final mixer use the network's confidence did not help on that build. Stored at 4
+bits the tables cost about 41\,KB. Net of the tables and code we project about $0.17\%$ on enwik9, a total near
+$100.25$\,MB, below the record's $100.42$\,MB but short of the $99.42$\,MB a new record needs. This does not win the prize, and it is a projection, not a full-file run. The full-file run then settled it. On all of enwik9 this build produced a self-extracting archive of
+$97{,}824{,}021$ bytes that decompressed to a file identical to enwik9; with the zipped compressor the contest
+total is $101{,}332{,}175$ bytes as built on our machine, $0.9\%$ \emph{above} the record of $100{,}424{,}672$. The
+projection from the 10\,MB block was therefore wrong in sign. Packing the program with the same executable packer the record used brings the total to $101{,}041{,}341$
+bytes, still $0.61\%$ above the record (the packed archive decompressed to a file identical to enwik9, in 28 hours). The fair comparison is the published program itself, built on the same machine with one compiler flag
+added to pin down a signed overflow in its preprocessor and nothing else changed. On all of enwik9 it gives
+$100{,}404{,}064$ bytes (compression only; we did not decompress it), within $0.02\%$ of the reported record. Our
+build is therefore $637{,}277$ bytes ($0.63\%$) \emph{worse} than the program it started from: $504{,}449$ bytes in
+the compressed text and $132{,}828$ in fixed parts. The loss is uniform: in every tenth of the file our build
+wrote more than the published one, by 50 to 70\,KB per tenth through the articles, and it was never ahead. Two
+cautions about the short-section numbers above follow. First, their baseline was our own binary with the tree
+messages switched off, not the untouched published program, so they measured the messages against a build that
+already carried our retrained weights; those weights were rounded to four bits after training, where the published
+ones were trained to tolerate that rounding. Second, gains measured on short sections did not carry to the full
+file. The honest summary is that our additions to the record's code made it worse, and that the short tests that
+said otherwise were measuring the wrong thing. The run also took 60 hours to
+compress, over the limit, for lack of memory beside other jobs. We claim no improvement on the record. The published network
+took 26 hours on eight GPUs; one trained from the start with these inputs is the experiment this leaves open. While
+building it we found that the published preprocessor relies on signed-integer overflow, so a compiler at
+\texttt{-O3} silently produces a different stream unless built with \texttt{-fwrapv}.
+
+
+\section{What we would do next}
+
+Three things remain open. First, a test that keeps the published weights untouched and trains only the tables that
+read our tree messages would say whether the messages help at all once the damage from retraining is removed. Second,
+the published program runs in about 26 hours where the rules allow about 53 on our machine's class; how many bytes an
+extra hour of computation buys is a measurement we have not made. Third, arithmetic sets its own floor: probabilities
+held in 16-bit floating point and a coder of finite precision cap the confidence a model can express, which is the
+floor theorem above with the floor set by the number format and not by the data; \citet{barron2026softmaxfix} describe
+a related limit in training, where standard softmax code rounds the target's gradient to zero once its margin passes a
+precision-dependent threshold, and where the margin after memorisation settles at a balance between weight decay and
+the optimiser's $\epsilon$ constant. We estimate that cost at about
+10\,KB on this file and have not measured it.
+
+\section{Conclusion}
+
+The rule gave a working compressor from first principles, verified on the full file and inside every contest limit,
+that is far from the record. Grafted onto the record's code it did harm. Both are measurements, and neither changes a
+theorem: the theorems say what the best keep-or-drop decision is for a given model class, and say nothing about which
+model class a decade of careful engineering has found.
+
+\paragraph{Code and proofs.} \url{https://github.com/StudioWouldWork/AUTOMAT}. The README there lists, for each experiment in this paper, the command
+that reruns it, and the Lean files build with \texttt{lake build}. The companion papers are \emph{Evolution}
+\citep{zerillo2026evolution}, \emph{The Infinite Turing Test} \citep{zerillo2026itt}, \emph{Keep What Pays on the
+Hutter Test} \citep{zerillo2026hutter}, \emph{A Walkthrough of the Lean Proofs} \citep{zerillo2026lean} and
+\emph{Life Is a Role-Playing Game} \citep{zerillo2026whatifs}.
+
+\paragraph{Acknowledgements.} Proof drafting, simulations, experiment code and drafting of this text were done with
+the assistance of Claude (Anthropic); all statements were machine-checked or are marked as assumptions or
+measurements.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}
