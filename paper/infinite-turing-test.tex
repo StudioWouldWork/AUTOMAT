@@ -182,6 +182,153 @@ no outside input run down to the lowest-surprise exchange they share.
 \paragraph{Copies are not partners.} Two agents that alternated control but observed every press and used the
 same learner produced identical surprise traces.
 
+\section{The lifeguard}\label{sec:lifeguard}
+
+This section is an argument with one line of checked arithmetic in it. It asks when a party should have someone
+whose job is to watch.
+
+\paragraph{No lifeguard is needed for the rule.} The gate is local. Each guest keeps what pays for that guest, and
+no one has to oversee the keeping; the what-ifs paper \citep{zerillo2026whatifs} makes that point with Conway's Game
+of Life. Evolution had no lifeguard either. But checking is not free. A listener who gates on checked value has to
+do the checking (Walkthrough 3.4, 3.9), and at a party every guest who checks alone pays the full cost alone. That is
+\emph{swimming at your own risk}.
+
+\paragraph{A lifeguard is a paid Maxwell's demon.} Maxwell's demon \citep{maxwell1871} sorts fast molecules from
+slow ones and seems to get order for nothing. It does not, because the demon has to record what it sees and later
+erase the record, and erasure costs energy \citep{szilard1929,landauer1961,bennett1982}. A lifeguard is the same
+kind of thing at a pool: one observer who sorts ``fine'' from ``in trouble'' so that the swimmers need not watch each
+other. Under the Landauer assumption of Walkthrough 3.9, a watcher who makes $K$ checks, each erasing at least $b$
+bits at temperature $T$, spends at least $K\,b\,k_{\mathrm B}T\ln 2$. The lifeguard is never free. What the role does
+is move the cost of checking from every guest to one, and let it be paid once.
+
+\paragraph{When the role pays.} Let $n$ guests share a pool. Watching for oneself costs each guest $c$ per period.
+A lifeguard who can watch them all costs $w$ per period, where $w$ includes the energy floor above. Then
+\[ \text{the lifeguard is worth keeping} \iff n\,c - w > 0 \iff n > \frac{w}{c} . \]
+This is the break-even of Walkthrough 2.3 (\lean{break\_even}, with $a=c$, $u=w$ and floor $0$): the same switch
+that decides whether a pattern is worth writing down as a rule decides whether a job is worth creating. Below the
+threshold, swim at your own risk is the better arrangement; above it, the role is. A lifeguard is a guest that the
+party's own gate lets in.
+
+So the question ``is this about synchronisation, coordination cost, or equilibrium?'' has the answer: all three,
+in that order. The \emph{cost} is the price of checking, with a physical floor. The \emph{threshold} $n>w/c$ says
+when sharing that cost pays. And each side of the threshold is an \emph{equilibrium} in the game-theoretic sense: with
+no lifeguard, each guest's best reply is to watch for itself; with one, each guest's best reply is to stop.
+
+\paragraph{Why the role has to evolve, and can.} Above the threshold the role pays for the group, but no single
+guest gains by being the one to fund it, since everyone is watched whether they paid or not. This is the free-rider
+problem of a shared resource, and the long record of how real communities solve it is that they do, by conventions
+they build and enforce themselves, with paid or rotating monitors \citep{ostrom1990}. A convention in this sense is
+a self-enforcing regularity in a coordination game \citep{lewis1969}, and one that resists invasion by deviants is an
+evolutionarily stable strategy \citep{maynardsmith1973}. That is how a world with no lifeguard at the start comes to
+have lifeguards: not by design from above, but because groups in which the role arose kept more of what they had. The
+job, the whistle and the chair are then as much part of the arrangement as the person, which is the observation of
+actor-network accounts \citep{latour2005}; we borrow the picture and claim no result there.
+
+\paragraph{Who guards the lifeguard.} A lifeguard is also a partner whose reports must be believed, so everything in
+\emph{Evolution} about trust applies to it. A lifeguard who is honest only where it can be checked earns the same
+trust as an honest one (Walkthrough 3.6). The remedies are the two given there: random spot checks at rate
+$q\ge b/F$, which need fewer checks the more the job is worth to its holder (Walkthrough 3.7), and alignment, a
+lifeguard paid in how the swimmers actually fare, who then has no reason to add noise (Walkthrough 3.8). A spot
+checker is a lifeguard for claims: a paid auditor who keeps a shared memory honest so that each reader does not have
+to verify every entry.
+
+\paragraph{Two kinds of falling into step.} The difference between swimming at your own risk and having a lifeguard has
+a counterpart in the two standard models of synchronisation. In the Haken--Kelso--Bunz model \citep{hkb1985,kelso1995}
+two rhythms are coupled directly to each other, with relative phase $\varphi$ drifting at rate
+$-a\sin\varphi-2b\sin 2\varphi$. Moving together ($\varphi=0$) and taking turns ($\varphi=\pi$) are both rest points;
+taking turns is stable exactly when $b/a>\tfrac14$, and below that ratio only moving together is left
+(\lean{in\_phase\_holds\_iff}, \lean{anti\_phase\_holds\_iff}). Nobody coordinates the pair. It is the dyad: two
+equilibria and a switch between them, each partner watching the other. In Kuramoto's model
+\citep{kuramoto1984,strogatz2003} each of many oscillators is coupled not to each other one but to the average rhythm
+of all of them, and above a critical coupling strength a synchronised cluster forms where below it everyone drifts.
+That shared rhythm does the work of a lifeguard, one signal that everyone follows in place of everyone tracking
+everyone, with one difference that matters here: nobody pays for it and nobody can audit it. It arises from the
+swimmers, like a convention. A lifeguard is such a shared signal made into a role, which someone funds and which can
+be checked. We state this as a correspondence. The pair result is checked in Lean; we have proved nothing about the
+many-oscillator case, and its threshold is a phase transition, not the break-even $n>w/c$ above, to which it is only
+analogous.
+
+\paragraph{Robots that fall into step with people.} The correspondence suggests how a machine partner should behave
+in each setting, as a design hypothesis. With one person, the machine is half of a dyad: it should couple directly,
+be able to hold both patterns (moving together and taking turns), and be able to switch, which is the flip of
+Section~\ref{sec:partners} in rhythmic form. A partner that can only mirror is at the stuck equilibrium of the
+imitation game. In a group, it should follow the shared beat as the others do, and the trust results say when it
+should not: when the shared signal has stopped paying. And a machine placed in the lifeguard's chair, as moderator,
+tutor or monitor, takes on the checks of the previous paragraphs: spot-checked, and paid in how the people it watches
+actually fare. None of this is tested here.
+
+\paragraph{What is and is not shown.} The threshold is checked arithmetic. The energy floor rests on Landauer's bound
+as a stated assumption. That conventions of monitoring arise and persist is other people's empirical and theoretical
+work, cited above. We have not modelled the emergence of the role, and we do not claim a theorem about it.
+
+\section{Predict, do not mirror}\label{sec:sync}
+
+The mathematics of rhythms that fall into step is much larger than the two models of the last section. This section
+says which parts bear on a machine partner, and proves two small things. Its theme is one sentence: a good partner
+predicts the other and does not copy them.
+
+\paragraph{A mirror is always late.} A follower that copies what it last saw is, at every moment, where the leader
+was a moment ago (\lean{mirror\_is\_one\_step\_behind}; there is nothing to prove). People do not keep time this way.
+In finger-tapping experiments taps tend to come slightly \emph{before} the beat, and musicians playing together adjust
+to where the other is about to be \citep{repp2005}. The standard model of this, ADAM \citep{vandersteen2013}, has two
+parts by name: adaptation, which corrects the last error, and anticipation, which predicts the next interval. Attention
+itself appears to work as an oscillator that entrains to a rhythm and expects the next event \citep{large1999}.
+
+\paragraph{A follower can lead.} \citet{voss2000} showed that a follower can synchronise with a leader's
+\emph{future} state, with no knowledge of the future, when the leader's dynamics involve a delay: the leader's next
+move depends on what it did a while ago, the follower sees what the leader is doing now, and that is the same
+information arriving earlier. A discrete form of this can be stated and checked exactly.
+
+\begin{theorem}[A follower that predicts; \lean{follower\_anticipates}]\label{thm:anticipate}
+Let the leader obey $x_{t+d+1}=a\,x_{t+d}+g(x_t)$ for some function $g$ and delay $d$, and let the follower obey
+$y_{t+1}=a\,y_t+g(x_t)$. Then for all $t$,
+\[ y_t-x_{t+d}=a^{t}\,(y_0-x_d) . \]
+\end{theorem}
+\noindent So with $|a|<1$ the follower comes to hold the leader's state $d$ steps ahead, whatever $g$ is, chaotic or
+not. \emph{Why:} subtract the two rules; the $g(x_t)$ terms cancel, leaving
+$y_{t+1}-x_{t+d+1}=a\,(y_t-x_{t+d})$. The follower needs the leader's rule and the leader's present, nothing more.
+In the terms of this paper, the follower has a model of its partner, and the model is what lets it arrive on time.
+The assumption doing the work is that the follower's rule matches the leader's; a follower with the wrong model
+anticipates the wrong thing.
+
+\paragraph{Generalised synchrony, and what is proved about it.} Two systems are in \emph{generalised
+synchronisation} when the follower's state becomes a function of the leader's, $y=\Phi(x)$, without the two being
+equal \citep{rulkov1995}. This is the notion active inference uses for communication: in the simulations of
+\citet{friston2015duet}, two agents each predicting the other come to share a trajectory, and the authors read
+mutual understanding as that synchrony. It is worth being exact about the status of these claims. The duet result is
+a simulation, not a theorem. What is proved in the dynamics literature is the condition for a driven system:
+generalised synchronisation occurs when the follower, as driven by the leader, is asymptotically stable, which is to
+say when its conditional Lyapunov exponents are negative \citep{kocarev1996}; the practical test is that two copies of
+the follower, started differently and driven by the same leader, converge \citep{abarbanel1996}. The easiest case of
+that test is a contraction, and it is short enough to check.
+
+\begin{theorem}[A contracting follower forgets its start; \lean{follower\_forgets\_its\_start}]\label{thm:forget}
+Let a follower obey $y_{t+1}=f(x_t,y_t)$ with $|f(x,y)-f(x,y')|\le c\,|y-y'|$ for all $x,y,y'$ and some $c\ge0$. If
+$y$ and $y'$ are two runs of the follower driven by the same leader $x$, then $|y_t-y'_t|\le c^{t}\,|y_0-y'_0|$.
+\end{theorem}
+\noindent With $c<1$ the follower's state is, in the long run, determined by the leader's history alone: it has
+become a function of its partner. \emph{Why:} by induction, each step multiplies the difference by at most $c$. This
+is a sufficient condition in the simplest setting, not the general existence result, and it says nothing about
+whether the function the follower settles on is a useful one.
+
+\paragraph{The connection to the ledger.} Both theorems describe a follower becoming predictable from its leader.
+That is agreement, and Section~\ref{sec:partners} showed agreement is where a coupled pair stops learning. So
+synchrony, in the sense of this section, is the grounded equilibrium of the infinite Turing test and not its goal:
+it is what a pair reaches when one game is finished. Anticipation is how to play a game well; the flip is how to
+find the next one. A partner needs both. Read against \emph{Evolution}, a synchronised follower is one whose
+surprise about its partner has reached its floor, and the pool it shares with that partner is empty until something
+refills it.
+
+\paragraph{Other results a designer should know.} We list these without using them. How much a nudge at each point
+of a cycle shifts a rhythm is its phase response curve \citep{winfree1967}; it is what one would fit to tune a
+machine to a person's timing. Which frequency ratios lock under which coupling (one to one, two to one, three to two)
+is the theory of Arnold tongues \citep{pikovsky2001}, the mathematics of keeping half-time with someone. Fireflies
+synchronise by brief pulses alone, with no continuous signal \citep{mirollo1990}. For many oscillators, the crowd
+model of the last section reduces to a few equations \citep{ott2008}, can split into a part that locks and a part
+that drifts \citep{abrams2004}, and whether synchrony survives on a given network is decided by its master stability
+function \citep{pecora1998}. A moderate amount of noise can help a weak rhythm lock, which is stochastic resonance
+\citep{benzi1981}; in our terms a floor above zero is not always a cost. None of these is formalised in our files.
+
 \section{Why the game should be positive-sum}
 
 \paragraph{Ethics: the game should be positive-sum.} The imitation game and its machine-learning form, the GAN

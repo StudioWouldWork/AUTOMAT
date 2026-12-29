@@ -40,7 +40,7 @@ grounding and trust that give the account of hallucination, and the results on p
 
 Each entry has the same five parts: \emph{In words}, \emph{Statement}, \emph{Why it is true}, \emph{Lean}, and
 \emph{Where it comes from}. The Lean names are exact and can be searched for in the files. The files are
-\texttt{AutomatPool.lean} (the pool, defined), \texttt{AutomatTheorems.lean} (sections 1 to 10, the first results), \texttt{AutomatGeneral.lean} (sections 11 to
+\texttt{AutomatPool.lean} (the pool, defined), \texttt{AutomatSync.lean} (two facts about followers), \texttt{AutomatTheorems.lean} (sections 1 to 10, the first results), \texttt{AutomatGeneral.lean} (sections 11 to
 35, the general setting, partners, trust and search) and \texttt{AutomatUnified.lean} (sections 36 to 45, where the earlier results are shown to
 be corollaries of a few). They build with \texttt{lake build} against Mathlib \citep{mathlib2020} in Lean~4
 \citep{demoura2021lean4}, use no \texttt{sorry}, and depend only on Lean's standard axioms.
@@ -551,6 +551,36 @@ outside input $E$ when its account has stopped paying; in the terms of the kidna
 the injection of fresh hypotheses. Section 23 of the Lean files proves that a coupled pair with this rule never
 freezes and that its total progress passes every bound, given that each flip lands in a game with something to
 learn. That proviso is the outside input the ledger says must exist.
+\subsection{A contracting follower forgets its start}
+\emph{In words.} If a follower's update shrinks differences in its own state, then where it started stops mattering:
+two copies driven by the same leader converge, so in the long run the follower depends only on the leader.
+
+\emph{Statement.} If $y_{t+1}=f(x_t,y_t)$ and $|f(x,y)-f(x,y')|\le c|y-y'|$ with $c\ge0$, then two runs $y,y'$ driven
+by the same $x$ satisfy $|y_t-y'_t|\le c^t|y_0-y'_0|$.
+
+\emph{Why it is true.} Induction: $|y_{t+1}-y'_{t+1}|=|f(x_t,y_t)-f(x_t,y'_t)|\le c|y_t-y'_t|\le c\cdot c^t|y_0-y'_0|$.
+
+\emph{Lean.} \lean{follower\_forgets\_its\_start}, in \texttt{AutomatSync.lean}.
+
+\emph{Where it comes from.} This is the auxiliary-system test for generalised synchronisation \citep{abarbanel1996}
+in its easiest case; the notion is \citet{rulkov1995} and the general stability condition \citet{kocarev1996}. It is
+the Banach contraction argument. Active inference reads communication as this kind of synchrony
+\citep{friston2015duet}, on the evidence of simulations.
+
+\subsection{A follower that predicts}
+\emph{In words.} If a leader's next move depends on what it did $d$ steps ago, a follower who sees the leader now and
+knows the leader's rule ends up holding the leader's state $d$ steps in the future.
+
+\emph{Statement.} If $x_{t+d+1}=a\,x_{t+d}+g(x_t)$ and $y_{t+1}=a\,y_t+g(x_t)$, then $y_t-x_{t+d}=a^t(y_0-x_d)$.
+
+\emph{Why it is true.} Subtract: $y_{t+1}-x_{t+d+1}=a\,y_t+g(x_t)-a\,x_{t+d}-g(x_t)=a\,(y_t-x_{t+d})$. Induct.
+
+\emph{Lean.} \lean{follower\_anticipates}; the contrast, a follower that copies and is always one step behind, is
+\lean{mirror\_is\_one\_step\_behind}.
+
+\emph{Where it comes from.} A discrete analogue of anticipating synchronisation \citep{voss2000}. The human
+counterpart is the anticipation half of the ADAM model of playing in time together \citep{vandersteen2013,repp2005}.
+
 
 \section*{Parts still to be written}
 \addcontentsline{toc}{section}{Parts still to be written}

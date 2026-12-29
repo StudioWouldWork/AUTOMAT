@@ -9,4 +9,4 @@ rev = "v4.37.1"
 # Each file stands alone (it imports only Mathlib), so each is its own root.
 [[lean_lib]]
 name = "Automat"
-roots = ["AutomatTheorems", "AutomatGeneral", "AutomatCompanion", "AutomatUnified", "AutomatPool"]
+roots = ["AutomatTheorems", "AutomatGeneral", "AutomatCompanion", "AutomatUnified", "AutomatPool", "AutomatSync"]

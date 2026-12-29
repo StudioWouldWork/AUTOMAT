@@ -15,20 +15,20 @@ and every measured result, including the ideas that didn't help. The git history
 | The papers | [Evolution](paper/evolution.pdf) (the theory and the experiments), [The Infinite Turing Test](paper/infinite-turing-test.pdf) (partners), [Keep What Pays on the Hutter Prize](paper/hutter.pdf), [Lean walkthrough](paper/lean-walkthrough.pdf), [What ifs](paper/whatifs.pdf). LaTeX sources in [paper/](paper/); [automat.pdf](paper/automat.pdf) is the earlier combined draft |
 | A five-minute explainer | [docs/explainer.md](docs/explainer.md) |
 | The long theory draft | [docs/theory.md](docs/theory.md), reference in [docs/theory-reference.md](docs/theory-reference.md) |
-| The Lean proofs | [lean/](lean/): [AutomatTheorems.lean](lean/AutomatTheorems.lean) (the first sections), [AutomatPool.lean](lean/AutomatPool.lean) (the pool and the first law), [AutomatUnified.lean](lean/AutomatUnified.lean) (one ledger, one threshold, one gate), [AutomatGeneral.lean](lean/AutomatGeneral.lean) (POMDPs, the Pareto front, meta-learning), [AutomatCompanion.lean](lean/AutomatCompanion.lean); notes in [UNIFIED.md](lean/UNIFIED.md), [GENERALISED.md](lean/GENERALISED.md) and [NOVELTY.md](lean/NOVELTY.md); earlier drafts in [lean/archive/](lean/archive/) |
+| The Lean proofs | [lean/](lean/): [AutomatTheorems.lean](lean/AutomatTheorems.lean) (the first sections), [AutomatPool.lean](lean/AutomatPool.lean) (the pool and the first law), [AutomatSync.lean](lean/AutomatSync.lean) (followers and mirrors), [AutomatUnified.lean](lean/AutomatUnified.lean) (one ledger, one threshold, one gate), [AutomatGeneral.lean](lean/AutomatGeneral.lean) (POMDPs, the Pareto front, meta-learning), [AutomatCompanion.lean](lean/AutomatCompanion.lean); notes in [UNIFIED.md](lean/UNIFIED.md), [GENERALISED.md](lean/GENERALISED.md) and [NOVELTY.md](lean/NOVELTY.md); earlier drafts in [lean/archive/](lean/archive/) |
 | Pokémon Red experiments | [docs/pokemon.md](docs/pokemon.md), code in `src/automat/game/` |
 | Hutter Prize compression test | [hutter/README.md](hutter/README.md), results in `hutter/results/` |
 | Every experiment and its result | [docs/experiments.md](docs/experiments.md) |
 
-The five Lean files the papers cite are `AutomatTheorems`, `AutomatGeneral`, `AutomatCompanion`,
-`AutomatUnified` and `AutomatPool`. Each imports only Mathlib, so each also checks on its own in
+The six Lean files the papers cite are `AutomatTheorems`, `AutomatGeneral`, `AutomatCompanion`,
+`AutomatUnified`, `AutomatPool` and `AutomatSync`. Each imports only Mathlib, so each also checks on its own in
 [live.lean-lang.org](https://live.lean-lang.org). To build them all:
 
 ```bash
 cd lean && lake exe cache get && lake build     # Lean 4.37.1, Mathlib v4.37.1
 ```
 
-`AutomatPool.lean` was checked against Mathlib on Lean 4.37.1 with standard axioms only. The
+`AutomatPool.lean` and `AutomatSync.lean` were checked against Mathlib on Lean 4.37.1 with standard axioms only. The
 others were checked as they were written and not all re-checked for this release. Please open an
 issue for any that fail. `tests/guardrails/` has one Python test per theorem
 the code relies on, with the same names.
