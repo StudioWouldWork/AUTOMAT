@@ -42,8 +42,10 @@ the world carries no grounded information, however fluent it is; that a listener
 retains its gain while an ungated listener can be driven below break-even; that a selective liar earns the same trust
 as an honest speaker until checks are made at random; that each yes-or-no check carries at most one bit; and that
 under gated replicator dynamics ungrounded strategies die out. This is the symbol grounding problem stated as
-bookkeeping: a symbol is grounded to the extent that something checked it. The gate reduces hallucination and puts a
-price on it; it does not make it impossible, because checks cost bits and energy. We also prove two cautions for
+bookkeeping: a symbol is grounded to the extent that something checked it. Checking reduces hallucination and puts a
+price on it; it does not make it impossible, because checks cost bits and energy. In our one small test so far,
+random spot checks helped and our implementation of the gate, which works from a noisy estimate of what pays, did
+not; longer runs may change that. We also prove two cautions for
 learning-progress rewards.
 
 All proofs are elementary; the contribution is the structure and its machine-checked statement (more than 200
@@ -323,8 +325,8 @@ source adds nothing. By the second, a listener that keeps only what pays against
 worse by such text, while one that keeps everything can be frozen by it. By the third, no trust rule built only on
 what can be checked separates an honest source from one that is right exactly where it is checked, so unchecked
 claims have to be priced rather than believed, and a check rate $q\ge b/F$ makes inventing them unprofitable. The
-remedy this implies is not a better detector of falsehood inside the model; it is a gate at the point of use, where
-a claim is kept only after it has paid against an outside check, and a ledger that records which sources did. This
+remedy this implies is not a better detector of falsehood inside the model; it is a check at the point of use, where
+a claim is kept only after it has paid against the world, and a ledger that records which sources did. This
 reduces and prices hallucination. It does not remove it: where nothing can be checked, the theorems say only that
 nothing is known.
 
@@ -345,13 +347,16 @@ when checks are yes/no and well chosen. No theorem here links $k_BT$ to the surp
 
 \section{Two failure modes of learning-progress rewards}\label{sec:lp}
 
-\begin{theorem}[Rectification before flooring is farmable; \lean{jitter\_earns\_resolution\_strokes}]
+\begin{theorem}[Rectifying each step is farmable; Walkthrough 6.1; \lean{jitter\_earns\_resolution\_strokes}]
 For the signal that alternates $f, f+1, f, f+1,\dots$, never below its floor $f$, the sum of positive parts
-of its decreases over $2N$ steps equals $N$. Hence rectified learning progress must be computed after the
-floor (or precision weighting) is removed, not before.
+of its decreases over $2N$ steps equals $N$.
 \end{theorem}
 
-\begin{theorem}[Trajectory progress pays for the dark room; \lean{trajectory\_fun\_splits}, \lean{dark\_room\_pays}]
+Subtracting a constant floor first does not repair this, because the floor cancels from every difference. The flicker has
+to go before the positive part is taken: smooth the signal, or ignore drops smaller than the noise, or pay only for new
+lows, whose total is at most $s_0-f$.
+
+\begin{theorem}[Trajectory progress pays for the dark room; Walkthrough 6.2; \lean{trajectory\_fun\_splits}, \lean{dark\_room\_pays}]
 For any surprise sequence $s_n$ and floor sequence $f_n$,
 $\sum_{n<N}(s_n-s_{n+1})=\sum_{n<N}\big((s_n-f_n)-(s_{n+1}-f_{n+1})\big)+(f_0-f_N)$.
 An agent that learns nothing but moves from a high-floor region to a low-floor one is paid $f_0-f_N$.
@@ -378,6 +383,20 @@ world model and its sense of its own surprise must be learned while it plays. Al
 scaffolded configurations managed 0--2 of 3; alone, the mean was about 66k steps over 3 seeds. The same runs with a
 partner sending messages, and what became of those messages, are reported in \citep{zerillo2026itt}. These are
 cross-configuration comparisons with 3 seeds, not a controlled ablation.
+
+\paragraph{A first test of the hallucination account (Pok\'emon Red).} The same agent keeps a memory of notes
+about the game, and afterwards each note can be scored against the game's own memory, which the agent never sees. We
+compared three ways of running that memory: keep every note; the gate, which silences a note once it stops paying; and
+spot checks, which test a random sample of notes against what happens next. Each was run once, for 300{,}000 steps,
+from four starting points (power-on, Pallet Town, Oak's lab, Route~1). Spot checks explored the most ground from three
+of the four starts (428, 488, 436 and 354 tiles, against 419, 464, 479 and 296 for keeping everything), and had fewer
+misleading memories than keeping everything in 13 of the 20 comparisons recorded; on the simplest measure, misleading
+single-cell memories, it was lower from two starts (6.1\% against 9.8\%, 6.5\% against 11.1\%) and slightly higher
+from the other two (8.1\% against 7.3\%, 8.9\% against 7.7\%). The gate came last from every start (368, 222, 306
+and 259 tiles): as implemented it silences memories that were still paying and then has to relearn them. No run won
+a badge. We read this as modest support for checking as the remedy, and as a negative result for our implementation
+of the gate on this task: Theorem~\ref{thm:gate} is about a gate that sees the true payoff, and a gate working from a
+noisy estimate pays for its mistakes. Each start was run once and the margins are small, so none of this is settled.
 
 \paragraph{The agent we run now.} Algorithm~\ref{alg:automat} is the current deep-end agent. A pretrained
 vision-language model (MiniCPM-o~4.5) can press buttons; a small learner (AUTOMAT) learns a world model from pixels
@@ -463,8 +482,8 @@ splits). Compression results are in the Hutter paper \citep{zerillo2026hutter}.
 \paragraph{Curiosity and learning progress.} Rewarding the reduction of prediction error, or compression
 progress, goes back to \citet{schmidhuber1991,schmidhuber2010}; learning progress measured per region
 is \citet{oudeyer2007}. The noisy-TV failure of raw prediction-error rewards is well known
-\citep{pathak2017,burda2019}. Our Section~\ref{sec:lp} adds an ordering constraint (floor before
-rectification) and an exact decomposition of trajectory-level progress.
+\citep{pathak2017,burda2019}. Our Section~\ref{sec:lp} adds an ordering constraint (remove noise before
+rectifying) and an exact decomposition of trajectory-level progress.
 
 \paragraph{Free energy and the dark room.} The free-energy principle \citep{friston2010} and its dark-room
 objection \citep{friston2012darkroom} motivate our ledger. A Lean formalisation of the free-energy bound
