@@ -17,12 +17,14 @@
 \theoremstyle{remark}
 \newtheorem*{remark}{Remark}
 
-\newcommand{\lean}[1]{\texttt{\small #1}}
+\usepackage{multicol}
+\newcommand{\lean}[1]{\texttt{\small\def\_{\textunderscore\allowbreak}#1}}
+\setlength{\emergencystretch}{3em}
 \newcommand{\gate}{\mathbf{1}_{>0}}
 
 \title{A Walkthrough of the Lean Proofs\\\large Every theorem of Keep What Pays, with its derivation and its sources}
 \author{Dominic Zerillo\\ \small\url{https://github.com/StudioWouldWork/AUTOMAT}}
-\date{Draft in progress, 28 December 2026}
+\date{29 December 2026}
 
 \begin{document}
 \maketitle
@@ -32,8 +34,10 @@ The companion papers state their theorems and leave the proofs to the machine. T
 each theorem it gives a plain statement, the equation, a derivation a reader can follow with a pencil, the name of the
 Lean theorem that checks it, and the earlier work it restates or rests on. Nothing here is new mathematics; most
 entries are a few lines. The point is that a reader should be able to see why each statement is true without reading
-Lean, and to find the exact line of Lean that says so. This draft covers the two results everything else hangs from, the ledger and the gate, the results on
-grounding and trust that give the account of hallucination, and the results on partners and the Turing test. The remaining parts are listed at the end.
+Lean, and to find the exact line of Lean that says so. Parts 1 and 2 are the two results everything else hangs from, the
+ledger and the gate. Part 3 is the account of hallucination, Part 5 is partners and the Turing test, and the other
+parts collect the corollaries, the cautions about rewards, compression, and the rest. An index at the end lists every theorem in the
+files with the entry that covers it.
 \end{abstract}
 
 \section{How to read this}
@@ -41,8 +45,9 @@ grounding and trust that give the account of hallucination, and the results on p
 Each entry has the same five parts: \emph{In words}, \emph{Statement}, \emph{Why it is true}, \emph{Lean}, and
 \emph{Where it comes from}. The Lean names are exact and can be searched for in the files. The files are
 \texttt{AutomatPool.lean} (the pool, defined), \texttt{AutomatSync.lean} (two facts about followers), \texttt{AutomatTheorems.lean} (sections 1 to 10, the first results), \texttt{AutomatGeneral.lean} (sections 11 to
-35, the general setting, partners, trust and search) and \texttt{AutomatUnified.lean} (sections 36 to 45, where the earlier results are shown to
-be corollaries of a few). They build with \texttt{lake build} against Mathlib \citep{mathlib2020} in Lean~4
+24 and 31 to 35, the general setting, partners, trust and search), \texttt{AutomatCompanion.lean} (sections 25 to 30, words,
+teaching, watching and sharing) and \texttt{AutomatUnified.lean} (sections 36 to 46, where the earlier results are shown to
+be corollaries of a few). Some theorems are proved in more than one file under the same name. They build with \texttt{lake build} against Mathlib \citep{mathlib2020} in Lean~4
 \citep{demoura2021lean4}, use no \texttt{sorry}, and depend only on Lean's standard axioms.
 
 The other papers cite entries here by number, as in ``Walkthrough~1.2''.
@@ -60,7 +65,7 @@ Neither implies the other. The gate is a rule for choosing; the ledger is a budg
 \paragraph{The words.} The Lean files are written in the vocabulary of the pool party, and the words are definitions,
 not decoration. Each has one meaning, the same in the proofs, here and in the papers.
 \begin{center}\small
-\begin{tabular}{@{}lll@{}}
+\begin{tabular}{@{}lp{0.47\textwidth}p{0.3\textwidth}@{}}
 \toprule
 Word & Meaning & In Lean \\
 \midrule
@@ -100,7 +105,7 @@ For many slots, with the party pool $\sum_s\Phi^{(s)}$, the same holds for the t
 $s_0-s_N=\Phi_0-\Phi_N$, and $\Phi_N\ge0$. For many slots, add the inequalities.
 
 \emph{Lean.} \lean{pool}, \lean{funAt}, \lean{pool\_nonneg}, \lean{fun\_drains\_the\_pool},
-\lean{fun\_is\_what\_left\_the\_pool}, \lean{fun\_cannot\_exceed\_the\_pool}, \lean{party\_fun\_cannot\_exceed\_the\_pool},
+\lean{fun\_is\_what\_left\_the\_pool}, \lean{fun\_cannot\_exceed\_the\_pool}, \lean{party\_fun\_cannot\_exceed\_the\_pool}, \lean{partyPool\_nonneg},
 in \texttt{AutomatPool.lean}. The older name for the same statement is \lean{fun\_bounded\_by\_resolvable\_surprise}
 (section 1). A slot that is pure noise has an empty pool and pays nothing (\lean{empty\_pool\_pays\_no\_fun}, the
 noisy TV), where a reward for raw surprise would pay it forever.
@@ -169,10 +174,10 @@ version of the dark-room worry about agents that minimise surprise \citep{fristo
 its proof are ours; the idea that a closed system runs down is as old as thermodynamics.
 
 \subsection{What the ledger covers}
-Choosing $\Phi$ recovers the earlier theorems of the files, each proved there ``word for word from the master'':
-surprise above the noise floor (section 1), uncertainty in a partially observed world (section 11), the free-energy
-gap (section 14), a group's total disagreement (section 24). The corollaries are listed after
-\lean{gain\_below\_one\_freezes} in \texttt{AutomatUnified.lean} and will each get an entry in Part~4.
+Choosing $\Phi$ recovers the earlier theorems of the files. Taking $\Phi$ to be surprise above the noise floor gives section~1,
+one such account per region gives section 11, uncertainty with a term for forgetting gives sections 14, 15 and 21, a pupil fed by a
+teacher gives sections 19, 26 and 27, and a group's total gap gives section 24. Each is stated and proved from the master in section~36 of
+\texttt{AutomatUnified.lean}. They are entries 4.1 to 4.6, 5.5 and 5.6 below.
 
 \section*{Part 2. The gate}
 \addcontentsline{toc}{section}{Part 2. The gate}
@@ -412,6 +417,208 @@ fitness is read from: after the gate, or before it. This entry is the sense in w
 organisms do'' is a theorem and not only an image.
 
 
+\section*{Part 4. Corollaries of the ledger}
+\addcontentsline{toc}{section}{Part 4. Corollaries of the ledger}
+\setcounter{section}{4}\setcounter{subsection}{0}
+
+Entries 4.1 to 4.6 are the ledger of Part~1 with the account $\Phi$ read in different ways. Entries 4.7 and 4.8 are not
+corollaries: they are the inequality of information theory that the later parts lean on, and its use in active
+inference. Entry 4.9 uses both. Entry 4.10 says exactly how the ledger and the gate fit together, and where they do not.
+
+\subsection{The noisy TV pays nothing, unless you pay for surprise}
+\emph{In words.} A screen of pure static is always surprising and never teaches anything. A learner paid for the fall
+of its surprise earns nothing from it. A learner paid for surprise itself earns more the longer it stares.
+
+\emph{Statement.} Let $s_n\ge f$ for all $n$. If $s_0=f$, then $\sum_{n<N}(s_n-s_{n+1})\le0$ for every $N$. But for any
+such $s$, $\sum_{n<N}s_n\ge Nf$, which grows without limit when $f>0$.
+
+\emph{Why it is true.} By 1.0 the first sum is at most $s_0-f$, which is zero here. For the second, each of the $N$
+terms is at least $f$.
+
+\emph{Lean.} \lean{fun\_bounded\_by\_resolvable\_surprise}, \lean{noisy\_tv\_pays\_no\_fun},
+\lean{raw\_surprise\_pays\_the\_noisy\_tv} (section 1). The first is proved again from the master ledger in section 36,
+with $\Phi_n=s_n-f$, $k=0$ and $E=0$.
+
+\emph{Where it comes from.} The noisy TV is the standard failure of curiosity paid in raw prediction error
+\citep{pathak2017,burda2019}; paying for the improvement of prediction instead is \citet{schmidhuber1991,schmidhuber2010}
+and \citet{oudeyer2007}.
+
+\subsection{Worlds seen in part: count fun region by region}
+\emph{In words.} When a learner moves around, give each region its own pool. Whatever route it takes, and however little
+of the world it sees at once, its total fun is at most the sum of the pools of the regions it visits. More fun needs
+new regions with something in them.
+
+\emph{Statement.} Let region $r$ have surprise $s^r_n\ge f^r$ after its $n$-th visit, and let it be visited $m_r$ times.
+Then
+\[ \sum_{r\in R}\ \sum_{n<m_r}\big(s^r_n-s^r_{n+1}\big)\;\le\;\sum_{r\in R}\big(s^r_0-f^r\big) . \]
+Without floors: if $u_n\ge0$ is the remaining uncertainty about the fixed unknowns of the world, then
+$\sum_{n<N}(u_n-u_{n+1})\le u_0$.
+
+\emph{Why it is true.} Apply 1.0 inside each region, with $N=m_r$, and add the inequalities. The order of the visits never
+appears, so neither does the policy. The second line is 1.0 with floor $0$.
+
+\emph{Lean.} \lean{fun\_bounded\_by\_regions}, \lean{info\_gain\_bounded\_by\_prior\_uncertainty} (section 11).
+
+\emph{Where it comes from.} A region stands for whatever the learner can tell apart, a context in its belief and not a
+true state, which is why the statement covers partially observed worlds. The theorem assumes the regions are given
+and that surprise about one does not change because another was visited. Splitting experience into regions and
+tracking progress in each is \citet{oudeyer2007}.
+
+\subsection{Forgetting is fake fun}
+\emph{In words.} Everything ever learned was either uncertain at the start, newly created by the world, or forgotten and
+learned again. Take away the relearning and forgetting drops out of the account: it cannot produce real progress, it
+can only make the counter run faster.
+
+\emph{Statement.} Let $u_{n+1}=u_n-\ell_n+c_n+\phi_n$, where $\ell$ is learned, $c$ is created by the world and $\phi$ is
+forgotten. Then
+\[ \sum_{n<N}\ell_n=(u_0-u_N)+\sum_{n<N}c_n+\sum_{n<N}\phi_n ,\qquad
+   \sum_{n<N}\ell_n-\sum_{n<N}\phi_n=(u_0-u_N)+\sum_{n<N}c_n . \]
+If $u\ge0$, then $\sum\ell_n\le u_0+\sum c_n+\sum\phi_n$.
+
+\emph{Why it is true.} This is the ledger identity 1.1 with inflow $C_n=c_n+\phi_n$. Move $\sum\phi_n$ across for the
+second form. For the last line drop $-u_N\le0$.
+
+\emph{Lean.} \lean{uncertainty\_ledger}, \lean{learning\_is\_fed\_by\_the\_world} (section 14),
+\lean{forgetting\_is\_fake\_fun} (section 21), and \lean{party\_ledger} (section 15), which adds the ledgers of several
+players.
+
+\emph{Where it comes from.} Ours as a named statement; the arithmetic is 1.1. In practice it is a warning about any
+learner that is paid for progress and is also free to erase what it knows.
+
+\subsection{Settled games run out}
+\emph{In words.} Once nobody is changing, all the learning still to come is at most the uncertainty that is left. What
+happens to the talking depends on where things settled: if messages still surprise, words are spent forever; if every
+message is already predicted, none are needed.
+
+\emph{Statement.} If $u_{n+1}=u_n-\ell_n$ and $u\ge0$, then $\sum_{n<N}\ell_{T+n}\le u_T$ for all $T$ and $N$. If
+$s_n\ge\mu>0$ for all $n$, then $\sum_{n<N}s_n$ exceeds every bound as $N$ grows. If $s_n=0$ for all $n$, the sum is $0$.
+
+\emph{Why it is true.} The first is 1.2 with $k=0$, $E=0$ and the clock started at $T$. For the second,
+$\sum_{n<N}s_n\ge N\mu$, so any $N>B/\mu$ passes the bound $B$. The third is a sum of zeros.
+
+\emph{Lean.} \lean{equilibrium\_learning\_runs\_out} (section 15), \lean{stuck\_equilibrium\_costs\_words\_forever},
+\lean{grounded\_equilibrium\_needs\_no\_words} (section 19).
+
+\emph{Where it comes from.} Finite and infinite games are \citet{carse1986}. That partners who share more need fewer
+words is an old finding about conversation \citep{clark1986}; the theorem gives only its limiting case.
+
+\subsection{A group with gain below one has few lively moments}
+\emph{In words.} Entry 5.6 bounds what a group can learn in total. It follows that the number of moments at which it
+learns a noticeable amount is bounded too, however long it runs.
+
+\emph{Statement.} With the assumptions of 5.6, $k<1$, and group learning $\ell_t=\sum_i\ell_{t,i}\ge0$, for every
+$\varepsilon>0$
+\[ \#\{t<T:\ \ell_t\ge\varepsilon\}\cdot\varepsilon\;\le\;\frac{\sum_i\mathrm{gap}_{0,i}}{1-k} . \]
+
+\emph{Why it is true.} The steps being counted contribute at least $\varepsilon$ each, and the other steps contribute at
+least $0$, so the left side is at most $\sum_{t<T}\ell_t$. Entry 5.6 bounds that by the right side.
+
+\emph{Lean.} \lean{group\_lively\_steps\_are\_few} (section 24).
+
+\emph{Where it comes from.} This is the counting step of Markov's inequality applied to the group ledger.
+
+\subsection{The ledger in bits per check}
+\emph{In words.} If the only thing feeding a learner from outside is checks against the world, and each check brings in
+at most $\rho$ bits, then what it can learn grows at most in step with the number of checks. A partner is under the
+same limit: what it can teach is capped by the channel, however much it talks.
+
+\emph{Statement.} If \eqref{eq:step} holds, $C_t\le kL_t+\rho$, $\Phi_t\ge0$ and $k<1$, then
+\[ \sum_{t<T}L_t\le\frac{\Phi_0+T\rho}{1-k} . \]
+If trust $w_t\in[0,1]$ and the grounded signal satisfies $0\le\sigma_t\le\mathrm{cap}$, then
+$\sum_{t<T}w_t\sigma_t\le T\cdot\mathrm{cap}$.
+
+\emph{Why it is true.} Put $E_t=\rho$ in 1.2, so that $\sum_{t<T}E_t=T\rho$, and divide by $1-k>0$. For the channel, each
+term $w_t\sigma_t\le\sigma_t\le\mathrm{cap}$.
+
+\emph{Lean.} \lean{grounded\_ledger} (section 39), \lean{channel\_caps\_teaching} (sections 31 and 39). Read backwards, the
+second is \lean{checks\_needed} of 3.9.
+
+\emph{Where it comes from.} The largest rate at which a channel can carry information is its capacity
+\citep{shannon1948}. Shannon's coding theorem is not proved or used here: the cap is an assumption.
+
+\subsection{Gibbs' inequality}
+\emph{In words.} Predicting with the wrong model costs extra surprise on average, and never less than nothing.
+
+\emph{Statement.} If $p,q$ are strictly positive on a finite set, $\sum p=1$ and $\sum q\le1$, then
+\[ D(p\,\|\,q)=\sum_a p(a)\log\frac{p(a)}{q(a)}\;\ge\;0 . \]
+
+\emph{Why it is true.} For $x>0$, $\log x\le x-1$, since the logarithm lies below its tangent at $1$. With $x=q(a)/p(a)$,
+\[ -D(p\,\|\,q)=\sum_a p(a)\log\frac{q(a)}{p(a)}\le\sum_a p(a)\Big(\frac{q(a)}{p(a)}-1\Big)=\sum_a q(a)-\sum_a p(a)\le0 . \]
+
+\emph{Lean.} \lean{gibbs\_inequality} (section 2) and \lean{gibbs} (section 43), the same statement in two files. The
+companion fact that $D(p\,\|\,p)=0$ is \lean{divergence\_from\_self} (section 41), proved there for every
+$f$-divergence; entries 3.1 and 5.3 are both cases of it.
+
+\emph{Where it comes from.} The divergence is \citet{kullback1951}; the inequality and this proof are in any textbook
+\citep{cover2006}. Everything below that says ``never hurts on average'' is this entry.
+
+\subsection{Free energy is surprise plus error}
+\emph{In words.} A learner cannot usually compute how surprising an observation is, because that needs a sum over every
+hidden cause. It can compute its free energy, which is the surprise plus a penalty for how wrong its belief about the
+cause is. Lowering free energy lowers one or the other.
+
+\emph{Statement.} Let $j(c)>0$ be the joint probability of cause $c$ and the observation, $Z=\sum_cj(c)$ the probability
+of the observation, and $q>0$ a belief with $\sum_cq(c)=1$. Then
+\[ F(q)=\sum_c q(c)\big(\log q(c)-\log j(c)\big)=-\log Z+D\big(q\,\|\,j/Z\big)\;\ge\;-\log Z . \]
+
+\emph{Why it is true.} $j/Z$ is the true posterior, and $\log\frac{q}{j/Z}=\log q-\log j+\log Z$. Multiply by $q(c)$, sum,
+and use $\sum q=1$: $D(q\,\|\,j/Z)=F(q)+\log Z$. That is the equality. The inequality is 4.7.
+
+\emph{Lean.} \lean{free\_energy\_is\_surprise\_plus\_error} (section 14), \lean{free\_energy\_bounds\_surprise} (section 5).
+
+\emph{Where it comes from.} This is the bound at the centre of the free-energy principle \citep{friston2010}, known in
+machine learning as the variational or evidence bound; an independent Lean formalisation of the principle exists
+\citep{fep_lean}. It is a theorem about any $q$ and $j$, so no experiment can refute it. What can be tested is
+the claim that a given brain or robot works by lowering $F$.
+
+\subsection{Separate senses freeze where a shared one keeps learning}
+\emph{In words.} Suppose sight and sound are predicted by two models that never compare notes, and each has learned all
+it can. Both are finished. A model that predicts the pair still has something to learn at that same moment: exactly
+what each sense says about the other.
+
+\emph{Statement.} Let $p(a,b)>0$ be the joint distribution with marginals $p_A,p_B$ and entropies $H$. Then
+\[ I=\sum_{a,b}p(a,b)\log\frac{p(a,b)}{p_A(a)p_B(b)}=H(A)+H(B)-H(A,B)\;\ge\;0 , \]
+with $I=0$ when the senses are independent. Two learners already at their floors $f_A,f_B$ earn at most $0$ from then on.
+A shared learner starting at $f_A+f_B$ with floor $f_A+f_B-I$ earns at most $I$, and earns exactly $I$ by the time it
+reaches its floor. If one shared model costs $u$ and is used $n$ times, it clears a floor $f$ exactly when
+$n>(u+f)/I$, for $I>0$.
+
+\emph{Why it is true.} Expand the logarithm into $\log p(a,b)-\log p_A(a)-\log p_B(b)$ and average. Summing over $b$ first
+turns $\sum_{a,b}p(a,b)\log p_A(a)$ into $\sum_ap_A(a)\log p_A(a)=-H(A)$, and likewise for $B$. That gives the
+equality; $I\ge0$ is 4.7 with $q=p_Ap_B$, which sums to one. The learning statements are 1.0 with the floors named, and
+the last is 2.3.
+
+\emph{Lean.} \lean{floor\_gap\_is\_mutual\_information}, \lean{separate\_models\_pay\_extra},
+\lean{independent\_senses\_share\_nothing}, \lean{separate\_ledgers\_freeze}, \lean{shared\_ledger\_keeps\_learning},
+\lean{shared\_ledger\_gains\_at\_most}, \lean{shared\_space\_nucleates\_iff} (section 43).
+
+\emph{Where it comes from.} The identity is the chain rule for entropy \citep{shannon1948,cover2006}, and saving $I$ by
+decoding two sources together is \citet{slepian1973}. That a real pair of encoders reaches these floors is not proved.
+Entry 5.4 is what this looks like from the judge's side.
+
+\subsection{One trunk, and the one law it needs}
+\emph{In words.} Put the gate and the ledger in one agent: offers arrive, it keeps what pays, and what it keeps is drawn
+from its pool. Then the gate beats every other policy, and the ledger limits the gate. But the limit cannot be had
+from the gate alone. It needs a fact about the world: that learning uses something up.
+
+\emph{Statement.} Let $K_t=g(v_t)v_t$ be what the gate keeps from an offer worth $v_t$. Suppose
+$\Phi_{t+1}=\Phi_t-K_t+C_t$, $C_t\le kK_t+E_t$, $\Phi_t\ge0$ and $k\le1$. Then for any weights $0\le w_t\le1$
+\[ (1-k)\sum_{t<T}w_tv_t\;\le\;(1-k)\sum_{t<T}K_t\;\le\;\Phi_0+\sum_{t<T}E_t . \]
+Without the first assumption there is no bound: some $\Phi\ge0$ and $v$ have $K_t=1$ at every step.
+
+\emph{Why it is true.} The left inequality is 2.2 multiplied by $1-k\ge0$. The right one is 1.2 with $L=K$. For the last
+sentence take $\Phi_t=0$ and $v_t=1$ for all $t$. The gate keeps everything, the account never moves because nothing ties
+it to learning, and the total after $T$ steps is $T$.
+
+\emph{Lean.} \lean{keep\_what\_pays\_into\_the\_ledger}, \lean{ledger\_needs\_a\_world\_law}. Both earlier results come back
+out of the trunk: \lean{gate\_from\_the\_trunk}, and \lean{ledger\_from\_the\_trunk} for learning that is never negative.
+The gate itself never keeps a loss (\lean{trunk\_never\_unlearns}). All are in section 42.
+
+\emph{Where it comes from.} Ours. It is the precise form of the remark in ``The map'' that neither result implies the
+other: the gate is arithmetic and holds in any world, while the ledger is a conservation law and has to be assumed of
+this one.
+
+
 \section*{Part 5. Partners and the Turing test}
 \addcontentsline{toc}{section}{Part 5. Partners and the Turing test}
 \setcounter{section}{5}\setcounter{subsection}{0}
@@ -477,7 +684,9 @@ both. The test ``say person when the bits agree'' has advantage $\tfrac12$.
 \emph{Why it is true.} The person's bits agree with probability $1$, the machine's with probability $\tfrac12$. The
 advantage is $1-\tfrac12$.
 
-\emph{Lean.} \lean{senses\_match\_one\_at\_a\_time}, \lean{binding\_breaks\_the\_equilibrium}.
+\emph{Lean.} \lean{senses\_match\_one\_at\_a\_time}, \lean{binding\_breaks\_the\_equilibrium}. In evidence instead of
+advantage, a judge of the pair gains $\log2$ per message from watching the person: \lean{bound\_judge\_still\_learns}. The general form, with the
+mutual information as what is left to learn, is entry 4.9.
 
 \emph{Where it comes from.} Two sources with matching marginals can differ in their joint distribution; the
 information that lives only in the joint is the mutual information between the channels, the quantity exploited when
@@ -526,7 +735,10 @@ Then $x'+y'=r\,(x+y)$ with $r=c+k(1-c)<1$; and if $x'=x$, $y'=y$ then $x=y=0$.
 \emph{Why it is true.} Add the two equations: $x'+y'=(c+k(1-c))(x+y)$. Since $c<1$ and $k<1$,
 $r=c+k(1-c)<c+(1-c)=1$. At a rest point $x+y=r(x+y)$ with $r<1$ forces $x+y=0$, and both are non-negative.
 
-\emph{Lean.} \lean{coupling\_alone\_runs\_down}, \lean{only\_rest\_point\_is\_frozen}.
+\emph{Lean.} \lean{coupling\_alone\_runs\_down}, \lean{only\_rest\_point\_is\_frozen}; the case $k=1$ is
+\lean{pure\_exchange\_has\_no\_fun}. That the step obeys the ledger is \lean{pair\_step\_is\_the\_ledger}, that gaps starting in $[0,G]$ stay there is
+\lean{pair\_stays\_in\_box}, and that the two gaps draw together, their difference shrinking by $c-k(1-c)$, is
+\lean{partners\_fall\_into\_step}.
 
 \emph{Where it comes from.} A linear contraction; the total gap is a Lyapunov function \citep{lyapunov1892}. At
 $k=1$, $r=1$: surprise is passed back and forth and nothing is gained, the edge of stability. Coupled oscillators
@@ -544,13 +756,16 @@ step with $f>\varepsilon$, then $P_n<\theta$ for all $n$.
 \emph{Why it is true.} (i) Pressure rises by exactly one on each stale step, by induction on $K$. (ii) Pressure was
 reset to zero at the last live step, fewer than $\theta$ steps ago, and has risen by at most one per step since.
 
-\emph{Lean.} \lean{stale\_basin\_triggers\_flip}, \lean{learning\_holds\_off\_flip}.
+\emph{Lean.} \lean{stale\_basin\_triggers\_flip}, \lean{learning\_holds\_off\_flip} (section 16). For a coupled pair with the flip
+(section 23): \lean{dance\_never\_freezes}, \lean{dance\_flips\_forever}, \lean{fresh\_game\_pays}, \lean{dance\_never\_settles},
+\lean{dance\_fun\_unbounded}, and \lean{dance\_is\_a\_cycle} when every new game is alike.
 
 \emph{Where it comes from.} It is a watchdog timer. In the terms of Part~1 the flip is how a learner reaches for new
 outside input $E$ when its account has stopped paying; in the terms of the kidnapped robot \citep{thrun2005} it is
 the injection of fresh hypotheses. Section 23 of the Lean files proves that a coupled pair with this rule never
 freezes and that its total progress passes every bound, given that each flip lands in a game with something to
 learn. That proviso is the outside input the ledger says must exist.
+
 \subsection{A contracting follower forgets its start}
 \emph{In words.} If a follower's update shrinks differences in its own state, then where it started stops mattering:
 two copies driven by the same leader converge, so in the long run the follower depends only on the leader.
@@ -582,17 +797,860 @@ knows the leader's rule ends up holding the leader's state $d$ steps in the futu
 counterpart is the anticipation half of the ADAM model of playing in time together \citep{vandersteen2013,repp2005}.
 
 
-\section*{Parts still to be written}
-\addcontentsline{toc}{section}{Parts still to be written}
-\begin{enumerate}
-\item[4.] \textbf{The corollaries of the ledger} (sections 1, 11, 14, 24): noise floor, partial observability, free
-energy, groups.
-\item[6.] \textbf{Learning-progress rewards} (section 1): rectify after flooring; trajectory progress and the dark
-room.
-\item[7.] \textbf{Compression} (sections 17, 18): epiplexity, the floor, the two-part code.
-\item[8.] \textbf{Everything else} (sections 2 to 10, 12, 13, 20, 22): memory, rhythm, booking, fog, error threshold,
-the Pareto front, a shared workspace.
-\end{enumerate}
+\section*{Part 6. Learning-progress rewards}
+\addcontentsline{toc}{section}{Part 6. Learning-progress rewards}
+\setcounter{section}{6}\setcounter{subsection}{0}
+
+Paying a learner for the fall of its surprise is the right idea, by 1.0 and 4.1. The first two entries are two ways to get it
+wrong. The rest say when going somewhere else, or getting help, is worth it.
+
+\subsection{Paying only for the drops can be farmed}
+\emph{In words.} It is tempting to ignore the moments when surprise rises and pay only for the moments when it falls. A
+signal that flickers up and down then earns forever, although nothing is ever learned.
+
+\emph{Statement.} Let $s_n=f+(n\bmod2)$, that is $f,f+1,f,f+1,\dots$ This signal never goes below its floor and starts at
+it, yet for every $N$
+\[ \sum_{n<2N}\max(s_n-s_{n+1},\,0)=N . \]
+
+\emph{Why it is true.} From an even step to an odd one surprise rises by one, and the positive part is $0$. From an odd step
+to an even one it falls by one, and the positive part is $1$. Each pair of steps pays exactly one.
+
+\emph{Lean.} \lean{jitter\_earns\_resolution\_strokes}, and \lean{resolution\_strokes\_need\_the\_floor\_first}, which states it as
+the existence of a signal with all three properties (section 1).
+
+\emph{What follows, and what does not.} The signed sum of the same signal is at most $s_0-f=0$, by 1.0, so the fault is in
+rectifying each step. Subtracting a constant floor first does not repair it, since the floor cancels from every
+difference: $(s_n-f)-(s_{n+1}-f)=s_n-s_{n+1}$. The flicker has to be removed before the positive part is taken, by
+averaging it out or by ignoring drops smaller than the noise. Another repair is to pay only for new lows. With
+$m_n=\min(s_0,\dots,s_n)$, every step pays $m_n-m_{n+1}\ge0$ and the total telescopes to $s_0-m_N\le s_0-f$. This
+paragraph is pencil work and is not in the Lean files.
+
+\emph{Where it comes from.} The example is ours. Learning progress is usually measured on smoothed errors for this kind of
+reason \citep{oudeyer2007}.
+
+\subsection{Progress along a path pays for the dark room}
+\emph{In words.} Measure one running surprise signal while the learner walks about, and it will be paid for walking from a
+noisy place to a quiet one, having learned nothing.
+
+\emph{Statement.} Let $f_n$ be the noise floor of wherever the learner is at step $n$. Then
+\[ \sum_{n<N}(s_n-s_{n+1})=\sum_{n<N}\big((s_n-f_n)-(s_{n+1}-f_{n+1})\big)+(f_0-f_N) . \]
+In particular, if $s_n=f_n+\gamma$ with a constant gap $\gamma$, the learner is paid $f_0-f_N$.
+
+\emph{Why it is true.} Both sums telescope: the left to $s_0-s_N$, the right to $(s_0-f_0)-(s_N-f_N)$. They differ by
+$f_0-f_N$. With a constant gap the first term on the right is zero.
+
+\emph{Lean.} \lean{trajectory\_fun\_splits}, \lean{dark\_room\_pays} (section 11). Measured above the floor, the same walk
+pays exactly nothing: \lean{flat\_gap\_feed\_teaches\_nothing} (section 28).
+
+\emph{Where it comes from.} The dark room is the standard objection to minimising surprise \citep{friston2012darkroom}.
+The extra term depends only on where the walk starts and ends, which is the form of potential-based reward shaping
+\citep{ng1999}: going round a loop earns nothing, and only ending somewhere quieter pays. The remedy is to measure
+progress per region, or as information gained about fixed unknowns, as in 4.2.
+
+\subsection{Moving to a gap pays}
+\emph{In words.} When a learner leaves a stale place, what matters is how much there is to learn at the new one and how fast it
+can be learned.
+
+\emph{Statement.} Suppose surprise in the new region is $f+c^n\gamma$ after $n$ steps, with gap $\gamma>0$ and
+$0\le c<1$. The fun earned in $K>0$ steps is $\gamma(1-c^K)>0$.
+
+\emph{Why it is true.} The sum telescopes to $(f+\gamma)-(f+c^K\gamma)$, and $c^K<1$. Staying in a stale place, where fun is at
+most $\varepsilon$ a step, earns at most $K\varepsilon$, so the move is certain to be better once
+$\gamma(1-c^K)>K\varepsilon$. With $\gamma=0$ the move pays nothing.
+
+\emph{Lean.} \lean{geometric\_fun} (section 26) is the formula and \lean{flip\_to\_a\_gap\_pays} (section 21) its sign.
+
+\emph{Where it comes from.} The rule for \emph{when} to move is the flip, 5.8. Geometric closing of the gap is an assumed
+learning curve, chosen because it is the simplest.
+
+\subsection{The zone where help helps}
+\emph{In words.} Help is worth something exactly where there is a gap and the helper closes it faster than the learner would
+alone. Where everything is known, or nothing can be learned even with help, a teacher adds nothing.
+
+\emph{Statement.} Alone the learner keeps a fraction $a$ of its gap $\gamma$ each step, and with help a fraction $h$. Over
+$K$ steps, help adds $\gamma(a^K-h^K)$. This is $0$ if $\gamma=0$ or $h=a$, and positive if $\gamma>0$, $0\le h<a$ and
+$K>0$. Among finitely many regions there is one where help adds the most.
+
+\emph{Why it is true.} By 6.3 the two totals are $\gamma(1-h^K)$ and $\gamma(1-a^K)$; subtract. Raising to a positive power keeps
+the order of non-negative numbers. A finite non-empty set of numbers has a largest member.
+
+\emph{Lean.} \lean{help\_adds\_zpdValue}, \lean{no\_gap\_no\_zone}, \lean{no\_speedup\_no\_zone},
+\lean{zone\_is\_gap\_plus\_speedup}, \lean{zone\_has\_a\_centre} (section 26). By 5.5, the zone also closes once the
+teacher stops learning: \lean{still\_teacher\_closes\_the\_zone}.
+
+\emph{Where it comes from.} The zone of proximal development is \citet{vygotsky1978}. The formula is our reading of it, not
+his.
+
+
+\section*{Part 7. Compression}
+\addcontentsline{toc}{section}{Part 7. Compression}
+\setcounter{section}{7}\setcounter{subsection}{0}
+
+A compressor that predicts each symbol before seeing it pays that symbol's surprise in bits. Its file size is therefore a
+sum of surprises, and Parts 1 and 2 apply to it. Below, $s_i$ is the surprise on symbol $i$ and $M$ is the number of
+symbols.
+
+\subsection{Size is program, floor and structure}
+\emph{In words.} The size of a compressed file splits into three: the program, the final level of surprise charged on every
+symbol, and the extra paid at the start while the compressor was still learning.
+
+\emph{Statement.} For any program size $P$ and any sequence $s$,
+\[ P+\sum_{i<M}s_i\;=\;P+M\,s_M+\sum_{i<M}(s_i-s_M) . \]
+
+\emph{Why it is true.} $\sum_{i<M}(s_i-s_M)=\sum_{i<M}s_i-Ms_M$.
+
+\emph{Lean.} \lean{code\_length\_splits} (section 17), \lean{hutter\_score\_splits} (section 18).
+
+\emph{Where it comes from.} Adding up one-step-ahead surprises is the prequential code \citep{dawid1984}. Reading the last sum as learnable
+structure and $Ms_M$ as what stays random to a bounded learner is the epiplexity estimate of \citet{finzi2026}. The
+identity holds for any sequence; the reading needs $s_M$ to be near the level where learning stops. Program plus data is
+how the Hutter Prize is scored \citep{hutterprize}.
+
+\subsection{The area is fun, weighted by when it came}
+\emph{In words.} Entry 1.0 measures learning by how far surprise fell. The last term of 7.1 measures the area under the curve.
+They are related exactly: the area counts each fall once for every symbol that had to be paid for before it came.
+
+\emph{Statement.} $\displaystyle\sum_{i<M}(s_i-s_M)=\sum_{j<M}(j+1)(s_j-s_{j+1}) .$
+
+\emph{Why it is true.} Write $s_i-s_M=\sum_{j=i}^{M-1}(s_j-s_{j+1})$ and change the order of summation. The fall at step $j$
+appears once for each $i=0,\dots,j$, which is $j+1$ times.
+
+\emph{Lean.} \lean{area\_above\_final\_is\_weighted\_fun} (section 17), by induction on $M$.
+
+\emph{Where it comes from.} Summation by parts. The lesson for a compressor is that the same fact learned earlier is cheaper:
+total fun does not depend on when it comes, and file size does.
+
+\subsection{No compressor beats the floor}
+\emph{In words.} If surprise never falls below some level, the file cannot be smaller than that level times its length.
+
+\emph{Statement.} If $s_i\ge f$ for all $i$, then $\sum_{i<M}s_i\ge Mf$.
+
+\emph{Why it is true.} Add $M$ inequalities.
+
+\emph{Lean.} \lean{no\_compressor\_beats\_the\_floor} (section 18). It is the same sum as the raw-surprise half of 4.1, read as a cost
+where that entry reads it as a reward.
+
+\emph{Where it comes from.} The floor of an unbounded predictor is the entropy of the source \citep{shannon1948,shannon1951}.
+Here $f$ is whatever this learner, with its time, memory and arithmetic, cannot get below, and it is a hypothesis: the theorem
+does not say what the floor of a text is.
+
+\subsection{Keep-or-drop gives the shortest two-part code}
+\emph{In words.} Start with a plain compressor and a list of possible additions. Each makes the program longer and the data
+shorter. Adding exactly the ones that save more than they cost gives the shortest total.
+
+\emph{Statement.} Let rule $c$ in a finite set $S$ save $\sigma_c$ bits and cost $\kappa_c$. For every $A\subseteq S$ and any
+baseline $B$,
+\[ B-\sum_{c\in S,\ \sigma_c>\kappa_c}(\sigma_c-\kappa_c)\;\le\;B-\sum_{c\in A}(\sigma_c-\kappa_c) . \]
+
+\emph{Why it is true.} This is 2.2 with $v_c=\sigma_c-\kappa_c$ and with $w_c=1$ on $A$ and $0$ off it.
+
+\emph{Lean.} \lean{discovered\_beats\_handpicked} (section 13), \lean{keep\_or\_drop\_minimizes\_code\_length} (section 18), both
+derived from \lean{keep\_what\_pays\_is\_best} in section 38.
+
+\emph{Where it comes from.} Two-part minimum description length \citep{rissanen1978,grunwald2007}. The theorem assumes the savings
+add. In a real compressor they overlap, so a rule has to be tested in the presence of the others; the Hutter paper reports
+what happened when we did that \citep{zerillo2026hutter}.
+
+\subsection{A pattern becomes a rule at a critical count}
+\emph{In words.} A pattern is worth writing down once it has been seen often enough. Noise never is. The switch from ``not worth
+it'' to ``worth it'' has the shape of a phase transition.
+
+\emph{Statement.} Let a pattern be used $n$ times, save $a>0$ bits a use and cost $u$. Then $na-u>f\iff n>(u+f)/a$. If instead
+$a\le0$, with $n,u,f\ge0$, then $na-u\le f$; and if $u=0$ and $n,a>0$ the gain is positive. Put $\alpha=u+f-na$ and
+$\mathcal E(\varphi)=\alpha\varphi^2+b\varphi^4$. If $\alpha\ge0$ and $b\ge0$ then $\mathcal E\ge0$ everywhere. If
+$\alpha<0$ and $b>0$ then $\mathcal E(\varphi)<0$ for some $\varphi$.
+
+\emph{Why it is true.} The first line is 2.3. With $a\le0$, $na\le0$ and $-u\le0\le f$. For $\mathcal E$: both terms are
+non-negative in the first case. In the second put $\varphi^2=-\alpha/(2b)>0$, which gives
+\[ \mathcal E=-\frac{\alpha^2}{2b}+\frac{\alpha^2}{4b}=-\frac{\alpha^2}{4b}<0 . \]
+
+\emph{Lean.} \lean{pattern\_nucleates\_iff}, \lean{noise\_never\_nucleates}, \lean{free\_memory\_always\_nucleates},
+\lean{no\_order\_when\_a\_nonneg}, \lean{order\_wins\_when\_a\_neg}, \lean{pattern\_crystallizes},
+\lean{pattern\_dissolves} (section 10).
+
+\emph{Where it comes from.} The threshold is description length, as in 2.3. The energy $\mathcal E$ is Landau's form for a continuous
+phase transition \citep{landau1937}. It is a picture: we chose $\alpha$ so that its sign changes at the threshold, and
+nothing here derives $\mathcal E$ from a learner.
+
+\subsection{Digits: what a change of base keeps and loses}
+\emph{In words.} A check with ten possible answers can tell more apart than a check with two. Writing a number in another base loses
+nothing, as long as you may use as many digits as you need. With a fixed number of digits, some numbers must share a
+code.
+
+\emph{Statement.} If $k$ checks with $b$ possible answers each tell $N$ candidates apart, then $N\le b^k$. Reading back the
+base-$b$ digits of $n$ returns $n$. If $N>b^k$, any code of $N$ values into $k$ base-$b$ digits gives two of them the same
+code. In particular ten values do not fit in three bits.
+
+\emph{Why it is true.} There are $b^k$ sequences of $k$ answers, and also $b^k$ strings of $k$ digits, so both counts are the
+pigeonhole principle. Reading digits back is the definition of place value. And $10>2^3$.
+
+\emph{Lean.} \lean{b\_way\_checks\_carry\_at\_most\_log\_b\_bits}, \lean{base\_change\_is\_lossless},
+\lean{fixed\_digits\_lose\_information}, \lean{ten\_needs\_four\_bits} (section 46).
+
+\emph{Where it comes from.} The count behind the logarithmic measure of information \citep{shannon1948}. Entry 3.9 is the case
+$b=2$.
+
+
+\section*{Part 8. Everything else}
+\addcontentsline{toc}{section}{Part 8. Everything else}
+\setcounter{section}{8}\setcounter{subsection}{0}
+
+These entries are independent of each other. Entries 8.1 to 8.7 are about memory and company, 8.8 to 8.10 about survival,
+8.11 to 8.13 about choosing and sharing rules, 8.14 to 8.17 about minds and partners, and 8.18 to 8.20 about the limits and
+the price of looking.
+
+\subsection{Keeping a memory never hurts, on average}
+\emph{In words.} Knowing which episode came before can only make what comes next less surprising, averaged over how the two really occur
+together, provided the memory is used with the right probabilities.
+
+\emph{Statement.} If $p(e,n)>0$ is the joint distribution of remembered episode $e$ and next event $n$, then
+\[ \sum_{e,n}p(e,n)\log\frac{p(e,n)}{p(e)\,p(n)}\;\ge\;0 . \]
+
+\emph{Why it is true.} Since $p(e,n)/p(e)=p(n\mid e)$, each logarithm is $\log p(n\mid e)-\log p(n)$, the surprise that the memory
+saves. The sum is $D\big(p(e,n)\,\|\,p(e)p(n)\big)$, and the product of the marginals sums to one, so 4.7 applies.
+
+\emph{Lean.} \lean{keeping\_a\_memory\_never\_hurts\_on\_average} (section 2).
+
+\emph{Where it comes from.} Mutual information is never negative; equivalently, conditioning cannot raise entropy
+\citep{shannon1948,cover2006}. The words ``on average'' and ``right probabilities'' carry weight: a single memory can mislead, a
+miscalibrated one can mislead on average, and storage is not free (7.5).
+
+\subsection{Every shared moment lands in one of four squares}
+\emph{In words.} After a surprise, either I have resolved it or not, and either you have or not. That makes four cases: we laugh together,
+I tell you, I ask you, or it is still open. Exactly one holds.
+
+\emph{Statement.} For signals $m,t$ and bars $\beta_m,\beta_t$, exactly one of these holds: ($m\ge\beta_m$, $t\ge\beta_t$),
+($m\ge\beta_m$, $t<\beta_t$), ($m<\beta_m$, $t\ge\beta_t$), ($m<\beta_m$, $t<\beta_t$). If the first holds and neither signal
+falls, it still holds.
+
+\emph{Why it is true.} For real numbers exactly one of $x\ge\beta$ and $x<\beta$ is true; take both signals together. If
+$m'\ge m\ge\beta_m$ then $m'\ge\beta_m$.
+
+\emph{Lean.} \lean{every\_moment\_has\_a\_square}, \lean{squares\_never\_overlap}, \lean{exactly\_one\_square},
+\lean{landed\_together\_stays\_landed} (section 3). For a party of two, the first and last squares say that everyone resolved and
+that nobody did: \lean{two\_guest\_landed\_together}, \lean{two\_guest\_still\_open} (section 4).
+
+\emph{Where it comes from.} Ours, and only bookkeeping. It guarantees that a robot reading the room always has one reading and
+never two. Whether its signals track what people feel is a question for experiment.
+
+\subsection{A callback pays only those who were there}
+\emph{In words.} A word that points back to a shared episode helps the people who remember it and does nothing for the others. Letting more
+people in on it never lowers its value.
+
+\emph{Statement.} Let $\tau$ be the true distribution of what comes next and $\pi_g$ guest $g$'s prediction before the callback.
+Guests who hold the key move to $\tau$; the others stay at $\pi_g$. The gain of a guest who moves from $\pi_g$ to $\rho$ is
+$\sum_y\tau(y)\big(\log\rho(y)-\log\pi_g(y)\big)$. Then outsiders gain $0$, insiders gain $D(\tau\,\|\,\pi_g)\ge0$, the party's total is the
+sum over insiders, and enlarging the set of insiders does not lower it.
+
+\emph{Why it is true.} With $\rho=\pi_g$ every term is zero. With $\rho=\tau$ the sum is the divergence, non-negative by 4.7. A new
+insider replaces a $0$ by a non-negative number.
+
+\emph{Lean.} \lean{outsider\_gains\_nothing}, \lean{insider\_never\_loses}, \lean{only\_insiders\_count},
+\lean{sharing\_the\_key\_never\_hurts} (section 4).
+
+\emph{Where it comes from.} Shared references that shorten later talk are studied in \citet{clark1986}, and in robots by
+\citet{steels2003}. That insiders become perfectly calibrated is an idealisation.
+
+\subsection{In-jokes are capped by their insiders}
+\emph{In words.} A joke for a few can bring the party no more than the few times what it is worth to each. A plainer joke that everyone gets can
+beat it. And nobody is released from a tension they never felt.
+
+\emph{Statement.} Let $I$ be the insiders among guests $G$. If the in-joke gives each insider at most $v$ and each outsider at most $0$, its
+total is at most $|I|\,v$. If another joke gives everyone at least $w$ and $|I|\,v<|G|\,w$, that joke's total is strictly
+larger. If tension $\theta^g_n\ge f^g$, total release satisfies
+$\sum_g\sum_{n<N}(\theta^g_n-\theta^g_{n+1})\le\sum_g(\theta^g_0-f^g)$, and a guest with $\theta^g_0=f^g$ gets at most $0$.
+
+\emph{Why it is true.} Add over guests: $|I|$ terms at most $v$, the rest at most $0$; and $|G|$ terms at least $w$. For example, an in-joke
+worth $1$ to two guests of five brings $2$, and a joke worth $0.6$ to all five brings $3$. The release statement is 4.2
+with guests for regions.
+
+\emph{Lean.} \lean{in\_joke\_capped\_by\_insiders}, \lean{inclusive\_beats\_in\_joke},
+\lean{shared\_release\_bounded\_by\_shared\_tension}, \lean{no\_tension\_no\_release} (section 4).
+
+\emph{Where it comes from.} Ours, as a small model. It scores the party by adding up its guests, which is a choice.
+
+\subsection{Moving together and taking turns}
+\emph{In words.} Two coupled rhythms can settle into moving together or into taking turns. Moving together is the sturdier of the two. Taking turns holds
+only while one part of the coupling is strong enough, and there is an exact point where it gives way.
+
+\emph{Statement.} Let the relative phase drift as $\dot\varphi=h(\varphi)=-a\sin\varphi-2b\sin2\varphi$. Then $h(0)=h(\pi)=0$,
+$h'(\varphi)=-a\cos\varphi-4b\cos2\varphi$, and
+\[ h'(0)<0\iff a+4b>0,\qquad h'(\pi)<0\iff a<4b . \]
+
+\emph{Why it is true.} $\sin0=\sin\pi=\sin2\pi=0$. Differentiate, then put in $\cos0=1$, $\cos\pi=-1$ and $\cos2\pi=1$:
+$h'(0)=-a-4b$ and $h'(\pi)=a-4b$. A negative slope means that a small slip is pulled back.
+
+\emph{Lean.} \lean{in\_phase\_is\_a\_rest\_point}, \lean{anti\_phase\_is\_a\_rest\_point}, \lean{hkb\_has\_slope},
+\lean{in\_phase\_holds\_iff}, \lean{anti\_phase\_holds\_iff} (section 6).
+
+\emph{Where it comes from.} The model and its transition at $b/a=1/4$ are \citet{hkb1985}; see also \citet{kelso1995}. The files prove
+the sign of the slope. That a negative slope gives stability is the standard linear test and is not formalised.
+
+\subsection{Sharing a stage}
+\emph{In words.} Stage time is limited, so a minute for one act is a minute less for another. What the room gets out of it is not limited in the
+same way. A host paid by the room gains nothing by making any act worse.
+
+\emph{Statement.} Let act $i$ have time $x_i\ge0$ and resolve the room at rate $r_i$, for a total $\sum_ix_ir_i$. If two bookings have the
+same total time, $\sum_i(x'_i-x_i)=0$. If $r'_i\le r_i$ for all $i$, then $\sum x_ir'_i\le\sum x_ir_i$. And
+$\sum_ix_ir_i\le\big(\sum_ix_i\big)\max_ir_i$, with equality when the best act has all the time.
+
+\emph{Why it is true.} The first is subtraction. The others multiply an inequality between rates by $x_i\ge0$ and add.
+
+\emph{Lean.} \lean{airtime\_is\_zero\_sum}, \lean{no\_gain\_from\_sabotage}, \lean{booking\_capped\_by\_best},
+\lean{best\_booking\_reaches\_cap} (section 7).
+
+\emph{Where it comes from.} A linear programme with one constraint, whose optimum is at a corner, as in 2.2. Real acts tire and rooms
+want variety, so real rates are not constant and real line-ups are not one act long.
+
+\subsection{Fog: limiting what an outsider can learn}
+\emph{In words.} If a message would be almost as likely whatever the secret is, then seeing it hardly moves an outsider's belief about the secret.
+Hiding a layer for those who need it costs the rest of the room nothing.
+
+\emph{Statement.} Let the message have probability $\lambda(x)>0$ when the secret is $x$, and let $\pi(x)>0$ be the outsider's prior. If
+$\lambda(x)\le e^{\varepsilon}\lambda(x')$ for all $x,x'$, the posterior $\pi^*$ satisfies
+\[ \frac{\pi^*(x)}{\pi^*(x')}\;\le\;e^{\varepsilon}\,\frac{\pi(x)}{\pi(x')} . \]
+If $\lambda$ is constant then $\pi^*=\pi$. If each hidden layer is worth $\eta_g\ge0$ to those who can read it, then adding it to a
+surface worth $\zeta_g$ never lowers the total.
+
+\emph{Why it is true.} By Bayes' rule $\pi^*(x)=\lambda(x)\pi(x)/\sum_y\lambda(y)\pi(y)$. In a ratio the sum cancels, leaving
+$\frac{\lambda(x)}{\lambda(x')}\cdot\frac{\pi(x)}{\pi(x')}$. If $\lambda=c$, the sum is $c$ and cancels too. For the last part, add
+non-negative numbers.
+
+\emph{Lean.} \lean{fog\_bounds\_what\_outsiders\_learn}, \lean{full\_fog\_reveals\_nothing},
+\lean{shelter\_never\_costs\_the\_room} (section 8).
+
+\emph{Where it comes from.} The condition on $\lambda$ is that of differential privacy \citep{dwork2006}, applied to the secret itself. The
+bound is for one message. Over several independent messages the factors multiply, so the budgets $\varepsilon$ add.
+
+\subsection{The error threshold for a memory}
+\emph{In words.} A memory that is rewritten each time it is used picks up errors. It lasts only if what it gains per round outweighs what the errors
+take away, and so for a given error rate there is a longest memory that can last.
+
+\emph{Statement.} Let a memory of length $L$ have advantage $A>0$ and error rate $u$ per unit, so that each round multiplies it by
+$Ae^{-uL}$. If $uL<\log A$ the factor is above $1$. If $uL>\log A$ it is below $1$.
+
+\emph{Why it is true.} $uL<\log A\iff e^{uL}<A\iff1<Ae^{-uL}$, because the exponential is increasing; and the same with the signs turned
+round.
+
+\emph{Lean.} \lean{memory\_survives\_below\_threshold}, \lean{memory\_fades\_above\_threshold} (section 9a).
+
+\emph{Where it comes from.} The error threshold is \citet{eigen1971}, in the form given by \citet{nowak2006}. The exact chance of copying $L$
+units without error is $(1-u)^L$, for which $e^{-uL}$ is the usual approximation at small $u$. Using it for memories instead
+of genomes is our analogy.
+
+\subsection{Memories compete, and good ones keep a foothold}
+\emph{In words.} When memories share a limited space in proportion to how useful they are, the ones better than average grow. And a new idea with an edge
+has a chance of taking over that does not vanish as the room gets bigger.
+
+\emph{Statement.} Let $x'_i=x_if_i/\bar f$ with $\bar f=\sum_jx_jf_j>0$. Then $\sum_ix'_i=1$, and if $x_i>0$ and $f_i>\bar f$ then
+$x'_i>x_i$. If $0\le s<1$ and $N\ge1$, then $\dfrac{1-s}{1-s^N}\ge1-s$.
+
+\emph{Why it is true.} $\sum_ix_if_i/\bar f=\bar f/\bar f$. If $f_i/\bar f>1$, multiplying $x_i>0$ by it makes it larger. Since
+$0\le s^N<1$, the denominator lies in $(0,1]$, and dividing by it cannot make a non-negative number smaller.
+
+\emph{Lean.} \lean{context\_shares\_sum\_to\_one}, \lean{above\_average\_memory\_grows} (section 9b),
+\lean{good\_bit\_has\_a\_floor} (section 9c).
+
+\emph{Where it comes from.} The replicator equation \citep{hofbauer1998}, followed over many rounds in 3.10. The fraction is the fixation
+probability of a mutant of relative fitness $r=1/s$ in a population of $N$ \citep{moran1958,nowak2006}; the files take that
+formula as given and prove only the bound.
+
+\subsection{Cooperation needs a likely next round}
+\emph{In words.} Helping someone who may help you back is worth it when the chance of meeting again is at least the cost of helping divided by the
+benefit.
+
+\emph{Statement.} Two players who repay in kind earn $(b-c)/(1-w)$ each, where $b$ is the benefit, $c$ the cost and $w<1$ the chance of another round.
+Someone who defects against such a player earns $b$ once. Then $b\le\dfrac{b-c}{1-w}\iff c\le wb$, and for $b>0$ this is
+$w\ge c/b$.
+
+\emph{Why it is true.} Multiply by $1-w>0$: $b-wb\le b-c$, which is $c\le wb$. Divide by $b$.
+
+\emph{Lean.} \lean{reciprocity\_holds\_iff} (section 9d), \lean{reciprocity\_threshold} (section 37).
+
+\emph{Where it comes from.} Direct reciprocity, one of the five rules in \citet{nowak2006}. The payoff $(b-c)/(1-w)$ is the geometric series
+$(b-c)(1+w+w^2+\cdots)$, put in by hand. The second form is break-even, 2.3.
+
+\subsection{A price finds good trade-offs, but not all of them}
+\emph{In words.} To trade memory against surprise, set a price on memory and minimise the total. Whatever that picks cannot be beaten on both counts.
+But some designs that cannot be beaten are never picked at any price.
+
+\emph{Statement.} Let design $d$ have cost $\kappa(d)$ and surprise $\sigma(d)$. If $d$ minimises $\sigma+\lambda\kappa$ for some
+$\lambda>0$, no design is at least as good on both and strictly better on one. But among the designs $(\kappa,\sigma)=(0,2)$,
+$(1,\tfrac32)$ and $(2,0)$, the middle one is not beaten by either of the others and minimises $\sigma+\lambda\kappa$ for no
+$\lambda$.
+
+\emph{Why it is true.} If $e$ were no worse on both and better on one, then
+$\sigma(e)+\lambda\kappa(e)<\sigma(d)+\lambda\kappa(d)$, a contradiction. In the example, beating $(0,2)$ needs
+$\tfrac32+\lambda\le2$, so $\lambda\le\tfrac12$. Beating $(2,0)$ needs $\tfrac32+\lambda\le2\lambda$, so
+$\lambda\ge\tfrac32$. Both cannot hold.
+
+\emph{Lean.} \lean{price\_picks\_pareto\_point}, \lean{some\_pareto\_points\_have\_no\_price} (section 12).
+
+\emph{Where it comes from.} Scalarisation in multi-objective optimisation \citep{boyd2004}: a price finds only the points on the lower convex
+hull. The practical advice is to measure the whole front directly as well as sweeping a price.
+
+\subsection{Rules that no single task can find}
+\emph{In words.} A pattern may be too rare to pay for itself in any one task and still pay for itself over a lifetime of tasks. A learner that starts afresh
+each time will never find it.
+
+\emph{Statement.} (i) A rule used $n_k$ times in task $k$ clears the floor over all tasks exactly when $\sum_kn_k>(u+f)/a$. (ii) There are three
+tasks in which a rule fails in each and pays over all three. (iii) If $K$ tasks share $\sigma>0$ bits and have $o$ bits each of their
+own, learning the shared part once is cheaper, $u+\sigma+Ko<K(\sigma+o)$, exactly when $K>1+u/\sigma$. (iv) If each task says
+$\iota$ bits about a shared structure of $H_\phi$ bits and leaves $H_c$ of its own, and the total surprise is at most
+$H_\phi+KH_c$, then learning together saves at least $K\iota-H_\phi$. (v) Let one learner improve by $s\mapsto G(s)$, with $G$
+increasing, and another, starting no more surprised, by $s\mapsto G'(s)\le G(s)$. The second is never the more surprised, at
+any step or in total.
+
+\emph{Why it is true.} (i) is 2.3. (ii) One use in each task, one bit saved a use, cost $2$, floor $0$: each task gives $1-2<0$, and
+together $3-2>0$. (iii) Cancel $Ko$, leaving $u<(K-1)\sigma$. (iv) Learned separately the cost is $K(H_c+\iota)$; subtract the
+assumed total. (v) By induction, if $s'\le s$ then $G'(s')\le G(s')\le G(s)$. Then add over steps.
+
+\emph{Lean.} \lean{shared\_rule\_nucleates\_iff}, \lean{category\_invisible\_in\_any\_one\_task}, \lean{meta\_learning\_pays\_iff},
+\lean{meta\_learning\_gain}, \lean{library\_never\_slower}, \lean{library\_lowers\_total\_surprise} (section 13).
+
+\emph{Where it comes from.} Sharing an inductive bias across tasks is \citet{baxter2000}. In (iv) the bound on the total is the chain rule for
+entropy, and it is assumed, not derived.
+
+\subsection{Words, cries and the context window}
+\emph{In words.} A word is worth keeping when others respond to it often enough. The more words share the same number of tries, the better each must do, so a
+creature with little practice does best with a single cry. Anything used often should become a rule and leave the context window.
+
+\emph{Statement.} Let there be $T$ tries, response rate $\beta$, $a$ bits saved per response, upkeep $u$ and floor $f$. (i) A single symbol is worth keeping
+exactly when $\beta>(u+f)/(Ta)$, and never if $\beta=0$ and $u,f\ge0$. (ii) With the tries split over $V$ symbols the bar is
+$V(u+f)/(Ta)$. So if one of $V\ge1$ words clears it, a lone cry with the same $\beta$ and $a$ does too. (iii) The gain of $V$ words
+saving $a_V$ each, less that of one cry saving $a_1$, is $T\beta(a_V-a_1)-(V-1)u$. (iv) Rereading costs $p$ a use, and a rule costs
+$u$ once and $r<p$ a use. The rule is cheaper exactly when $n>u/(p-r)$. (v) With $B$ exposures, words costing $c$ each, and a rule costing $u$
+that saves $s<c$ on each word, the rule yields more words, $(B-u)/(c-s)>B/c$, exactly when $Bs>uc$.
+
+\emph{Why it is true.} (i), (ii) and (iv) are 2.3 with saving $Ta$, $Ta/V$ and $p-r$ per unit. For the cry, $T/V\le T$. (iii) Expand
+$V\big(\tfrac TV\beta a_V-u\big)-(T\beta a_1-u)$. (v) Cross-multiply by the positive numbers $c$ and $c-s$:
+$(B-u)c>B(c-s)$.
+
+\emph{Lean.} \lean{symbol\_grounds\_iff}, \lean{unbitten\_symbol\_never\_grounds}, \lean{rule\_beats\_context\_iff} (section 15),
+\lean{split\_casts\_bar}, \lean{cry\_grounds\_first}, \lean{words\_minus\_cry} (section 25), \lean{spurt\_after\_nucleation},
+\lean{shared\_rule\_steps\_cost\_down} (section 29).
+
+\emph{Where it comes from.} Grounding words by whether a partner responds is the language game of \citet{steels2003}. Item (v) is one possible cause
+of the vocabulary spurt. \citet{mcmurray2007} showed that a spurt also follows from words of varied difficulty learned in parallel, with
+no such rule. The two differ in whether the cost of each later word drops, and the last Lean name is that difference.
+
+\subsection{Weighted laws can stall}
+\emph{In words.} A robot pulled towards a goal by one law and away from it by another can stop where the two cancel. And a robot that wants its partner to keep learning
+has to keep learning itself.
+
+\emph{Statement.} (i) If the net pull $P$ is continuous on $[a,b]$ with $P(a)\ge0$ and $P(b)\le0$, then $P(x)=0$ for some $x\in[a,b]$. (ii) In the
+setting of 5.5, if the learner's total passes every bound, so does the teacher's.
+
+\emph{Why it is true.} (i) is the intermediate value theorem. (ii) By 5.5, $\sum\ell^B\ge\sum\ell^A-u_0$. Given a bound $M$, choose $T$ with
+$\sum_{t<T}\ell^A_t>M+u_0$.
+
+\emph{Lean.} \lean{weighted\_laws\_can\_stall}, \lean{to\_teach\_forever\_learn\_forever} (section 20).
+
+\emph{Where it comes from.} The first is the plot of ``Runaround'' \citep{asimov1942}, where a robot circles a selenium pool at the distance where two of
+its laws balance. The theorem says a balance point exists, not that the robot will end up there.
+
+\subsection{A shared workspace}
+\emph{In words.} When many specialists bid for one small stage, one of them wins. Showing the winning content to more listeners helps if none of them is hurt by
+it, and with a gate none of them is. Taking space from a partner helps the pair only if you learn faster with it than they
+would.
+
+\emph{Statement.} (i) A finite non-empty set of bids has a largest. (ii) If $A\subseteq B$ and every gain is non-negative, then
+$\sum_{l\in A}\mathrm{gain}_l\le\sum_{l\in B}\mathrm{gain}_l$; with gains $g(v_l)v_l$ no assumption on $v$ is needed. (iii) In a workspace of $Q$
+slots of which I hold $m$, learning at rates $r$ for me and $r'$ for you, moving $\delta$ slots to me changes the pair's learning by
+$\delta(r-r')$.
+
+\emph{Why it is true.} (ii) The extra terms are non-negative, by 2.1 in the gated case. (iii) Expand
+$r(m+\delta)+r'(Q-m-\delta)-rm-r'(Q-m)$.
+
+\emph{Lean.} \lean{workspace\_has\_a\_winner}, \lean{broadcasting\_never\_hurts}, \lean{taking\_the\_blocks},
+\lean{taking\_from\_a\_faster\_learner\_never\_pays} (section 22), \lean{gated\_broadcast\_never\_hurts} (section 31).
+
+\emph{Where it comes from.} The global workspace is \citet{baars1988}, and its neural version \citet{dehaene2011}. The theorems borrow the
+architecture. They say nothing about consciousness.
+
+\subsection{Watching, feeding and making together}
+\emph{In words.} Someone who watches without giving anything back takes learning away from the person watched, and runs out of things to learn once that person stops
+changing. Feeds with nothing in common leave people nothing to share. A release that everyone agrees to hurts nobody, and letting people veto parts
+keeps every part that nobody minds.
+
+\emph{Statement.} (i) If a person learns at rate $r$ from each of $Q-\tau$ free slots, taking $\delta$ more costs them $\delta r$. (ii) Score the pair by
+$\min\big(r(Q-\tau),r_W\tau\big)$, with $r\ge0$. Once the person is the slower learner, raising $\tau$ cannot raise the score; and a pair in
+which the person learns nothing scores at most $0$. (iii) If the person has stopped learning, the watcher's total is at most its
+starting uncertainty. (iv) Progress summed over the items two disjoint feeds share is $0$. (v) If
+$s\le\min(\mathrm{gain}_A,\mathrm{gain}_B)$, both groups gain at least $s$; and a ranking by total gain can disagree with a ranking by the
+minimum. (vi) If every member's gain is non-negative the total is too, while a majority can approve something that hurts one member. (vii)
+Release exactly the parts that hurt nobody: every member gains at least $0$, and no part that all accept is lost. (viii) A work posted by
+all its makers reaches at least as many people as any one of them reaches alone.
+
+\emph{Why it is true.} (i) Expand. (ii) The minimum is at most its first argument, which falls as $\tau$ rises. (iii) Entry 5.5 with
+$\ell^B=0$. (iv) An empty sum. (v) A minimum is at most each of its arguments; an item worth $(3,0)$ beats one worth $(1,1)$ on the
+total and loses on the minimum. (vi) Add; and take gains $2,2,-1$. (vii) A sum of non-negative terms, and the definition of the set released.
+(viii) A union contains each of its parts.
+
+\emph{Lean.} \lean{attention\_taken\_is\_learning\_lost}, \lean{reciprocal\_score\_stops\_extraction}, \lean{one\_way\_scores\_zero},
+\lean{watching\_a\_still\_person\_runs\_out} (section 27); \lean{disjoint\_feeds\_share\_nothing},
+\lean{bridging\_item\_teaches\_both}, \lean{total\_and\_bridge\_disagree} (section 28); \lean{consensus\_release\_hurts\_no\_one},
+\lean{majority\_release\_can\_hurt}, \lean{part\_veto\_release\_hurts\_no\_one}, \lean{part\_veto\_keeps\_what\_all\_accept},
+\lean{shared\_post\_reaches\_each\_audience} (section 30).
+
+\emph{Where it comes from.} Ranking by agreement across groups that usually disagree is the bridging algorithm of Community Notes
+\citep{wojcik2022}; taking a minimum over two groups is a much simpler stand-in for it. The rest are design rules written as small
+theorems so that their assumptions are visible.
+
+\subsection{Babbling is always an equilibrium}
+\emph{In words.} If nobody listens, it does not matter what is said; and if what is said means nothing, there is no reason to listen. Neither side can improve
+alone, so talk can stay meaningless.
+
+\emph{Statement.} With trust $w=0$ the sender's payoff $w\cdot\mathrm{pay}(m)$ is the same for every message $m$. With message value $v=0$ every
+level of trust earns the listener $wv=0$, so ignoring is a best reply.
+
+\emph{Why it is true.} Both are multiplication by zero.
+
+\emph{Lean.} \lean{babbling\_is\_an\_equilibrium} (section 32).
+
+\emph{Where it comes from.} The babbling equilibrium of cheap talk \citep{crawford1982}. It is the reason a partnership has to be started by
+something other than talk, such as checks (3.7) or shared stakes (3.8).
+
+\subsection{Searching blind takes as long as it takes}
+\emph{In words.} If the only way to find something is to try places one at a time, no cleverness helps. A true hint does.
+
+\emph{Statement.} One of $N$ places is marked, and a check says only whether this is the one. (i) Until it succeeds, an adaptive strategy is a fixed list of
+places. (ii) So $k$ checks find the mark for at most $k$ of its $N$ possible positions, and if $k<N$ some position is missed. (iii) With
+the mark placed uniformly at random, any strategy, random ones included, succeeds within $k$ checks with probability at most
+$k/N$, so succeeding half the time takes $k\ge N/2$. (iv) If the mark is known to lie in a set $S$, $|S|$ checks are enough.
+
+\emph{Why it is true.} (i) Every answer before success is ``no'', so the next place tried depends only on how many have been tried. (ii) A
+list of $k$ places covers at most $k$. (iii) Each fixed strategy succeeds with probability at most $k/N$ by (ii), and an average of numbers at most
+$k/N$ is at most $k/N$. (iv) Try the members of $S$ in turn.
+
+\emph{Lean.} \lean{blind\_search\_is\_a\_fixed\_list}, \lean{blind\_search\_finds\_at\_most}, \lean{blind\_search\_misses},
+\lean{random\_search\_succeeds\_at\_most}, \lean{half\_the\_time\_needs\_half}, \lean{true\_hint\_bounds\_search} (section 33).
+
+\emph{Where it comes from.} The classical lower bound for unstructured search; the step from fixed to random strategies is Yao's principle
+\citep{yao1977}. A \emph{false} hint is the selective liar of 3.6.
+
+\subsection{Two limits on any learner}
+\emph{In words.} A quantum computer speeds up blind search, but only up to a square root. And for every predictor there is a sequence it gets wrong at every step.
+
+\emph{Statement.} (i) \emph{Assume} the quantum query cost obeys $Q(N)^2\ge c^2N$ with $c>0$ and $Q\ge0$. Then $Q(N)>B$ whenever $N>B^2/c^2$, and
+$N^2\le\frac{N}{c^2}\,Q(N)^2$. (ii) For any rule $p$ that predicts the next bit from the bits so far, the sequence
+$x_{n+1}=1-p(x_1\dots x_n)$ is mispredicted at every step.
+
+\emph{Why it is true.} (i) If $Q(N)\le B$ then $c^2N\le Q(N)^2\le B^2$, against the choice of $N$. For the second part multiply
+$c^2N\le Q(N)^2$ by $N/c^2$; since blind search costs about $N$ classically, taking roots says that this cost is at most
+$\sqrt N/c$ times the quantum one. (ii) By construction.
+
+\emph{Lean.} \lean{quantum\_search\_still\_unbounded}, \lean{quantum\_speedup\_at\_most\_quadratic},
+\lean{every\_predictor\_can\_be\_fooled} (section 35).
+
+\emph{Where it comes from.} Searching in about $\sqrt N$ queries is \citet{grover1996}. The matching lower bound is \citet{bbbv1997}, made exact by
+\citet{zalka1999}; it enters here as a hypothesis, because quantum mechanics is not formalised in the files. The sequence built
+against the predictor is the diagonal argument, used for prediction by \citet{legg2006}. It is why an optimal learner over all
+computable sequences \citep{solomonoff1964,hutter2005} cannot itself be computable; that last step is not formalised.
+
+\subsection{What a check costs in energy}
+\emph{In words.} If every check ends by wiping its answer, and wiping a bit has a least cost, then energy grows with the number of checks. Blind searching then costs
+energy in proportion to the number of possibilities, and well-chosen questions only in proportion to its logarithm.
+
+\emph{Statement.} \emph{Assume} step $t$ costs at least $\epsilon\,e_t$, where $e_t$ is the number of bits erased and
+$\epsilon=k_BT\ln2\ge0$ (Landauer), and that each check erases $e_t\ge b$. Then $K$ checks cost at least $K\,b\,\epsilon$. Telling
+$N$ things apart by blind checks costs at least $(N-1)\,b\,\epsilon$, for $b\ge0$. By $k$ yes-or-no checks it costs at least $k\,b\,\epsilon$ with
+$2^k\ge N$. The cost $\epsilon$ does not fall as temperature rises, and for $\epsilon>0$ dropping a memory of $m>0$ bits costs more than nothing.
+
+\emph{Why it is true.} Add $K$ terms, each at least $\epsilon b$. Then use $k\ge N-1$ for blind checks and $N\le2^k$ for yes-or-no ones, both from 3.9.
+
+\emph{Lean.} \lean{energy\_linear\_in\_checks}, \lean{blind\_search\_energy}, \lean{structured\_search\_energy},
+\lean{colder\_is\_cheaper}, \lean{dropping\_costs\_energy} (section 40).
+
+\emph{Where it comes from.} \citet{landauer1961}; see \citet{bennett1982}, who also shows that a computation can in principle avoid erasing. So $b$ may
+be zero, and then the bound says nothing. Both assumptions are about hardware, and neither is proved here.
+
+
+%% INDEX BEGIN (written by check_lean_names.py)
+\section*{Index of Lean theorems}
+\addcontentsline{toc}{section}{Index of Lean theorems}
+All 229 theorems, by the section of the files in which each first appears, with the entries that cite it.
+``Step'' marks a lemma used only inside the proof of another theorem.
+\begin{multicols}{2}\scriptsize\raggedright
+\par\smallskip\noindent\textbf{Section 1}\par\nobreak
+\noindent\texttt{fun\_bounded\_by\_resolvable\_surprise}\ \dotfill\ 1.0, 4.1\par
+\noindent\texttt{noisy\_tv\_pays\_no\_fun}\ \dotfill\ 4.1\par
+\noindent\texttt{raw\_surprise\_pays\_the\_noisy\_tv}\ \dotfill\ 4.1\par
+\noindent\texttt{jitter\_earns\_resolution\_strokes}\ \dotfill\ 6.1\par
+\noindent\texttt{resolution\_strokes\_need\_the\_floor\_first}\ \dotfill\ 6.1\par
+\par\smallskip\noindent\textbf{Section 2}\par\nobreak
+\noindent\texttt{gibbs\_inequality}\ \dotfill\ 4.7\par
+\noindent\texttt{keeping\_a\_memory\_never\_hurts\_on\_average}\ \dotfill\ 8.1\par
+\par\smallskip\noindent\textbf{Section 3}\par\nobreak
+\noindent\texttt{every\_moment\_has\_a\_square}\ \dotfill\ 8.2\par
+\noindent\texttt{squares\_never\_overlap}\ \dotfill\ 8.2\par
+\noindent\texttt{exactly\_one\_square}\ \dotfill\ 8.2\par
+\noindent\texttt{landed\_together\_stays\_landed}\ \dotfill\ 8.2\par
+\par\smallskip\noindent\textbf{Section 4}\par\nobreak
+\noindent\texttt{outsider\_gains\_nothing}\ \dotfill\ 8.3\par
+\noindent\texttt{insider\_never\_loses}\ \dotfill\ 8.3\par
+\noindent\texttt{only\_insiders\_count}\ \dotfill\ 8.3\par
+\noindent\texttt{sharing\_the\_key\_never\_hurts}\ \dotfill\ 8.3\par
+\noindent\texttt{in\_joke\_capped\_by\_insiders}\ \dotfill\ 8.4\par
+\noindent\texttt{inclusive\_beats\_in\_joke}\ \dotfill\ 8.4\par
+\noindent\texttt{shared\_release\_bounded\_by\_shared\_tension}\ \dotfill\ 8.4\par
+\noindent\texttt{no\_tension\_no\_release}\ \dotfill\ 8.4\par
+\noindent\texttt{two\_guest\_landed\_together}\ \dotfill\ 8.2\par
+\noindent\texttt{two\_guest\_still\_open}\ \dotfill\ 8.2\par
+\par\smallskip\noindent\textbf{Section 5}\par\nobreak
+\noindent\texttt{free\_energy\_bounds\_surprise}\ \dotfill\ 4.8\par
+\par\smallskip\noindent\textbf{Section 6}\par\nobreak
+\noindent\texttt{in\_phase\_is\_a\_rest\_point}\ \dotfill\ 8.5\par
+\noindent\texttt{anti\_phase\_is\_a\_rest\_point}\ \dotfill\ 8.5\par
+\noindent\texttt{hkb\_has\_slope}\ \dotfill\ 8.5\par
+\noindent\texttt{in\_phase\_holds\_iff}\ \dotfill\ 8.5\par
+\noindent\texttt{anti\_phase\_holds\_iff}\ \dotfill\ 8.5\par
+\par\smallskip\noindent\textbf{Section 7}\par\nobreak
+\noindent\texttt{airtime\_is\_zero\_sum}\ \dotfill\ 8.6\par
+\noindent\texttt{no\_gain\_from\_sabotage}\ \dotfill\ 8.6\par
+\noindent\texttt{booking\_capped\_by\_best}\ \dotfill\ 8.6\par
+\noindent\texttt{best\_booking\_reaches\_cap}\ \dotfill\ 8.6\par
+\par\smallskip\noindent\textbf{Section 8}\par\nobreak
+\noindent\texttt{fog\_bounds\_what\_outsiders\_learn}\ \dotfill\ 8.7\par
+\noindent\texttt{full\_fog\_reveals\_nothing}\ \dotfill\ 8.7\par
+\noindent\texttt{shelter\_never\_costs\_the\_room}\ \dotfill\ 8.7\par
+\par\smallskip\noindent\textbf{Section 9}\par\nobreak
+\noindent\texttt{memory\_survives\_below\_threshold}\ \dotfill\ 8.8\par
+\noindent\texttt{memory\_fades\_above\_threshold}\ \dotfill\ 8.8\par
+\noindent\texttt{context\_shares\_sum\_to\_one}\ \dotfill\ 8.9\par
+\noindent\texttt{above\_average\_memory\_grows}\ \dotfill\ 8.9\par
+\noindent\texttt{good\_bit\_has\_a\_floor}\ \dotfill\ 8.9\par
+\noindent\texttt{reciprocity\_holds\_iff}\ \dotfill\ 8.10\par
+\par\smallskip\noindent\textbf{Section 10}\par\nobreak
+\noindent\texttt{pattern\_nucleates\_iff}\ \dotfill\ 7.5\par
+\noindent\texttt{noise\_never\_nucleates}\ \dotfill\ 7.5\par
+\noindent\texttt{free\_memory\_always\_nucleates}\ \dotfill\ 7.5\par
+\noindent\texttt{no\_order\_when\_a\_nonneg}\ \dotfill\ 7.5\par
+\noindent\texttt{order\_wins\_when\_a\_neg}\ \dotfill\ 7.5\par
+\noindent\texttt{pattern\_crystallizes}\ \dotfill\ 7.5\par
+\noindent\texttt{pattern\_dissolves}\ \dotfill\ 7.5\par
+\par\smallskip\noindent\textbf{Section 11}\par\nobreak
+\noindent\texttt{fun\_bounded\_by\_regions}\ \dotfill\ 4.2\par
+\noindent\texttt{trajectory\_fun\_splits}\ \dotfill\ 6.2\par
+\noindent\texttt{dark\_room\_pays}\ \dotfill\ 6.2\par
+\noindent\texttt{info\_gain\_bounded\_by\_prior\_uncertainty}\ \dotfill\ 4.2\par
+\par\smallskip\noindent\textbf{Section 12}\par\nobreak
+\noindent\texttt{price\_picks\_pareto\_point}\ \dotfill\ 8.11\par
+\noindent\texttt{some\_pareto\_points\_have\_no\_price}\ \dotfill\ 8.11\par
+\par\smallskip\noindent\textbf{Section 13}\par\nobreak
+\noindent\texttt{shared\_rule\_nucleates\_iff}\ \dotfill\ 8.12\par
+\noindent\texttt{category\_invisible\_in\_any\_one\_task}\ \dotfill\ 8.12\par
+\noindent\texttt{meta\_learning\_pays\_iff}\ \dotfill\ 2.3, 8.12\par
+\noindent\texttt{meta\_learning\_gain}\ \dotfill\ 8.12\par
+\noindent\texttt{library\_never\_slower}\ \dotfill\ 8.12\par
+\noindent\texttt{library\_lowers\_total\_surprise}\ \dotfill\ 8.12\par
+\noindent\texttt{discovered\_beats\_handpicked}\ \dotfill\ 7.4\par
+\par\smallskip\noindent\textbf{Section 14}\par\nobreak
+\noindent\texttt{uncertainty\_ledger}\ \dotfill\ 4.3\par
+\noindent\texttt{learning\_is\_fed\_by\_the\_world}\ \dotfill\ 4.3\par
+\noindent\texttt{free\_energy\_is\_surprise\_plus\_error}\ \dotfill\ 4.8\par
+\par\smallskip\noindent\textbf{Section 15}\par\nobreak
+\noindent\texttt{symbol\_grounds\_iff}\ \dotfill\ 8.13\par
+\noindent\texttt{unbitten\_symbol\_never\_grounds}\ \dotfill\ 8.13\par
+\noindent\texttt{rule\_beats\_context\_iff}\ \dotfill\ 8.13\par
+\noindent\texttt{party\_ledger}\ \dotfill\ 4.3\par
+\noindent\texttt{equilibrium\_learning\_runs\_out}\ \dotfill\ 4.4\par
+\par\smallskip\noindent\textbf{Section 16}\par\nobreak
+\noindent\texttt{pressure\_step\_le}\ \dotfill\ step\par
+\noindent\texttt{pressure\_le\_self}\ \dotfill\ step\par
+\noindent\texttt{pressure\_after\_learning}\ \dotfill\ step\par
+\noindent\texttt{stale\_basin\_triggers\_flip}\ \dotfill\ 5.8\par
+\noindent\texttt{learning\_holds\_off\_flip}\ \dotfill\ 5.8\par
+\par\smallskip\noindent\textbf{Section 17}\par\nobreak
+\noindent\texttt{code\_length\_splits}\ \dotfill\ 7.1\par
+\noindent\texttt{area\_above\_final\_is\_weighted\_fun}\ \dotfill\ 7.2\par
+\par\smallskip\noindent\textbf{Section 18}\par\nobreak
+\noindent\texttt{keep\_or\_drop\_minimizes\_code\_length}\ \dotfill\ 7.4\par
+\noindent\texttt{hutter\_score\_splits}\ \dotfill\ 7.1\par
+\noindent\texttt{no\_compressor\_beats\_the\_floor}\ \dotfill\ 7.3\par
+\par\smallskip\noindent\textbf{Section 19}\par\nobreak
+\noindent\texttt{passing\_teaches\_the\_judge\_nothing}\ \dotfill\ 5.3\par
+\noindent\texttt{learner\_keeps\_pace\_with\_teacher}\ \dotfill\ 5.5\par
+\noindent\texttt{finite\_teacher\_finite\_learner}\ \dotfill\ 5.5\par
+\noindent\texttt{stuck\_equilibrium\_costs\_words\_forever}\ \dotfill\ 4.4\par
+\noindent\texttt{grounded\_equilibrium\_needs\_no\_words}\ \dotfill\ 4.4\par
+\par\smallskip\noindent\textbf{Section 20}\par\nobreak
+\noindent\texttt{weighted\_laws\_can\_stall}\ \dotfill\ 8.14\par
+\noindent\texttt{to\_teach\_forever\_learn\_forever}\ \dotfill\ 8.14\par
+\par\smallskip\noindent\textbf{Section 21}\par\nobreak
+\noindent\texttt{forgetting\_is\_fake\_fun}\ \dotfill\ 4.3\par
+\noindent\texttt{flip\_to\_a\_gap\_pays}\ \dotfill\ 6.3\par
+\par\smallskip\noindent\textbf{Section 22}\par\nobreak
+\noindent\texttt{workspace\_has\_a\_winner}\ \dotfill\ 8.15\par
+\noindent\texttt{broadcasting\_never\_hurts}\ \dotfill\ 8.15\par
+\noindent\texttt{taking\_the\_blocks}\ \dotfill\ 8.15\par
+\noindent\texttt{taking\_from\_a\_faster\_learner\_never\_pays}\ \dotfill\ 8.15\par
+\par\smallskip\noindent\textbf{Section 23}\par\nobreak
+\noindent\texttt{pair\_step\_is\_the\_ledger}\ \dotfill\ 5.7\par
+\noindent\texttt{pair\_stays\_in\_box}\ \dotfill\ 5.7\par
+\noindent\texttt{only\_rest\_point\_is\_frozen}\ \dotfill\ 5.7\par
+\noindent\texttt{coupling\_alone\_runs\_down}\ \dotfill\ 5.7\par
+\noindent\texttt{pure\_exchange\_has\_no\_fun}\ \dotfill\ 5.7\par
+\noindent\texttt{partners\_fall\_into\_step}\ \dotfill\ 5.7\par
+\noindent\texttt{dance\_succ}\ \dotfill\ step\par
+\noindent\texttt{DanceRules.g\_pos}\ \dotfill\ step\par
+\noindent\texttt{dance\_stays\_in\_box}\ \dotfill\ step\par
+\noindent\texttt{jointFun\_nonneg}\ \dotfill\ step\par
+\noindent\texttt{no\_flip\_learns}\ \dotfill\ step\par
+\noindent\texttt{flip\_lands\_fresh}\ \dotfill\ step\par
+\noindent\texttt{dance\_never\_freezes}\ \dotfill\ 5.8\par
+\noindent\texttt{dance\_flips\_forever}\ \dotfill\ 5.8\par
+\noindent\texttt{fresh\_game\_pays}\ \dotfill\ 5.8\par
+\noindent\texttt{dance\_never\_settles}\ \dotfill\ 5.8\par
+\noindent\texttt{dance\_fun\_unbounded}\ \dotfill\ 5.8\par
+\noindent\texttt{dance\_is\_a\_cycle}\ \dotfill\ 5.8\par
+\par\smallskip\noindent\textbf{Section 24}\par\nobreak
+\noindent\texttt{group\_learning\_is\_finite}\ \dotfill\ 5.6\par
+\noindent\texttt{group\_lively\_steps\_are\_few}\ \dotfill\ 4.5\par
+\noindent\texttt{endless\_group\_needs\_gain\_one}\ \dotfill\ 5.6\par
+\noindent\texttt{bounded\_group\_fun\_averages\_out}\ \dotfill\ 5.6\par
+\par\smallskip\noindent\textbf{Section 25}\par\nobreak
+\noindent\texttt{split\_casts\_bar}\ \dotfill\ 8.13\par
+\noindent\texttt{cry\_grounds\_first}\ \dotfill\ 8.13\par
+\noindent\texttt{words\_minus\_cry}\ \dotfill\ 8.13\par
+\par\smallskip\noindent\textbf{Section 26}\par\nobreak
+\noindent\texttt{geometric\_fun}\ \dotfill\ 6.3\par
+\noindent\texttt{help\_adds\_zpdValue}\ \dotfill\ 6.4\par
+\noindent\texttt{no\_gap\_no\_zone}\ \dotfill\ 6.4\par
+\noindent\texttt{no\_speedup\_no\_zone}\ \dotfill\ 6.4\par
+\noindent\texttt{zone\_is\_gap\_plus\_speedup}\ \dotfill\ 6.4\par
+\noindent\texttt{zone\_has\_a\_centre}\ \dotfill\ 6.4\par
+\noindent\texttt{still\_teacher\_closes\_the\_zone}\ \dotfill\ 6.4\par
+\par\smallskip\noindent\textbf{Section 27}\par\nobreak
+\noindent\texttt{attention\_taken\_is\_learning\_lost}\ \dotfill\ 8.16\par
+\noindent\texttt{reciprocal\_score\_stops\_extraction}\ \dotfill\ 8.16\par
+\noindent\texttt{one\_way\_scores\_zero}\ \dotfill\ 8.16\par
+\noindent\texttt{watching\_a\_still\_person\_runs\_out}\ \dotfill\ 8.16\par
+\par\smallskip\noindent\textbf{Section 28}\par\nobreak
+\noindent\texttt{flat\_gap\_feed\_teaches\_nothing}\ \dotfill\ 6.2\par
+\noindent\texttt{disjoint\_feeds\_share\_nothing}\ \dotfill\ 8.16\par
+\noindent\texttt{bridging\_item\_teaches\_both}\ \dotfill\ 8.16\par
+\noindent\texttt{total\_and\_bridge\_disagree}\ \dotfill\ 8.16\par
+\par\smallskip\noindent\textbf{Section 29}\par\nobreak
+\noindent\texttt{spurt\_after\_nucleation}\ \dotfill\ 8.13\par
+\noindent\texttt{shared\_rule\_steps\_cost\_down}\ \dotfill\ 8.13\par
+\par\smallskip\noindent\textbf{Section 30}\par\nobreak
+\noindent\texttt{consensus\_release\_hurts\_no\_one}\ \dotfill\ 8.16\par
+\noindent\texttt{majority\_release\_can\_hurt}\ \dotfill\ 8.16\par
+\noindent\texttt{part\_veto\_release\_hurts\_no\_one}\ \dotfill\ 8.16\par
+\noindent\texttt{part\_veto\_keeps\_what\_all\_accept}\ \dotfill\ 8.16\par
+\noindent\texttt{shared\_post\_reaches\_each\_audience}\ \dotfill\ 8.16\par
+\par\smallskip\noindent\textbf{Section 31}\par\nobreak
+\noindent\texttt{believing\_noise\_hurts}\ \dotfill\ 3.2\par
+\noindent\texttt{gate\_never\_hurts}\ \dotfill\ 2.1, 3.3\par
+\noindent\texttt{gate\_is\_best\_trust}\ \dotfill\ 3.3\par
+\noindent\texttt{gate\_with\_error}\ \dotfill\ 3.4\par
+\noindent\texttt{gated\_judge\_keeps\_gain}\ \dotfill\ 3.5\par
+\noindent\texttt{ungated\_listener\_can\_freeze}\ \dotfill\ 3.5\par
+\noindent\texttt{channel\_caps\_teaching}\ \dotfill\ 4.6\par
+\noindent\texttt{independent\_talk\_carries\_no\_ground}\ \dotfill\ 3.1\par
+\noindent\texttt{gated\_broadcast\_never\_hurts}\ \dotfill\ 8.15\par
+\par\smallskip\noindent\textbf{Section 32}\par\nobreak
+\noindent\texttt{babbling\_is\_an\_equilibrium}\ \dotfill\ 8.17\par
+\noindent\texttt{selective\_liar\_gets\_same\_trust}\ \dotfill\ 3.6\par
+\noindent\texttt{aligned\_partner\_tells\_the\_truth}\ \dotfill\ 3.8\par
+\noindent\texttt{spot\_checks\_deter\_lies}\ \dotfill\ 3.7\par
+\par\smallskip\noindent\textbf{Section 33}\par\nobreak
+\noindent\texttt{searchAnswers\_length}\ \dotfill\ step\par
+\noindent\texttt{blind\_search\_is\_a\_fixed\_list}\ \dotfill\ 8.18\par
+\noindent\texttt{blind\_search\_finds\_at\_most}\ \dotfill\ 8.18\par
+\noindent\texttt{blind\_search\_misses}\ \dotfill\ 8.18\par
+\noindent\texttt{random\_search\_succeeds\_at\_most}\ \dotfill\ 8.18\par
+\noindent\texttt{half\_the\_time\_needs\_half}\ \dotfill\ 8.18\par
+\noindent\texttt{true\_hint\_bounds\_search}\ \dotfill\ 8.18\par
+\par\smallskip\noindent\textbf{Section 34}\par\nobreak
+\noindent\texttt{checked\_partner\_pays\_iff}\ \dotfill\ 3.7\par
+\noindent\texttt{no\_gap\_no\_partner}\ \dotfill\ 3.7\par
+\noindent\texttt{aligned\_partner\_always\_pays}\ \dotfill\ 3.8\par
+\par\smallskip\noindent\textbf{Section 35}\par\nobreak
+\noindent\texttt{quantum\_search\_still\_unbounded}\ \dotfill\ 8.19\par
+\noindent\texttt{quantum\_speedup\_at\_most\_quadratic}\ \dotfill\ 8.19\par
+\noindent\texttt{every\_predictor\_can\_be\_fooled}\ \dotfill\ 8.19\par
+\par\smallskip\noindent\textbf{Section 36}\par\nobreak
+\noindent\texttt{ledger\_identity}\ \dotfill\ 1.1\par
+\noindent\texttt{master\_ledger}\ \dotfill\ 1.2\par
+\noindent\texttt{master\_ledger\_bound}\ \dotfill\ 1.2\par
+\noindent\texttt{endless\_needs\_gain\_or\_ground}\ \dotfill\ 1.3\par
+\noindent\texttt{gain\_below\_one\_freezes}\ \dotfill\ 1.3\par
+\par\smallskip\noindent\textbf{Section 37}\par\nobreak
+\noindent\texttt{gate\_open\_iff}\ \dotfill\ 2.3\par
+\noindent\texttt{break\_even}\ \dotfill\ 2.3\par
+\noindent\texttt{break\_even\_le}\ \dotfill\ step\par
+\noindent\texttt{reciprocity\_threshold}\ \dotfill\ 8.10\par
+\par\smallskip\noindent\textbf{Section 38}\par\nobreak
+\noindent\texttt{gate\_mul\_self}\ \dotfill\ 2.1\par
+\noindent\texttt{keep\_what\_pays\_is\_best}\ \dotfill\ 2.2, 7.4\par
+\noindent\texttt{gated\_sum\_is\_kept\_sum}\ \dotfill\ 2.2\par
+\noindent\texttt{nucleation\_is\_the\_gate}\ \dotfill\ 2.3\par
+\par\smallskip\noindent\textbf{Section 39}\par\nobreak
+\noindent\texttt{transcript\_length}\ \dotfill\ step\par
+\noindent\texttt{yes\_no\_checks\_carry\_at\_most\_one\_bit}\ \dotfill\ 3.9\par
+\noindent\texttt{blind\_noes}\ \dotfill\ step\par
+\noindent\texttt{blind\_checks\_carry\_little}\ \dotfill\ 3.9\par
+\noindent\texttt{checks\_needed}\ \dotfill\ 3.9, 4.6\par
+\noindent\texttt{grounded\_ledger}\ \dotfill\ 4.6\par
+\par\smallskip\noindent\textbf{Section 40}\par\nobreak
+\noindent\texttt{energy\_linear\_in\_checks}\ \dotfill\ 3.9, 8.20\par
+\noindent\texttt{blind\_search\_energy}\ \dotfill\ 8.20\par
+\noindent\texttt{structured\_search\_energy}\ \dotfill\ 8.20\par
+\noindent\texttt{colder\_is\_cheaper}\ \dotfill\ 8.20\par
+\noindent\texttt{dropping\_costs\_energy}\ \dotfill\ 8.20\par
+\par\smallskip\noindent\textbf{Section 41}\par\nobreak
+\noindent\texttt{divergence\_from\_self}\ \dotfill\ 4.7\par
+\par\smallskip\noindent\textbf{Section 42}\par\nobreak
+\noindent\texttt{keep\_what\_pays\_into\_the\_ledger}\ \dotfill\ 4.10\par
+\noindent\texttt{gate\_from\_the\_trunk}\ \dotfill\ 4.10\par
+\noindent\texttt{ledger\_from\_the\_trunk}\ \dotfill\ 4.10\par
+\noindent\texttt{ledger\_needs\_a\_world\_law}\ \dotfill\ 4.10\par
+\noindent\texttt{trunk\_never\_unlearns}\ \dotfill\ 4.10\par
+\par\smallskip\noindent\textbf{Section 43}\par\nobreak
+\noindent\texttt{gibbs}\ \dotfill\ 4.7\par
+\noindent\texttt{separate\_models\_pay\_extra}\ \dotfill\ 4.9\par
+\noindent\texttt{floor\_gap\_is\_mutual\_information}\ \dotfill\ 4.9\par
+\noindent\texttt{independent\_senses\_share\_nothing}\ \dotfill\ 4.9\par
+\noindent\texttt{separate\_ledgers\_freeze}\ \dotfill\ 4.9\par
+\noindent\texttt{shared\_ledger\_keeps\_learning}\ \dotfill\ 4.9\par
+\noindent\texttt{shared\_ledger\_gains\_at\_most}\ \dotfill\ 4.9\par
+\noindent\texttt{shared\_space\_nucleates\_iff}\ \dotfill\ 4.9\par
+\noindent\texttt{senses\_match\_one\_at\_a\_time}\ \dotfill\ 5.4\par
+\noindent\texttt{bound\_judge\_still\_learns}\ \dotfill\ 5.4\par
+\par\smallskip\noindent\textbf{Section 44}\par\nobreak
+\noindent\texttt{imitation\_is\_a\_nash\_equilibrium}\ \dotfill\ 5.1\par
+\noindent\texttt{any\_flaw\_can\_be\_caught}\ \dotfill\ 5.2\par
+\noindent\texttt{judge\_belief\_never\_moves}\ \dotfill\ 5.3\par
+\noindent\texttt{binding\_breaks\_the\_equilibrium}\ \dotfill\ 5.4\par
+\par\smallskip\noindent\textbf{Section 45}\par\nobreak
+\noindent\texttt{repRun\_isDist}\ \dotfill\ step\par
+\noindent\texttt{replicator\_ratio}\ \dotfill\ 3.10\par
+\noindent\texttt{gated\_replicator\_drops\_the\_ungrounded}\ \dotfill\ 3.10\par
+\noindent\texttt{ungated\_replicator\_feeds\_the\_mimic}\ \dotfill\ 3.10\par
+\par\smallskip\noindent\textbf{Section 46}\par\nobreak
+\noindent\texttt{transcriptIn\_length}\ \dotfill\ step\par
+\noindent\texttt{b\_way\_checks\_carry\_at\_most\_log\_b\_bits}\ \dotfill\ 7.6\par
+\noindent\texttt{base\_change\_is\_lossless}\ \dotfill\ 7.6\par
+\noindent\texttt{fixed\_digits\_lose\_information}\ \dotfill\ 7.6\par
+\noindent\texttt{ten\_needs\_four\_bits}\ \dotfill\ 7.6\par
+\par\smallskip\noindent\textbf{AutomatPool}\par\nobreak
+\noindent\texttt{pool\_nonneg}\ \dotfill\ 1.0\par
+\noindent\texttt{fun\_drains\_the\_pool}\ \dotfill\ 1.0\par
+\noindent\texttt{fun\_is\_what\_left\_the\_pool}\ \dotfill\ 1.0\par
+\noindent\texttt{fun\_cannot\_exceed\_the\_pool}\ \dotfill\ 1.0\par
+\noindent\texttt{empty\_pool\_pays\_no\_fun}\ \dotfill\ 1.0\par
+\noindent\texttt{partyPool\_nonneg}\ \dotfill\ 1.0\par
+\noindent\texttt{party\_fun\_cannot\_exceed\_the\_pool}\ \dotfill\ 1.0\par
+\noindent\texttt{refilled\_pool\_bound}\ \dotfill\ 1.2\par
+\noindent\texttt{first\_law\_is\_the\_unfilled\_pool}\ \dotfill\ 1.2\par
+\par\smallskip\noindent\textbf{AutomatSync}\par\nobreak
+\noindent\texttt{follower\_forgets\_its\_start}\ \dotfill\ 5.9\par
+\noindent\texttt{follower\_anticipates}\ \dotfill\ 5.10\par
+\noindent\texttt{mirror\_is\_one\_step\_behind}\ \dotfill\ 5.10\par
+\end{multicols}
+%% INDEX END
 
 \bibliographystyle{plainnat}
 \bibliography{references}
